@@ -17,6 +17,10 @@ Kullanıcı sordu: kesimde parça işçilik (Erp_WorkOrderProduction 167) girili
 - **Dokunulan dosyalar:** `docs/superpowers/specs/2026-11-28-isemri-proses-hareketleri-design.md`
 - **Commit:** `9e5c449` — docs: iş emri proses hareketleri tasarımı
 
+### 3. Canlıdan kayıt biçimi doğrulandı (VPN sonrası, yalnız okuma)
+- **Bulgular:** Sentez ekranından girilmiş 74 kayıtları: ProductionType 2, InOutType 1, StartProductionTime 1899-12-30 hh:mm:ss, StartQuantity/GivenQuantity 0, Variant satırları kalemin tüm varyantları (0 dahil). Kesim kayıtlarının 1059/1092'sinde WorkOrderId boş → WorkOrderItemId üzerinden. Markers1 her zaman ana kumaş (AnaKumas/ANA KUMAS/Fabric) → Fabric = ProductionSubType 1 sabit (ad eşlemesi kaldırıldı).
+- **Commit:** `07e4bc5` — docs: canlıdan doğrulanan Sentez kayıt biçimi
+
 ## Kararlar
 - B (her uygulama anında yazar) ve C (trigger) elendi: elle Sentez kesimi kaçar / ERP tablosuna trigger riski.
 
