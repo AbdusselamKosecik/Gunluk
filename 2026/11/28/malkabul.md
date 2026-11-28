@@ -57,3 +57,9 @@ GL hesapları 26.11'de silinmişti (bkz. 2026/11/26/malkabul.md §2). Yeni hesap
 - **Neden:** Alış KDV'si 191'e bağlanacak; 191'in detay hesabı yoktu (391 → 391.01 → 391.01.001 yapısıyla aynı olsun). Kullanıcı tüm KDV'yi 391.01.001'e bağlamayı sordu; indirilecek/hesaplanan ayrımı (beyanname, TDHP, denetim) için ayrı tutulması önerildi, kabul etti.
 - **Ne yapıldı:** `gl191.cs` (scratchpad/sqldene): Erp_GLAccount'a `191.01` ve `191.01.001` eklendi; ad/TR/AR ve AccountType/CDType 191'den kopyalandı. ROLLBACK deneme → `--onayla`.
 - **Sonuç:** 191.01.001 eklendi (RecId'ler commit çıktısında). KDV kartındaki alış satırlarını kullanıcı Sentez'de bağlayacak.
+
+### 8. Stok / hizmet / demirbaş kod şeması önerisi (yalnız öneri, DB'ye yazılmadı)
+- **Neden:** Kullanıcı arama kolaylığı ve muhasebeye kolay entegrasyon için kod şeması istedi.
+- **Tespit (`sqldene/sema1.cs`, salt okuma):** Erp_Inventory CompanyId=2 InventoryType dağılımı 1:20, 2:64 (253-27 "SANAYİ TİPİ DİKİŞ MAKİNASI" gibi demirbaşlar), 3:6, 4:2328 (mamul, müşteri model kodları 6303/V702161/38C83F04Z), 5:93 (KP-AKS-), 6:1694 (AKS-/KMS-). Erp_Service 360 kart, kodları GL hesap kodu (151.01.000001 Fason dikim, 250.01 Araziler, 226.02.001...). Erp_FixedAsset tablosu yok; Erp_FixedAssetDepreciation/Debit/Expense var. `sema2.cs` (önek dağılımı, ServiceIA) bağlantı zaman aşımı (SSL handshake) yüzünden çalışmadı.
+- **Öneri:** `AİLE-GRUP-SIRA` (büyük harf, Türkçe karaktersiz, sıfır dolgulu); renk/beden/tedarikçi kodda değil varyantta; muhasebe bağı koda gömülmez, aile/grup → muhasebe bağlantısı (istisna: demirbaşta TDHP hesap grubu 253/254/255/260 kodda). Stok: KMS/AKS/AMB → 150.01.001→710.01.001; SRF → 157.01.001→730.05.009; YM → 151; mamul model kodu korunur → 152/601.01.001/620; TCR → 153. Hizmet: HZM-FSN/NAK/GMR/GDR/SAT. Demirbaş: DMR-253-0001 vb.
+- **Karar bekleyen:** yalnız yeni kartlara mı, mevcut ~4.200 kartın toplu yeniden kodlanmasına mı uygulanacak.
