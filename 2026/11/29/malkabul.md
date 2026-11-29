@@ -19,3 +19,17 @@
 - 102 TR adlarını düzelt, 730.06.001 / 257.01.001 / 770 amortisman hesaplarını aç (kullanıcı onayıyla).
 - %14/%5 KDV kartı satırları → 191.01.001 / 391.01.001.
 - Mısır vergi oranları (serbest bölge harcı, amortisman) yerel danışmanla teyit.
+
+### 2. Fark hesapları (712–734) ve boş kapasite (680) — kararlar
+- **Neden:** Kullanıcı: fark hesapları gerçek maliyette boş kalıyor, ne yapmalıyız; sonra "dokümana detaylı yaz, muhasebeye karar bırakma, böyle olacak de" ve "muhasebe rehberine ekle".
+- **Kararlar (kullanıcı adına kesin kural olarak yazıldı):** defter gerçek maliyet; 712–734 kullanılmaz/alt hesap açılmaz; Aralık 2026'dan her ay boş kapasite → 680.01.001 (sabit GÜG × (1 − kullanım), kullanım = fiili dikim dk (SAM×adet) ÷ normal kapasite dk; normal = operatör × iş günü × 480 × 0,85; kullanım ≥ %90 ise kayıt yok); 730 alt hesapları sabit/değişken tablosu; Ocak 2027'den 713/723 mantığıyla aylık yönetim raporu; 6 ay üst üste ±%5 tutarsa sonraki 1 Ocak'ta (en erken 2028) standart maliyete geçiş; geçişte fark ≤%5 → 620, üstü 151/152/620 oranlı, 734 hiç stoka dağıtılmaz.
+- **Ne yapıldı:**
+  - Claude Docs çalışma dokümanı: https://claude.ai/artifact/GcDArTbrKCuPRTLCNV8USU (kararlar tablosu, bugünkü durum, 680 kuralı + 730 sınıf tablosu + örnek fişler, 712–734 formülleri, standart kaynakları (Markers/RecipeItem, SAM), sayısal örnek (toplam fark 5.580 USD, sağlamalı), kapatma kuralları, yol haritası şeması, sorumluluklar). 733 formülü toplam GÜG oranıyla (değişken+sabit) düzeltildi ki 732+733+734 toplam GÜG farkını versin.
+  - Rehber: yeni içerik , uygulayıcı  (rehber.py'ye "Fark hesapları ve boş kapasite" bölümü, icerik_sentez ay sonu listesine 680 adımı; H['680'] açıklaması). Assert: B1–B3 fişleri dengeli, 731 sıfır, 680=3.600, 151=16.400.
+  - Artifact v2 yayınlandı (aynı URL),  ve  güncellendi.
+- **Komut:** `cd scratchpad/rehber && python -I -X utf8 yama_fark.py && python -I -X utf8 rehber.py`
+
+## Açık kalanlar (ek)
+- Normal kapasite rakamı (Ocak 2027) ve SAM'lerin tamamlanması (Mart 2027) — üretim planlama.
+- Ocak 2027 fark raporu için Sentez sorgusu (pastal tüketimi vs kesim, SAM vs dakika).
+- 680 vergi etkisi dış denetçiye bildirilecek.
