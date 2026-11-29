@@ -24,3 +24,22 @@ Kullanıcı 192.168.0.3 (DATASRV, Windows Server 2016, DHCP) üzerinde tanımsı
 - Kullanıcı Excel'de tanımlı cihazları işaretleyecek → DHCP Allow listesi (Add-DhcpServerv4Filter -List Allow, Set-DhcpServerv4FilterList -Allow $true).
 - Kullanıcıya 0.76 rezervasyonu önerildi.
 - Kalıcı engel için firewall (0.5) tarafı / ayrı misafir SSID+VLAN değerlendirilmeli.
+
+### 3. Tanımsız cihazları ayrı ağa alma (192.168.251.0/24, gateway yok)
+- **Neden:** Kullanıcı: tanımsız cihazlar (telefonlar) IP alsın ama internete çıkamasın ve 0.x aralığını işgal etmesin ("tanimsiz cihazlar baska networkte kalsin, bu aralik bize lazim").
+- **Tanımlı liste:** "telefon harici hepsi" → geçerli MAC'li 37 rezervasyon (0.227 `0d` ve 0.228 `05` geçersiz MAC olduğu için atlandı) + 11 cihaz (0.61, .62, .74, .76, .83, .112, .120, .185, .193, .224, .235). Toplam 48 MAC. Liste: `2026/11/29/dhcp_tanimli_mac.csv`. Dışarıda kalanlar: sabit MAC'li 7 telefon + rastgele MAC'li cihazlar.
+- **Yedek:** 0.3'te `Export-DhcpServer -File C:\Yedek\dhcp_yedek_20261129.xml -Leases`.
+- **Ön kontrol:** Sunucu genelinde seçenek yok. Router (3) / DNS (6) yalnızca 0.0 kapsamında. Böylece yeni kapsam gateway miras almaz.
+- **Uygulama** (0.3'te WMI `Win32_Process.Create` + EncodedCommand, transcript `C:\Windows\Temp\dhcp_dump\adim2.txt`):
+  ```powershell
+  Add-DhcpServerv4Scope -Name 'Tanimsiz' -StartRange 192.168.251.10 -EndRange 192.168.251.250 -SubnetMask 255.255.255.0 -LeaseDuration 08:00:00 -State InActive
+  Add-DhcpServerv4Superscope -SuperscopeName 'Modfex' -ScopeId 192.168.0.0,192.168.251.0
+  Add-DhcpServerv4Policy -Name 'Tanimli' -ScopeId 192.168.0.0 -Condition OR -MacAddress (@('EQ') + <48 MAC, tiresiz>)
+  Add-DhcpServerv4PolicyIPRange -ScopeId 192.168.0.0 -Name 'Tanimli' -StartRange 192.168.0.51 -EndRange 192.168.0.250
+  Set-DhcpServerv4Scope -ScopeId 192.168.251.0 -State Active
+  ```
+  Mantık: 0.0 kapsamının tüm aralığı politikaya ait. Politikaya uymayan istemci 0.0'dan adres alamaz ve superscope'taki 251'e düşer. 251'de router/DNS seçeneği yok, yani internet de 0.x de erişilemez.
+- **Geçiş:** Listede olmayan 137 aktif 0.0 kirası `Remove-DhcpServerv4Lease` ile silindi (liste `C:\Windows\Temp\dhcp_dump\silinen_kiralar.csv`). 0.0'da 47 aktif kaldı.
+- **Geri alma:** `Remove-DhcpServerv4Policy -ScopeId 192.168.0.0 -Name Tanimli` (gerekirse `Remove-DhcpServerv4Superscope -SuperscopeName Modfex`, `Remove-DhcpServerv4Scope -ScopeId 192.168.251.0 -Force`) veya `Import-DhcpServer` ile yedekten.
+- **Yeni cihaz ekleme:** `Set-DhcpServerv4Policy -ScopeId 192.168.0.0 -Name Tanimli -MacAddress (@('EQ') + mevcut + yeni)`. Tam liste yeniden verilir.
+- **Bilinen açık:** 0.x IP + 0.5 gateway'i elle giren cihaz yine çıkar. Kalıcı çözüm router (0.5) tarafında.
