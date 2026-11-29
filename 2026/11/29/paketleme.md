@@ -35,3 +35,10 @@ olunca hepsinin küçük küçük yazılmasını istedi: "db'ye en fazla renk be
 
 ## Açık kalanlar / sonraki adım
 - Gerçek Zebra'da basılıp okunurluk denenmedi; dağıtım yaması (zip) üretilmedi, makinelere kurulmadı.
+
+### 3. Koli QR küçük etiket: üst boşluk yarıya
+- **Neden:** Kullanıcı: "boşluk fazla, yukarıdan kaç mm aşağıdaysa yarısı kadar yukarı al".
+- **Ne yapıldı:** `ZplIkili` ^LT = Ayarlar `EtiketUstMm` / 2; `CizKucuk` üst kenar 1,5 → 0,75 mm (QR boyu aynı, alt kenar 1,5).
+  Varsayılan 3 + 1,5 = 4,5 mm → 2,25 mm. Ürün etiketi ve 100×100 değişmedi.
+- **Test:** `Kucuk_etikette_ust_bosluk_yariya_iner` (^LT12, QR ^FO12,6, barkod y=14) önce kırmızı, sonra yeşil; tüm suite 181 geçti / 57 atlandı.
+- **Commit:** bkz. paketleme `git log` — "Koli QR kucuk etiket: ust bosluk yariya". Gerçek yazıcıda denenmedi.
