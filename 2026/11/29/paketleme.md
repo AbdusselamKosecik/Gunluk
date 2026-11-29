@@ -67,3 +67,21 @@ olunca hepsinin küçük küçük yazılmasını istedi: "db'ye en fazla renk be
   sığmazsa yazı 2,3/2,2 → en az 1,7 mm (`SigdirBoy`). İş emri yoksa yalnız model.
 - **Test:** `Kucuk_etikette_model_yaninda_order_is_emri_no` önce kırmızı, sonra yeşil; suite 182 geçti / 57 atlandı;
   ZebraSimulator PNG ile gözle kontrol.
+
+### 7. 4836-2M iş emri açıldı, 6813-2 kolileri bağlandı (canlı)
+- **Neden:** Kullanıcı: "order gene yok, 4836-2M diye order açıp ona bağlar mısın".
+- **Şablon:** PZR-P (RecId 81599): WorkOrderType 15, CurrentAccountId 625458, renk başına Erp_WorkOrderItem + varyantlar,
+  UZM_SiparisWorkOrder (sipariş 585627 / kalem 964639). Koli bağları 4 yerde: Erp_Box.WorkOrderId,
+  Erp_BoxItem.UD_WorkOrderItemId, UZM_PaketKoli.WorkOrderId, Erp_InventoryReceiptItem.WorkOrderId (mamul fişi 796590).
+- **Betik:** scratchpad `sqldene/wo4836m.cs` (deneme ROLLBACK ×2 → `--onayla` COMMIT). Yeni iş emri **RecId 81603** "4836-2M",
+  kalemler 94577 (renk 219, 873), 94578 (297, 1935), 94579 (533, 872); toplam 3680 = sipariş kalemi.
+  81 koli / 81 koli kalemi / 81 UZM_PaketKoli / 81 fiş satırı (rowcount 729 tetikleyici kaynaklı; gerçek satır 81, başka ürün 0).
+  Çakışan 4836-2M yoktu. Geri alma adımları betik başında.
+- **Doğrulama:** EXP2600173–253 → 4836-2M (81 koli), fiş 796590'da 6813-2 satırları 4836-2M.
+
+### 8. Yazdırmada model değişince 2 boş sıra
+- **İstek:** "yazdırmada her model değişiminde araya 2 sıra boşluk".
+- **Ne yapıldı:** `ZplIkili`: liste sırasında art arda aynı model = grup; her grup yeni sıradan başlar, gruplar arası
+  `ModelArasiBosSira = 2` boş ^XA…^XZ. Yalnız 2'li küçük etiket; 100×100 değişmedi.
+- **Test:** `Model_degisince_yeni_siradan_baslar_araya_iki_bos_sira` kırmızı → yeşil; suite 183 geçti / 57 atlandı.
+  Boş sıranın Zebra'da boş etiket olarak ilerlediği gerçek yazıcıda denenmedi.
