@@ -42,3 +42,19 @@ olunca hepsinin küçük küçük yazılmasını istedi: "db'ye en fazla renk be
   Varsayılan 3 + 1,5 = 4,5 mm → 2,25 mm. Ürün etiketi ve 100×100 değişmedi.
 - **Test:** `Kucuk_etikette_ust_bosluk_yariya_iner` (^LT12, QR ^FO12,6, barkod y=14) önce kırmızı, sonra yeşil; tüm suite 181 geçti / 57 atlandı.
 - **Commit:** bkz. paketleme `git log` — "Koli QR kucuk etiket: ust bosluk yariya". Gerçek yazıcıda denenmedi.
+
+### 4. Koli QR küçük etiket: üst boşluk ortalamaya
+- **Neden:** Kullanıcı: "şimdi de çok yukarıda, eskisi ile şimdikinin ortalaması".
+- **Ne yapıldı:** ^LT = `EtiketUstMm` × 0,75; üst kenar 1,125 mm. Varsayılan ayarla 4,5 (eski) / 2,25 (yarı) → 3,375 mm.
+- **Test:** `Kucuk_etikette_ust_bosluk_eski_ile_yarisinin_ortalamasi` (^LT18, QR ^FO12,9, barkod y=17); suite 181 geçti / 57 atlandı.
+
+### 5. İş emri no'ları Excel'e göre (canlı SentezCore, CompanyId=2)
+- **Neden:** Kullanıcı: "order numaralarını Excel'dekilerle değiştir; WorkOrderNo yeterli, çakışıyorsa eski kodun sonuna -IPT".
+  Kaynak: `X:\Gitlab\modfex-apparel\EXPORT 26 - koli raporu.xlsx` (Koliler sayfası, koli barkodu → İş emri).
+- **Karşılaştırma (salt okunur):** 770 KLY kolinin tamamı Sentez'de; 8 grup uyumlu. Farklı: PZR-P (39 koli, WO 4315),
+  PZR-F (22 koli, WO 4321), 6813-2 (81 koli, WorkOrderId boş — Excel 4836-2; Sentez'deki 4836-2 RecId 81591 aslında 6816 kalemli,
+  6813 iş emirleri 4558/4559).
+- **Yapılan (scratchpad `sqldene/isemriad.cs`, deneme ROLLBACK → `--onayla` COMMIT → tekrar 0 değişiklik):**
+  `Erp_WorkOrder` 81599 '4315' → 'PZR-P', 81600 '4321' → 'PZR-F' (+ `UZM_SiparisWorkOrder.WorkOrderNo`). Çakışma yoktu.
+  Eski değerler betikte yorum olarak saklı.
+- **Yapılmayan:** 6813-2 — kolilerin iş emri bağı yok; yalnız ad değiştirmek etikete yansımaz. Kullanıcıya soruldu.
