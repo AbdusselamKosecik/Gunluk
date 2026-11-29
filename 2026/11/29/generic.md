@@ -43,3 +43,14 @@ Kullanıcı 192.168.0.3 (DATASRV, Windows Server 2016, DHCP) üzerinde tanımsı
 - **Geri alma:** `Remove-DhcpServerv4Policy -ScopeId 192.168.0.0 -Name Tanimli` (gerekirse `Remove-DhcpServerv4Superscope -SuperscopeName Modfex`, `Remove-DhcpServerv4Scope -ScopeId 192.168.251.0 -Force`) veya `Import-DhcpServer` ile yedekten.
 - **Yeni cihaz ekleme:** `Set-DhcpServerv4Policy -ScopeId 192.168.0.0 -Name Tanimli -MacAddress (@('EQ') + mevcut + yeni)`. Tam liste yeniden verilir.
 - **Bilinen açık:** 0.x IP + 0.5 gateway'i elle giren cihaz yine çıkar. Kalıcı çözüm router (0.5) tarafında.
+
+### 4. Geri alındı (251 ağı)
+- **Neden:** Kullanıcı, 251'deki cihazların 0.x'e erişmesini istedi. Bu router (0.5) tarafında 251.1 + firewall kuralı ya da 0.3'te RRAS gerektiriyor. Kullanıcı bunun yerine değişikliğin geri alınmasını seçti.
+- **Komutlar** (0.3, transcript `C:\Windows\Temp\dhcp_dump\geri_al.txt`):
+  ```powershell
+  Remove-DhcpServerv4Policy -ScopeId 192.168.0.0 -Name Tanimli
+  Remove-DhcpServerv4Superscope -SuperscopeName Modfex
+  Remove-DhcpServerv4Scope -ScopeId 192.168.251.0 -Force
+  ```
+- **Sonuç:** Yalnız 192.168.0.0 kapsamı (.51–.250, 1 gün), politika yok, seçenekler eskisi gibi (3=0.5, 6=0.5/0.3/0.2). Kaldırma anında 251'de 13 kira vardı. Bu cihazlar IP yenilerken 0.x alacak (en geç 8 saat; Wi-Fi kapat/aç hemen). Silinen 137 eski kira geri yüklenmedi; cihazlar yeniden bağlandıkça 0.x'ten yeni kira alır.
+- **Sonraki adım (istenirse):** Router modeli öğrenilip 251.1 + "251→0.x izin, 251→WAN yasak" kuralı.
