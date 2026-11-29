@@ -82,3 +82,17 @@ Kullanıcının iki isteği vardı: (1) Mal kabulde demirbaş seçilip eklenebil
 ### Açık kalanlar / sonraki adım
 - APK `dagitim/malkabul-2026-11-29.apk` terminallere kurulmalı (PM66 `1ed69882`, `39916cf0`).
 - Kart verisi düzeltmeleri kullanıcı kararını bekliyor: kumaş/tül/dantel serili yapılsın mı, KLIMA tipi 2 yapılsın mı, ana birimsiz 12 kart, hizmet kartları.
+
+## Tur 3 — Amortisman hesapları açıldı, rehberden "Yardımda yok" notları kaldırıldı
+
+### 1. Amortisman detay hesapları (canlı Sentez, 2025-MODFEX)
+- **Neden:** Kullanıcı: "730.06.001, 770 altında amortisman ve 257.01.001 açar mısın, Arapça Türkçe de olarak".
+- **Ne yapıldı:** `scratchpad/sqldene/amorhesap.cs` (kopya `yedek/rehber/amorhesap.cs`) — `Erp_GLAccount`'a 6 satır INSERT (CompanyId 2; AccountType/CDType ana hesaptan kopya; InUse=1, IsApproved=1; NOT EXISTS ile tekrar güvenli). 191.01 açılışıyla aynı kalıp.
+  - 257.01 / 257.01.001 BİRİKMİŞ AMORTİSMANLAR (-) · ACCUMULATED DEPREC(-) · مجمع الإهلاك(-)
+  - 730.06 / 770.07 AMORTİSMAN VE TÜKENME PAYLARI · DEPRECIATION & AMORTISATION · الإهلاك والاستهلاك
+  - 730.06.001 / 770.07.001 AMORTİSMAN GİDERLERİ · DEPRECIATION EXPENSES · مصاريف الإهلاك (770.06 vergiler için dolu olduğundan yönetim tarafı 770.07)
+- **Komutlar:** `dotnet run amorhesap.cs` (deneme → eklenen 6, ROLLBACK) → `dotnet run amorhesap.cs -- --onayla` (COMMIT) → tekrar deneme: eklenen 0 (kalıcı doğrulandı).
+
+### 2. Rehber güncellemesi
+- `yama_amor.py`: icerik_sentez'den üç gap notu silindi (banka hesap kartı muhasebe alanı, 101/103/121/321 çek hesapları, demirbaş modülü yardımda yok); demirbaş "hesap yok" uyarısı → "29.11.2026'da açıldı" notu; 770 amortisman satırı 770.07.001; MANUEL_TABLO ve MANUEL_NOT güncellendi; EKSIKLER'den amortisman maddesi çıktı; ONERILEN boşaltıldı; `sqldene/planfull.tsv`'ye 6 hesap eklendi.
+- Artifact v3 (aynı URL), `Muhasebe-Rehberi.html`, `yedek/rehber/` güncellendi. Claude Docs çalışma dokümanında hesap tablosu "Açıldı 29.11.2026" yapıldı.
