@@ -1,0 +1,37 @@
+# paketleme — 2026-11-29
+
+## Bağlam
+Kullanıcı Paketleme masaüstü uygulamasını açtırdı, ardından Koli QR (KLY kolileri) küçük etiketinde birden fazla renk/beden
+olunca hepsinin küçük küçük yazılmasını istedi: "db'ye en fazla renk beden olan var, ona göre box etiketini düzenle".
+
+## Yapılanlar
+
+### 1. Uygulamayı çalıştırma
+- `dotnet build Paketleme.Desktop/Paketleme.Desktop.csproj -c Debug`, `bin/Debug/**/Paketleme.Desktop.exe` başlatıldı
+  (pencere "Modfex — Paketleme"). Değişiklikten sonra yeniden derlenip yeniden açıldı.
+
+### 2. Koli QR etiketi: çok renk / beden
+- **Neden:** Liste sorgusu `MIN(r.ItemCode)` ile yalnız ilk rengi, `Bedenler`'i renksiz basıyordu; karma kolide renkler kayboluyordu.
+- **DB ölçümü (salt okunur, CompanyId=2):** KLY kolilerinde en çok 4 satır / 2 renk (8 koli çok renkli / 1540);
+  tüm Erp_Box'ta en kötü 11 satır = 5 renk × 4 beden, bir kolide 10 satır / 9 renk, en uzun renk adı 11 karakter.
+- **Ne yapıldı (`Paketleme/Ekranlar/Veri/KoliQrEtiketi.cs`):**
+  - `KoliQrDetay(BoxId, Model, Renk, Beden, Adet)` ikinci sorgu (BoxId IN, 1000'lik parça; GROUP BY koli/model/renk/beden,
+    sıra Variant1Order/Variant2Order) → `RenkSatirlariOlustur` → `KoliQrKaydi.RenkSatirlari` (çok modelde "Model Renk",
+    KoliEtiketi.Matris kuralıyla aynı). `RenkOzet` liste sütunu (KoliQrView.axaml `K.RenkOzet`).
+  - 45×20: tek renkte eski düzen. Çok renkte barkod ≤ 2,8 mm, "Model = toplam", sonra `RenkSatirlariCiz`:
+    önce "RENK 80B:17 85B:17" düz satırlar (≥ 1,5 mm sığarsa), sığmazsa mini tablo (üst satır bedenler, renk başına adetler);
+    yazı 2,0 → en az 1,15 mm; en az boyda sığmayan renkler "+N RENK / COLOR".
+  - 100×100: çok renkte QR 46 mm, barkod 6 mm, "Model = toplam", renk satırları 66,5–87,5 mm, ORDER satırı yerinde.
+- **Dokunulan dosyalar:** `Paketleme/Ekranlar/Veri/KoliQrEtiketi.cs`, `Paketleme/Ekranlar/KoliQrView.axaml`,
+  `Paketleme.Tests/KoliQrEtiketiTestleri.cs` (renk gruplama, 2×2 düz satır, 3/5 renk × 4 beden tablo, 9 renk "+N",
+  100'lük çok renk, tek renk eski düzen; alanlar etiket içinde, yazı ≥ 9 nokta).
+- **Sonuç / doğrulama:** `dotnet test` 180 geçti / 57 atlandı. ZPL, `yaziciaktarici/ZebraSimulator` ZplCizici ile PNG'ye
+  çizilip gözle kontrol edildi (1×2, 2×2, 2×4, 5×4, 9×4). Canlı `ListeAsync(2)` salt okunur: 1540 koli, 8 çok renkli,
+  ör. EXP2600709 "SİYAH-EKRU 80B:1 / SİYAH-TEN 75B:16 85B:15 90B:3".
+- **Commit:** `65bde79` — Koli QR: cok renkli kolide her renge ayri satir, sigmazsa renk x beden mini tablo (push: main)
+
+## Kararlar
+- Küçük etikette en küçük yazı 1,15 mm (203 dpi'de 9–10 nokta); altına inilmez, sığmayan renk "+N" olur.
+
+## Açık kalanlar / sonraki adım
+- Gerçek Zebra'da basılıp okunurluk denenmedi; dağıtım yaması (zip) üretilmedi, makinelere kurulmadı.
