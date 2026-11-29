@@ -32,3 +32,15 @@ paketleme etiketinden / WorkOrder'dan bağlayan bir ekran.
 - Kullanıcı kararları: 6211 için yeni sipariş (marka ayrımı?), 6825-2 SİYAH-EKRU 90B, 4284-4/4836-2 iş emri bağları,
   sipariş fazlası, "paketleme etiketinden içeri sokma" ekranının tarifi.
 - Onaydan sonra: koli açma + fiş 10 + etiket + okutma ekranı.
+
+### 2. Tasarım: paketleme listesinden sipariş + koli + fiş 10 (taslak)
+- **Neden:** Kullanıcı: eski siparişler (00000012–16, 18–21) silinsin, listeden tek yeni sipariş açılsın, müşteri ekrandan
+  seçilsin, satırlar iş emrine bağlansın (eski bağ kalksın), sonra koli aç + fiş 10. Seçimler: sil/iptal, 6813-2 iş emrisiz,
+  6211 Order yap, yaklaşım A (Koli listesi sayfasında "Paketleme listesi" sekmesi).
+- **Canlı bulgular (salt okuma):** sipariş kolon kalıbı 00000012'den okundu (fiyat 0, depo 177, onaylı); iş emri ↔ sipariş bağı
+  yalnız UZM_SiparisWorkOrder'da (kalem düzeyi, kalemsiz bağ 0); eski 9 siparişe bakan başka tablo kaydı 0 (Erp_Box*,
+  InventoryReceipt*, WorkOrderItemVariant, Allocation, Requirement, Expo, EInvoice, UZM_Paket*, SevkIrsaliye, Tezgah,
+  Hammadde, SiparisPlan); EXP26% koli yok. Order yap sipariş düzeyinde reddediyor → kalem düzeyine inecek.
+- **Dokunulan dosyalar:** `docs/superpowers/specs/2026-11-29-paketleme-listesi-siparis-design.md`
+- **Sonuç:** builder kontrolü yapıldı, 5 soru veriyle cevaplanıp belgeye işlendi; kullanıcı onayı bekliyor.
+- **Commit:** `8d6014a`
