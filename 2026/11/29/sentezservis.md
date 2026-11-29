@@ -1,0 +1,34 @@
+# sentezservis — 2026-11-29
+
+## Bağlam
+Kullanıcı `X:\Gitlab\modfex-apparel\EXPORT 26.xlsx` (paketleme listesi, 770 koli / 102.308 parça) verdi. İstek: önce koli
+raporu; onaylanırsa Sentez'de sipariş + koliler, koliler fiş 10 ile mamule, sonra yalnız okutma kalsın; etiket basılabilsin;
+paketleme etiketinden / WorkOrder'dan bağlayan bir ekran.
+
+## Yapılanlar
+
+### 1. EXPORT 26 koli raporu (salt okuma, Sentez'e yazım YOK)
+- **Neden:** Koli açmadan önce Excel ↔ Sentez siparişleri tutuyor mu görmek.
+- **Ne yapıldı:** Excel satırları CTNS SEQ'e göre koliye açıldı (aynı seq'li satırlar = karma renk koli). Set kartı =
+  `STYLE-<QTY Lots PER CTN>` (6201→6201-1, 2073→2073-7…; 6211 tekil). Beden hücresi = set adedi. Koli kodu önerisi
+  `EXP26` + 5 hane CTN (önceki EXP2600001–709 listesiyle aynı). Renk eşleşmesi Türkçe harf katlamalı; ters yazılmış iki renk
+  (SIYAH-BORDO ↔ BORDO-SİYAH) parça kümesiyle eşlendi.
+- **Dokunulan dosyalar:** `docs/analiz/export26/koli_raporu.py`, `docs/analiz/export26/sorgular.sql`;
+  çıktı `X:\Gitlab\modfex-apparel\EXPORT 26 - koli raporu.xlsx` (repo dışı).
+- **Komutlar:** `sorgular.sql` → sqlcmd (`-W -s '|'`) ile `siparis2.txt`, `varyant.txt`; sonra
+  `python -I -X utf8 koli_raporu.py "EXPORT 26.xlsx" siparis2.txt varyant.txt "EXPORT 26 - koli raporu.xlsx"`
+- **Sonuç:** 770 koli, 46.754 set, 102.308 parça; Excel iç tutarlılığı temiz. 8 karma renk koli (253, 373–377, 708, 709),
+  26 karma beden. 705 koli hazır, 65 sorunlu: 61 koli 6211 (PZR-P/PZR-F) siparişi yok; 4 koli (655–657, 659) 00000020'de
+  6825-2 SİYAH-EKRU 90B satırı yok. İş emri uyumsuz: 4284-4 (Sentez 00000018 ↔ 4284-6), 4836-2 (Excel 6813 / sipariş
+  00000016 ↔ 4558/4559; Sentez'de 4836-2 00000015'e 6816 ile bağlı). Sipariş fazlası: 00000018 SBT 38 +39, 40 +219;
+  00000021 SİYAH-EKRU 90B +17; 00000019 36 +4; 00000014 LACİVERT 80B +1. Sentez'de bu siparişlerde hiç koli yok,
+  UZM_PaketKoli kaydı yok.
+- **Commit:** `bc92b89` — analiz: EXPORT 26 koli raporu betigi
+
+## Kararlar
+- Mevcut siparişler 00000012–21 kullanılacak (yeniden sipariş açılmayacak) — kullanıcı onayı bekliyor.
+
+## Açık kalanlar / sonraki adım
+- Kullanıcı kararları: 6211 için yeni sipariş (marka ayrımı?), 6825-2 SİYAH-EKRU 90B, 4284-4/4836-2 iş emri bağları,
+  sipariş fazlası, "paketleme etiketinden içeri sokma" ekranının tarifi.
+- Onaydan sonra: koli açma + fiş 10 + etiket + okutma ekranı.
