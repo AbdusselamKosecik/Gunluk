@@ -53,3 +53,21 @@ paketleme etiketinden / WorkOrder'dan bağlayan bir ekran.
 - **Bulgu:** "siparişe göre" doğrulayıcı set kartını (2073-7) iş emri mamulüyle (2073) eşleştiremiyor → iş emri kolide düşerdi;
   Task 5'te ana model kuralı eklenecek. Kalem Excel ORDER NO → `Erp_OrderReceiptItem.CustomerOrderNo`.
 - **Commit:** son plan commit'i (sentezservis main).
+
+### 4. Uygulama (görev 1–6) ve EXPORT 26'nın CANLI Sentez'e yazılması
+- **Neden:** Kullanıcı 13:13'te "Excel'i Sentez'e ekler misin" dedi; MODASIMA (120.02.004) onaylandı.
+- **Kod (dal `paketleme-listesi`, worktree `X:\Gitlab\modfex-apparel\sentezservis-pl`, push edildi):**
+  `1ac6154` ayrıştırıcı · `8f4c5de`/`e5ae79b` eşleştirme · `2c3759e`/`14dee38` sipariş aç/sil/bağ taşı ·
+  `e71f4cd` kalem düzeyi Order yap · `f741feb`/`fa88b06` koli satırları + siparişe göre iş emri ana model ·
+  `825997e` API uçları. Her görev ayrı ajanla yazıldı, ayrı ajanla incelendi (3. ve 5. görevde birer düzeltme turu).
+- **Canlı yazım yöntemi:** scratchpad'de `canli/run` konsol uygulaması, Core'un incelenmiş commit'inden (`git archive`)
+  derlendi; önce `kuru`/`koliprova` (salt okuma), sonra yazım. Bağlantı paketleme ayarlarındaki DPAPI şifresinden.
+- **Sonuç (SQL ile doğrulandı):**
+  - Sipariş **00000022** (RecId 585627), DocumentNo `EXPORT 26`, 11 kalem, 46.754 set; 8 kalem iş emrine bağlı
+    (4284-4, 4837-2, 4294, 4312, 4115, 4366, 4295-4, 4296-4), 6813-2 iş emrisiz.
+  - Eski 00000012–16, 18–21 `IsDeleted=1`, eski bağlar silindi (00000017 TEST dokunulmadı).
+  - Order yap: **4315** (PZR-P, 3510) ve **4321** (PZR-F, 2970), kalemlere bağlı.
+  - 770 koli `EXP2600001–EXP2600770` (KLY), 46.754 set, 81 koli iş emrisiz (6813-2); karma renk koliler doğru.
+  - Mamul giriş fişi **00000057** tip 10, depo 41, 770 kalem; 770 kolide MamulFisId dolu.
+- **Kalan:** QR etiket paketleme "Koli QR etiketi" ekranından; okutma sevkiyatmobil. Görev 7 (web sekmesi), 8 canlı test
+  yenilemesi (bugünkü canlı değişiklik eski ID'li 8 testi kırdı), son inceleme, main'e birleştirme ve sunucu kurulumu.
