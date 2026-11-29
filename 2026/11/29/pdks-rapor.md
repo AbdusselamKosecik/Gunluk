@@ -39,3 +39,9 @@ Kullanıcı: "PDSK de 000375 i 000180 olarak degistirebilirmisin". ZKBio Time (1
   6. Cihaz komutları (3042, 3043): DELETE USERINFO 000180, DELETE USERINFO 000375, UPDATE USERINFO 000375 (muhamad), BIODATA Type 9 `zk_bio_data_0000009924_00`, BIOPHOTO 000375.
 - **Sonuç:** DB'de 9561 = 000375 muhamad; 9562 (Ahmed) yok; bugün 000108 3 geçiş, 000375 1 geçiş (08:23).
 - **Yan etki:** Ahmed'in BioTime kaydı ve 11:56 geçişi silindi; gerekirse yara yeniden (başka kodla) eklemeli.
+
+### 3. 000376 → 000180 (Mervat Rasheed Mohamed)
+- **Neden:** Arkadaşın itirazı üzerine kontrol: 000376 = Mervat (id 3049, 2025-01-19'da asmaa 5055 ile ekledi; 25.11 ~18:00'de bizim tarafımızdan 5055→000376). 000375 o sabah 09:22'de yara tarafından muhamad'a verilmişti. Kullanıcı Mervat'ı 000180'e taşımayı istedi; yedek alınmadı (kullanıcı: "sabahki yedek" — en yakın: `zkbiotime_geri_donus_oncesi_20261129.bak`).
+- **DB:** `kod_degistir.sql` `(N'000376', N'000180')` → kisi 1, 769 geçiş, 769 ep, COMMIT. Fotoğrafı yok.
+- **Cihaz (3042, 3043):** DELETE USERINFO 000376; UPDATE USERINFO 000180 Name=Mervat Rasheed Mohamed; BIODATA Type 8 (avuç) Index 0–4 `zk_bio_data_0000003412_0x` → 14 komut, hepsi return 0, kuyruk boş.
+- **Durum:** 000375 muhamad ramadan dayf hasan, 000180 Mervat Rasheed Mohamed, 000376 boş.
