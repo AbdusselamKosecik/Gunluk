@@ -58,3 +58,12 @@ olunca hepsinin küçük küçük yazılmasını istedi: "db'ye en fazla renk be
   `Erp_WorkOrder` 81599 '4315' → 'PZR-P', 81600 '4321' → 'PZR-F' (+ `UZM_SiparisWorkOrder.WorkOrderNo`). Çakışma yoktu.
   Eski değerler betikte yorum olarak saklı.
 - **Yapılmayan:** 6813-2 — kolilerin iş emri bağı yok; yalnız ad değiştirmek etikete yansımaz. Kullanıcıya soruldu.
+
+### 6. EXP2600173–253 order yok + etikete order
+- **Soru:** "EXP2600253 ile 173 arasında order yok, nedendir" → bu 81 koli 6813-2; `Erp_Box.WorkOrderId` boş (salt okunur
+  sorguyla doğrulandı: 170–172 4284-4, 173–253 iş emri yok, 254– 4312). Koli listesi yüklenirken 6813-2 için iş emri
+  bulunamamış (Excel 4836-2, Sentez'deki 4836-2 ise 6816 kalemli). Düzeltme kullanıcı kararını bekliyor (madde 5).
+- **İstek:** "etikete model kodunun yanına order ekle" → `ModelOrder(k)` = "Model · IsEmriNo"; çok renkte "… = toplam";
+  sığmazsa yazı 2,3/2,2 → en az 1,7 mm (`SigdirBoy`). İş emri yoksa yalnız model.
+- **Test:** `Kucuk_etikette_model_yaninda_order_is_emri_no` önce kırmızı, sonra yeşil; suite 182 geçti / 57 atlandı;
+  ZebraSimulator PNG ile gözle kontrol.
