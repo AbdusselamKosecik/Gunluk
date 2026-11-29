@@ -33,26 +33,26 @@
 - Normal kapasite rakamı (Ocak 2027) ve SAM'lerin tamamlanması (Mart 2027) — üretim planlama.
 - Ocak 2027 fark raporu için Sentez sorgusu (pastal tüketimi vs kesim, SAM vs dakika).
 - 680 vergi etkisi dış denetçiye bildirilecek.
-# malkabul — 2026-11-29
+## Tur 2 — Demirbaş kabulü, canlı test onarımı, serisiz denetimi
 
-## Bağlam
+### Bağlam
 Kullanıcının iki isteği vardı: (1) Mal kabulde demirbaş seçilip eklenebilsin. (2) Serisiz ürünler kontrol edilsin. Sorularla netleşen kararlar: siparişteki demirbaş satırı alınacak; demirbaş **ve ticari mal** karantinasız olacak, siparişin deposuna gidecek, deponun yeri varsa yer sorulacak. Serisiz kontrolü hem kart verisi hem akış için yapılacak.
 
-## Yapılanlar
+### Yapılanlar
 
-### 1. Keşif: Sentez'de demirbaş
+#### 1. Keşif: Sentez'de demirbaş
 - Demirbaş, `Erp_Inventory.InventoryType = 2` olan stok kartı (64 kart, ör. 255.01 SALON TIPI KLIMA, 253-xx KALIP). Hepsi serisiz, ana birimi Pcs, varyantsız. Türler: 1 Ticari Mal, 2 Demirbaş, 3 Yarı Mamul, 4 Hammadde, 5 (serili aksesuar), 6 Mamul.
 - Mal kabul kodunda türe göre süzme yoktu. Asıl engel karantinaydı: her kabul 175 WI01'e giriyor, karantinadan çıkış ise yalnız Pass kumaş inspection raporuyla mümkün (`KarantinaKurali.OnayDurumu`). Demirbaş orada sıkışıyordu.
 - Siparişte depo `Erp_OrderReceiptItem.WarehouseId` alanında, yoksa başlıkta. Açık sipariş 00000001 → 1175 A (yeri yok). Demirbaş deposu yok.
 
-### 2. Canlı test takımı onarıldı (`34c8fd4`)
+#### 2. Canlı test takımı onarıldı (`34c8fd4`)
 - **Neden:** `MODFEX_DB_TEST=1` ile 313 testin 87'si kırıktı. 86'sının sebebi 26.11 temizliğinde silinen test siparişi `T-00000001`. 1'inin sebebi TEST01'e 25.11'de eklenen yeni onaylı kesim kaydı (test yalnız ilk kaydı işaretliyordu).
 - **Ne yapıldı:** `MalKabul.Tests/TestSiparisi.cs` eklendi. Sipariş `DbTestOrtami.AcAsync` içinde, testin transaction'ında kuruluyor ve ROLLBACK ile gidiyor. Satırlar: 1 T-KMS-001 BORDO+WHITE, 2 T-IPL-001 BORDO, 3 T-AKS-001 BORDO+WHITE, 4 demirbaş 255.01 (depo 1175), 5 ticari EXP-001 (depo 177, yerli). Cari 16549.
 - T-IPL-001 kartı canlıda tip 1 (ticari) açılmış. Test ipliği hammadde olsun diye transaction içinde tip 4 yapılıyor.
 - Pastal testi artık TEST01'in bütün kesim kayıtlarını işaretliyor.
 - **Sonuç:** 313/313.
 
-### 3. Demirbaş + ticari mal karantinasız kabul (`813abb6`)
+#### 3. Demirbaş + ticari mal karantinasız kabul (`813abb6`)
 - **Ne yapıldı:**
   - `MalKabulKurallari.Karantinasiz(tür)`: tür 1 ya da 2 ise karantinasız.
   - `SiparisSatiri`'na `InventoryType`, `SiparisDepoId/Kodu`, `DepoYeriVar` alanları ve `Karantinasiz` eklendi.
@@ -67,18 +67,18 @@ Kullanıcının iki isteği vardı: (1) Mal kabulde demirbaş seçilip eklenebil
   dotnet publish MalKabul.Android -c Release -o <dir>   # → dagitim/malkabul-2026-11-29.apk (terminal bağlı değildi, kurulmadı)
   ```
 
-### 4. Serisiz kart denetimi (yalnız rapor, veri değiştirilmedi)
+#### 4. Serisiz kart denetimi (yalnız rapor, veri değiştirilmedi)
 - **Hammadde (tip 4) ama serisiz, serili olması beklenen kartlar:** 0021 MIKRO KUMAS, 0029 SEFFAF KUMAS, 0030 TÜL, 0035 DANTEL, 156872 ASTARLIK KUMAS, 158873/158874 KUMAS, 0009 BALEN TELI, IADE METAL AYAR. Kullanıcının 15.11 kuralı: "aksesuarlar da serili, sadece iplikte yok".
 - **Türü yanlış görünenler:** 255.011 YORK 48000 BTU KLIMA hammadde (4) açılmış, demirbaş olmalı; bu haliyle karantinaya gider. 004 ZEBRA ZM400 termal kafa, 649.01.001 Gümüşova Kira Geliri, 001 IADE, 002 FIYAT FARKI, 0010 KALITE BEDELI, 003 STOK hammadde olarak açılmış ama hizmet ya da finans kartı.
 - **Ana birimi olmayan serisiz kartlar (12):** mal kabulde "AnaBirimYok" verir. Liste: ?4, 8500, CAKIR (Suleyman Cakir: kişi adı stok kartı), ALES LOTUS, MILAN GT-01, ROME H&M-02, LYON H&M-03, HIPSTER-2622, BRAZILIAN-2659, HERA BRIEF, 1211, TEST-001, artı kodsuz/türsüz 1 kart.
 - **Ticari mal (tip 1):** 20 kart, çoğu sütyen/külot mamulü (6826-2, KHML…) ve EXP-001 Paper Clip. Yeni kuralla bunlar da karantinasız alınır.
 - **Akış:** serisiz kabul → karantina → onay/red → tahsis → üretime verme/iade → sayım canlı testlerle uçtan uca yeşil.
 
-## Kararlar
+### Kararlar
 - Karantinasız türler 1 ve 2 (kullanıcı). Hedef depo siparişin deposu; yerliyse yer zorunlu (kullanıcı).
 - Test siparişi canlıya kalıcı yazılmadı, her test kendi transaction'ında kuruyor (iz yok).
 - Serili ticari mal/demirbaş kartı canlıda yok. Seri okutma yolu eskisi gibi karantinaya gidiyor.
 
-## Açık kalanlar / sonraki adım
+### Açık kalanlar / sonraki adım
 - APK `dagitim/malkabul-2026-11-29.apk` terminallere kurulmalı (PM66 `1ed69882`, `39916cf0`).
 - Kart verisi düzeltmeleri kullanıcı kararını bekliyor: kumaş/tül/dantel serili yapılsın mı, KLIMA tipi 2 yapılsın mı, ana birimsiz 12 kart, hizmet kartları.
