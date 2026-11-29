@@ -25,3 +25,17 @@ Kullanıcı: "PDSK de 000375 i 000180 olarak degistirebilirmisin". ZKBio Time (1
 ## Açık kalanlar / sonraki adım
 - Kişinin cihazda 000180 ile yüz okutup geçebildiği sahada kontrol edilmeli.
 - Den'de (DENDATA) aynı kişinin sicili ayrıca değiştirilecekse bu ayrı iş.
+
+### 2. Geri alma: eski DB'ye dönüş (000180 → 000375)
+- **Neden:** Kullanıcı sabahki değişikliğin geri alınmasını istedi; 000375 arada (10:54) `yara` (192.168.0.180) tarafından yeni personel "Ahmed muhamad mahmud muhamad barakat" (id 9562, Ironing) olarak eklenmişti, 1 geçişi vardı (11:56 Yuz1). Kullanıcı: "eski db ye don, dosyalardaki degisiklikleri de geri al".
+- **Güvenlik yedeği:** önce mevcut hali `C:\Yedek\zkbiotime_kod_degisimi_20261125\zkbiotime_geri_donus_oncesi_20261129.bak`; Ahmed'in cihazdan gelen yüz fotoğrafı `biophoto_000375_ahmed_20261129.jpg` olarak aynı klasörde.
+- **Kayıp analizi:** eski yedek (sunucu saati 10:35) sonrası yalnız 3 geçiş: 000108 ×2 (id 521879, 521880) + Ahmed ×1; admin log'da yalnız yara'nın Add işlemi.
+- **Adımlar:**
+  1. bio-server, bio-cache, bio-monitor, bio-proxy, bio-apache0, bio-upgrade durduruldu (bio-server durmadı; `single_user with rollback immediate` yine de restore'a izin verdi).
+  2. `restore database zkbiotime from disk='...zkbiotime_000375_oncesi.bak' with replace`.
+  3. Güvenlik yedeği `zkbiotime_gd` olarak geçici restore edildi → 000108'in 2 satırı `identity_insert` ile geri eklendi; `iclock_terminal.log_stamp/op_log_stamp` güncel değerlere çekildi. Böylece cihazlar eski kayıtları yeniden göndermez ve Ahmed'in 000375 geçişi muhamad'a yazılmaz. Ardından `zkbiotime_gd` silindi.
+  4. Dosyalar: `biophoto\000180.jpg` (muhamad'ın asıl yüzü) → `biophoto\000375.jpg` (Ahmed'inkinin üstüne yazıldı); `000180.jpg` silindi.
+  5. Servisler başlatıldı; bio-server ve bio-cache yeniden başlatıldı.
+  6. Cihaz komutları (3042, 3043): DELETE USERINFO 000180, DELETE USERINFO 000375, UPDATE USERINFO 000375 (muhamad), BIODATA Type 9 `zk_bio_data_0000009924_00`, BIOPHOTO 000375.
+- **Sonuç:** DB'de 9561 = 000375 muhamad; 9562 (Ahmed) yok; bugün 000108 3 geçiş, 000375 1 geçiş (08:23).
+- **Yan etki:** Ahmed'in BioTime kaydı ve 11:56 geçişi silindi; gerekirse yara yeniden (başka kodla) eklemeli.
