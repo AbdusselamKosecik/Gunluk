@@ -44,3 +44,12 @@ paketleme etiketinden / WorkOrder'dan bağlayan bir ekran.
 - **Dokunulan dosyalar:** `docs/superpowers/specs/2026-11-29-paketleme-listesi-siparis-design.md`
 - **Sonuç:** builder kontrolü yapıldı, 5 soru veriyle cevaplanıp belgeye işlendi; kullanıcı onayı bekliyor.
 - **Commit:** `8d6014a`
+
+### 3. Tasarım onaylandı, uygulama planı yazıldı
+- **Ne yapıldı:** kullanıcı tasarımı onayladı ("Onaylıyorum"). Plan: `docs/superpowers/plans/2026-11-29-paketleme-listesi-siparis.md`
+  — 8 görev: ayrıştırıcı, eşleştirme, sipariş aç/sil/bağ taşı, kalem düzeyi Order yap, koli satırı dönüşümü + siparişe göre
+  iş emri ana model kuralı, API, web sekmesi, yayın + kullanıcıyla ilk canlı çalıştırma. Koli aç / stoğa al mevcut koli
+  listesi uçlarından (yeniden yazılmıyor).
+- **Bulgu:** "siparişe göre" doğrulayıcı set kartını (2073-7) iş emri mamulüyle (2073) eşleştiremiyor → iş emri kolide düşerdi;
+  Task 5'te ana model kuralı eklenecek. Kalem Excel ORDER NO → `Erp_OrderReceiptItem.CustomerOrderNo`.
+- **Commit:** son plan commit'i (sentezservis main).
