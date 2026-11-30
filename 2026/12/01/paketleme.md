@@ -17,3 +17,16 @@ Kullanıcı (30.11 23:43): "Paketlemeye parametrik tek tek okuma, teraziden sür
 
 ## Açık kalanlar
 - Kullanıcı planı onaylayacak + yürütme yöntemi seçecek.
+
+### 3. Uygulama (plan yürütme, main üzerinde)
+- **T1** `6c030bd` — `TekTekAyari` (PaketAyar.cs): UZM_Ayar TekTekOkuma / OgrenmeSayisi 3 / ToleransYuzde 30 / ToleransGram 20 / BeklemeSn 5; yoksa `Kapali`. Test `TekTek_ayari_UZM_Ayar_dan_okunur_yoksa_kapali` (DbFact, ROLLBACK).
+- **T2** `2079145` — `Ekranlar/Veri/AgirlikDenetimi.cs` (saf): beden başına parça ağırlığı öğrenme (ilk 3 tek parçalık artışın ortancası), uyarı türleri, `Aciklama` (≤50).
+- **T3** `18c7b08` — `KoliDeposu.KapatAsync(..., uyarilar)` → `Erp_Box.Explanation`.
+- **T4** `20e641b` — ekran: TekTek'te adet sorulmaz (`OkutIsleAsync`), terazi sürekli (`TartiBaslat` YenileAsync'ten), `Okutuldu` PaketleAsync sonrası, uyarı şeridi + "Doğru" (`UyariSatiri.cs`, `KoliOkutmaView.axaml`), metinler TR/EN/AR.
+- **Gözden geçirme (opus) → `bfca3f0`:** C1 önce koy/sonra okut yanlış uyarı, C2 kapanan koli terazideyken taban, I1 Sil/tek tek koyma sıraları, I2 toplam kontrolü parça uyarısını yutuyordu, I3 düşen terazi dinleyicisi, I4 uzun açıklama. Çözüm: tam tutan değişim hemen kabul, tutmayan → `BeklemeSn` sessizlik sonrası karar; okutmasız kolide taban kayar; toplam kontrolü yalnız açık uyarıyı kapatır; yeni tür `Cikarilmadi`; açıklamada uyarı kısmı korunur. Her bulgu için kırmızı→yeşil test.
+- **Sonuç:** `MODFEX_DB_TEST=1 dotnet test Paketleme.Tests` → 263/263; Desktop + Android Release 0 hata.
+- **Ertelenen küçükler:** terazi çözünürlüğü 10 g; çalışırken TekTek 1→0 dinleyiciyi açık bırakır; her terazi satırında ekran yenileme; ayar değişince eski uyarı satırları.
+
+## Açık kalanlar
+- Elle deneme yapılmadı (terazili masaüstü + test şirketinde `UZM_Ayar` TekTekOkuma=1). Kullanıcı deneyecek.
+- Canlıda `Erp_Box.Explanation` uzunluğu (50) doğrulanmadı (DB testleri yazıp okudu: kapatma testi geçti).
