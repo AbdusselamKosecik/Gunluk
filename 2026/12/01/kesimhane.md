@@ -56,6 +56,43 @@
   - Render'da TEST01'in üç onaylı satırında "Kes" butonu ve "kesilen 0 / kalan …" görünüyor.
   - Masaüstü kapatılıp (CloseMainWindow) yeniden derlendi ve açıldı.
 
+### 3. Kesilen dikime girer (`31a0549`)
+- **Neden:** Kullanıcı: "Güzel ama dikim için giriş yapılmadı." 30.11 gecesi TEST01'de Kes'e basmış: 195294 (plan 195277) ve 195295 (plan 195276) açılmış, dikim kaydı yok.
+- **Sentez probu (salt okuma):**
+  - Proses listesi (`Erp_Process`): 74 "Sewing" (CP-46). 54, 56, 74, 85, 86 ve 87'nin üst prosesi 221 "Sewing" (kod 60).
+  - `Erp_Route` 1 "GENERAL ROUTE" (66 modelin hepsi, TEST-001 dahil): 1 Print 56 → 2 Sewing 74 → 3 Finish 85.
+  - `Erp_WorkOrderItemProcess` kullanılmıyor.
+  - Proses kayıtları tip 2: InOut 1 = giriş, 2 = çıkış; InOutType 1, ProductionSubType 0. Selvedge Sentez'inde de aynı kalıp (dikim 15/22, InOut 1/2).
+  - Kullanıcının Sentez'den girdiği 74 girişi (23291): bedenler `Erp_WorkOrderProductionVariant`'ta. 2026 kayıtlarında WorkOrderId dolu.
+  - CurrentAccountId 625440 = "Null Account Please Select Reel Account" (yer tutucu); boş bırakıldı.
+- **Ne yapıldı:**
+  - `SentezKesimDeposu.DikimGirisiAsync(kesimRecId)` (sabit `DikimProsesi = 74`).
+    - Yalnız proses 167 / tip 1 kesim kaydı için çalışıyor.
+    - Açtığı kayıt: proses 74, tip 2, alt tip 0, InOut 1, InOutType 1, SourceType 0. WorkOrderId kalemden, WorkOrderItemId ve WorkOrderItemIds dolu, Quantity kesimin adedi.
+    - `ParentProductionId` = kesim kaydı; bedenler kesimin Quantity > 0 olan varyantları.
+    - Kesimin girişi zaten varsa onu döndürüyor (idempotent, UPDLOCK/HOLDLOCK).
+  - `KesAsync` aynı transaction'da `DikimGirisiAsync`'i çağırıyor.
+- **Test (önce kırmızı):** `Onayli_planlanan_kesilir_tip1_kaydi_acilir_planlanan_degismez` genişletildi:
+  - Tek dikim girişi açılıyor; adet, kalem, order ve bedenler kesimle aynı.
+  - İkinci çağrı aynı RecId'yi döndürüyor; giriş silinirse yeniden açılıyor; planlanan RecId verilirse null.
+  - 59/59.
+- **Canlı tamamlama (eksik iki giriş):**
+  - Uygulamanın metodu dosya tabanlı betikle çağrıldı: scratchpad `dikimtamamla/dikim.cs`, `#:project …/Kesimhane.csproj`.
+  - Betikte `#:property PublishAot=false` şart: AOT'de JSON yansıması kapalı olduğundan ayar dosyası okunmuyor, bağlantı boş kalıyordu.
+    ```bash
+    dotnet run dikim.cs -- 195294 195295
+    ```
+  - Sonuç: 195294 → dikim girişi **195301**, 195295 → **195302**. Her biri 7 beden, toplam 1470; bedenler kesimle birebir aynı (SQL ile doğrulandı).
+  - Geri alma: 195301/195302 ve bunların varyant satırları silinir.
+- **Dokunulan dosyalar:** `Kesimhane/Ekranlar/Veri/SentezKesimDeposu.cs`, `Kesimhane.Tests/KesimListesiKesilenTestleri.cs`
+- Masaüstü kapatılıp yeniden derlendi ve açıldı.
+
+## Açık kalanlar (güncel)
+- **Kullanıcı kontrolü:** Kullanıcı Sentez'de dikim (Sewing 74) ekranında 195301/195302 girişlerini görmeli.
+- **Dikim yeri:** Dikim fasonda yapılıyorsa CurrentAccountId (fason firma) gerekebilir; şimdilik boş.
+- **Dikim çıkışı:** Dikim çıkışı (InOut 2) ve Finish girişi bu işin kapsamında değil.
+- **Diğer rotalar:** Modelin rotası ileride farklı olursa dikim prosesi rotadan okunmalı (şu an tek rota var, 74 sabit).
+
 ## Kararlar
 - Kes = yeni tip 1 kaydı. Planlanan değişmiyor (hammadde planlanana göre çıkıyor).
 - Kesilen adet = planlananın kalanı (bir buton; adet düzenleme yok). Fazla/eksik kesim gerekirse Sentez'den girilir ya da ileride Kes'e adet girişi eklenir.
