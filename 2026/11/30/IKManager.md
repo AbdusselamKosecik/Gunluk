@@ -84,3 +84,18 @@ buna göre ayarla. PDKS'den sadece giriş-çıkışları alalım."
 - 15 IK personeli PDKS'de eşleşmedi (PACS no kontrol); 18 aktif kart şablonda yok (ayrıldıysa çıkış tarihi).
 - Mevzuat: sağlık sigortası (İskenderiye) ve 2027 dini bayram tarihleri doğrulanmalı; mali müşavir teyidi.
 - `.remember/` hafıza, istenirse.
+
+### 6. Canlı kurulum: servis + nginx mf-ik.uzmanadres.com (21:15)
+- **Neden:** Kullanıcı: "0.2'ye servis olarak yükleyip mf-ik.uzmanadres.com yönlendirebilir misin nginx'den"; giriş diğer projeler gibi Sentez'den.
+- **Bulgu:** Sunucu MODFEXSRV 192.168.0.2, WinRM (`Import-Clixml ~\srv02.cred`). Servisler NSSM ile `C:\Server\<Ad>`. nginx `C:\Server\Nginx` (servis `nginx`, LocalSystem). DNS `mf-ik` zaten Cloudflare'de (172.67.205.48 / 104.21.66.145). **8087 OnayMerkezi.exe'de** → IKManager **8089**.
+- **Ne yapıldı:**
+  - Yerelde `dotnet publish -c Release -o publish/ikmanager` (appsettings.Development.json silindi), zip → `Copy-Item -ToSession` → `C:\Server\IKManager`.
+  - `appsettings.Production.json` sunucuda ServisPlanlama'nın bağlantılarından türetildi (DB IKManager, BioTime, ServisPlanlama, SentezCore; YoneticiKodlari aynı: Sentez, ADM-01..03). Parola sunucudan çıkmadı.
+  - NSSM: `nssm install IKManager C:\Server\IKManager\IKManager.exe`, AppDirectory, otomatik başlangıç, log `C:\Server\IKManager\log` (10 MB döndürme). Güvenlik duvarı `IKManager HTTP 8089` (LocalSubnet).
+  - nginx.conf yedek `C:\Server\_yedek\nginx.conf-20261130-2017`; `server_name mf-ik.uzmanadres.com` → `proxy_pass http://127.0.0.1:8089`, X-Forwarded-Proto https, client_max_body_size 20m, proxy_read_timeout 300s. `nginx -t` başarılı; `nginx -s reload` "Access is denied" (servis LocalSystem) → `Restart-Service nginx`.
+  - Kod: `UseForwardedHeaders` (XForwardedFor|Proto, yalnız loopback) → çerez Secure; port 8089; servis-kur.ps1 BOM.
+- **Doğrulama:** Açılışta 001/002/003 betikleri uygulandı, Production. `https://mf-ik.uzmanadres.com/giris.html` 200; Sentez/1 → 200 `rol: yonetici`, çerez `secure; samesite=strict; httponly`; pano 377 aktif; yanlış parola 400; `/api/oturum/gelistirme` 404 (üretimde yok). mf-service ve mf-s nginx yeniden başlatma sonrası 200.
+- **Commit:** `101507c` — Canlı kurulum: port 8089, nginx arkası forwarded başlıklar
+
+## Açık kalanlar (güncel)
+- Güncelleme akışı: yerelde publish → zip → `C:\Server\_guncelleme` → Stop-Service IKManager → robocopy (appsettings.Production.json hariç) → Start-Service.
