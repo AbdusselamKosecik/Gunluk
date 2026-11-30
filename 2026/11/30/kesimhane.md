@@ -14,3 +14,8 @@ Kullanıcı: "TEST01 için tüm kesim hareketlerini temizleyebilir misin?" (canl
   Yedek: `X:/Gitlab/modfex-apparel/yedek/sentez-test01-kesim-20261130-113147.json` (tüm kolonlar).
 - **Dokunulmayan:** Pastal tanımı UZM_Pastal 310002 (6328-4731001-EKRU-D) + revizyonlar 100026/150031 (PDF'ler), iş emri, kalemler, Erp_Requirement.
 - **Kod değişikliği yok.**
+
+### Uygulama logosu (13:10)
+- **Neden:** Kullanıcı: "tüm desktop ve mobil uygulamalara repository bazlı farklı logo".
+- **Ne yapıldı:** Avalonia varsayılan logosu yerine Modfex/Selvedge işareti dili: yuvarlak kare, degrade, solda kumaş kenarı şerit (#E0913A, #DC4A3F), ortada "KH" (Segoe UI Bold, #FCEEDD); bu uygulamanın rengi #D2463C→#7A1E19. `Assets/uygulama.ico` (16–256), MainWindow `Icon`, Desktop csproj `ApplicationIcon`, Android `Icon.png` (400). `avalonia-logo.ico` silindi. Üretici: Pillow betiği (scratchpad `logo/logo.py`, renk tablosu 10 uygulama için günlüklerde).
+- **Doğrulama:** Desktop derlemesi 0 hata. **Commit:** `2c457ee` (push: main).

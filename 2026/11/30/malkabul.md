@@ -96,3 +96,8 @@ Kararlar (AskUserQuestion):
 - `dagitim/malkabul-2026-11-30.apk` terminallere (1ed69882, 39916cf0) kurulacak.
 - Kullanıcı ilk spot fişini Sentez'de açıp kontrol etmeli: kalemler, yer ve "sayım farkı" işlemi örnek 00000003 gibi davranıyor mu?
 - 29.11'deki serisiz kart düzeltmeleri hâlâ kullanıcının kararını bekliyor.
+
+### Uygulama logosu (13:10)
+- **Neden:** Kullanıcı: "tüm desktop ve mobil uygulamalara repository bazlı farklı logo".
+- **Ne yapıldı:** Avalonia varsayılan logosu yerine Modfex/Selvedge işareti dili: yuvarlak kare, degrade, solda kumaş kenarı şerit (#E0913A, #DC4A3F), ortada "MK" (Segoe UI Bold, #FCEEDD); bu uygulamanın rengi #2F6FD0→#173A75. `Assets/uygulama.ico` (16–256), MainWindow `Icon`, Desktop csproj `ApplicationIcon`, Android `Icon.png` (400). `avalonia-logo.ico` silindi. Üretici: Pillow betiği (scratchpad `logo/logo.py`, renk tablosu 10 uygulama için günlüklerde).
+- **Doğrulama:** Desktop derlemesi 0 hata. **Commit:** `c430aec` (push: main).
