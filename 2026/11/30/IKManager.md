@@ -99,3 +99,10 @@ buna göre ayarla. PDKS'den sadece giriş-çıkışları alalım."
 
 ## Açık kalanlar (güncel)
 - Güncelleme akışı: yerelde publish → zip → `C:\Server\_guncelleme` → Stop-Service IKManager → robocopy (appsettings.Production.json hariç) → Start-Service.
+
+### 7. Tek komut güncelleme betiği (21:20)
+- **Neden:** Kullanıcı: "sen yapar mısın, üst dizindeki biliyordu bilgileri" → üst dizinde `onaymerkezi/yzsorgu/kur.ps1` aynı yolu kullanıyor (WinRM + `$env:USERPROFILE\srv02.cred`).
+- **Ne yapıldı:** `deploy/guncelle.ps1` (BOM'lu, PS 5.1): yerelde publish → zip → `Copy-Item -ToSession` `C:\Server\_guncelleme` → yedek `C:\Server\_yedek\IKManager-<zaman>` → Stop-Service → robocopy (/XF appsettings.Production.json nssm.exe /XD log) → Start-Service → `127.0.0.1:8089/giris.html` 90 sn sağlık kontrolü; başarısızsa yedeği geri kopyalar ve hata günlüğünü gösterir. Son 5 paket/yedek tutulur. `-PublishYok` seçeneği.
+- **Komut:** `powershell -ExecutionPolicy Bypass -File deploy\guncelle.ps1`
+- **Doğrulama:** Canlıya gerçekten çalıştırıldı: "TAMAM ... yedek C:\Server\_yedek\IKManager-20261130-2120", genel adres 200, Sentez/1 girişi 200.
+- **Commit:** `208aaee` — deploy/guncelle.ps1
