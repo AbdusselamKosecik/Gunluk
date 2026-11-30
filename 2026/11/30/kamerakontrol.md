@@ -18,3 +18,7 @@ Kullanıcı panel kullanıcı adını/parolasını sordu (kullanıcı adı `admi
 - `Meta_UserRoles` sorgudan çıkarıldı (boş; sunucu SQL login'i okuyamıyor → giriş hata verirdi). Geçiş için `KameraKontrol:YoneticiKodlari` (Sentez kodu listede ise yönetici). Test 75/75. Commit `53a1ebf`.
 - **Sunucu:** `appsettings.Production.json` yedeklendi (`.yedek-<tarih>`), `SentezBaglantiCumlesi` = Selvedge'in bağlantısı + Database=SentezCore (sunucuda üretildi, ekrana yazılmadı; Meta_User okunduğu doğrulandı: 44), `YoneticiKodlari` = Selvedge `Sentez:AdminUserCodes` (Sentez, ADM-01..03).
 - `yayinla.ps1` → robocopy `_guncelleme\kamerakontrol` → `servis-kur.ps1 -Hedef C:\Server\KameraKontrol -Port 8090` (200). Yanlış parolayla giriş → "Sentez kullanıcı kodu veya parolası hatalı." (Sentez'e ulaşıyor).
+
+### 3. "6 karakter" uyarısı (12:25)
+- **Neden:** Kullanıcı girişte 6 karakter uyarısı aldı. Kodda ve sunucunun verdiği giris.html'de minlength yoktu → tarayıcı önbelleğindeki eski sayfa.
+- **Ne yapıldı:** Program.cs `UseStaticFiles` → .html/.js için `Cache-Control: no-cache`. Commit `752a23e`, canlıya kuruldu; başlık ve minlength yokluğu doğrulandı.

@@ -17,3 +17,7 @@ Kullanıcı: "tüm uygulamaları Sentez kullanıcılarıyla ayarla". Karar: kull
 - KameraKontrol ile aynı: `Meta_UserRoles` çıkarıldı, `ServisPlanlama:YoneticiKodlari`. Test 38/38. Commit `291d7c7`.
 - **Sunucu:** config yedeği + aynı iki ayar. Sunucuda servis NSSM (`C:\Server\ServisPlanlama`, servis `ServisPlanlama`). `servis-kur.ps1` PS 5.1'de ayrıştırılamadı (BOM'suz UTF-8) → elle: yedek `C:\Server\_yedek\ServisPlanlama-20261130-1110`, Stop-Service, robocopy (`appsettings.Production.json` hariç), Start-Service. `/api/oturum/kurulum` false, yanlış parola → Sentez mesajı.
 - `servis-kur.ps1`'e BOM eklendi: commit `b3879a7`.
+
+### 3. "6 karakter" uyarısı (12:25)
+- **Neden:** Kullanıcı girişte 6 karakter uyarısı aldı. Kodda ve sunucunun verdiği giris.html'de minlength yoktu → tarayıcı önbelleğindeki eski sayfa.
+- **Ne yapıldı:** Program.cs `UseStaticFiles` → .html/.js için `Cache-Control: no-cache`. Commit `907c3a1`, canlıya kuruldu; başlık ve minlength yokluğu doğrulandı.
