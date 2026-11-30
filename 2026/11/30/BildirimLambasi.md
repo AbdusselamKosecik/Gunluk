@@ -66,7 +66,35 @@ Repo: <https://github.com/AbdusselamKosecik/BildirimLambasi> (private) — yerel
   Not: DPI-unaware PowerShell ile `CopyFromScreen` yanlış bölgeyi yakalıyor → önce `SetProcessDPIAware()`.
 - **Commit:** `ef5f26b` — Bildirim Lambasi: 9998 portunu dinleyen top-most bildirim lambasi
 
+### 7. Claude Code hook'ları — lamba Claude'u haber versin
+- **Neden:** Claude bitirdiğinde, soru sorduğunda veya izin beklediğinde terminale bakmadan fark etmek.
+- **Ne yapıldı:** `claude/lamba-hook.ps1` (repoda, disk uçarsa kaybolmasın). stdin'deki hook JSON'undan
+  `cwd` → proje adı. `stop` → `✓ <proje> - Claude bitirdi`; `question` → `tool_input.questions[0].question`;
+  `notification` → `message` (`notification_type=idle_prompt` atlanır, Stop zaten bildirdi).
+  Lamba kapalıysa sessiz çıkış, her zaman `exit 0`.
+- **Global ayar** `C:\Users\abdus\.claude\settings.json` → `hooks`: `Stop`, `Notification`,
+  `PreToolUse` (matcher `AskUserQuestion`), hepsi `"async": true, "timeout": 10`, komut:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File "X:/GitHub/Abdusselam/BildirimLambasi/claude/lamba-hook.ps1" <olay>`
+  (tam JSON README'de).
+- **Doğrulama:** Örnek JSON'larla pipe-test (PowerShell ve Git Bash) → exit 0, lambada `✓ BildirimLambasi - Claude bitirdi (+2)` göründü.
+
+### 8. HATA: POST'lar 2 sn zaman aşımına uğruyordu (IPv6)
+- **Belirti:** Hook betiği (`-TimeoutSec 2`) sessizce başarısız; GET çalışıyor, POST "operation has timed out".
+- **Kök neden:** `localhost` önce `::1`'e çözülüyor; sunucu yalnız `IPAddress.Any` (IPv4) dinliyordu.
+  Windows PowerShell 5.1 (HttpWebRequest) IPv6 reddinden sonra IPv4'e ~2 sn'de düşüyor → `127.0.0.1` ile 2 ms, `localhost` ile 2415 ms.
+- **Düzeltme:** `TcpListener.Create(port)` (dual-stack, `::` dinler) + hook `http://127.0.0.1:9998/`.
+  Sonrası: `localhost` 391 ms (ilk çağrı), hook toplam ~660 ms (çoğu PowerShell açılışı).
+
+### 9. Kurulum / Windows ile başlat / konum
+- `install.ps1`: çalışanı kapat → `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o %LOCALAPPDATA%\Programs\BildirimLambasi`
+  → `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\BildirimLambasi = "<exe>"` → başlat.
+  Neden sabit yol: `bin\Release` her derlemede kilitlenir/değişir, başlangıç kaydı oraya bağlanmamalı.
+- Konum zaten sürükleme bitince `settings.json`'a yazılıyordu; ek olarak `OnFormClosing`'de de kaydediliyor.
+  Yeniden kurulumdan sonra lamba aynı yerde açıldı (doğrulandı).
+- **Commit:** `e5f6ea3` — Claude Code hook'lari, kurulum betigi, IPv6 duzeltmesi
+
 ## Kararlar
+- Hook'lar `async`: Claude'u bekletmesin. Hook betiği repoda, ayar global (tüm projelerde çalışsın).
 - HTTP için `TcpListener` (yönetici izni gerekmesin diye), `IPAddress.Any` (ağdan da bildirim gelebilsin; Firewall sorabilir).
 - Repo private açıldı.
 - Tık söndürünce başlık gizleniyor, son başlık ipucunda (tooltip) kalıyor.
