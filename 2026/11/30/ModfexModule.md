@@ -47,3 +47,18 @@
 
 ## Açık kalanlar / sonraki adım
 - Raporu Live'da açıp kontrol et. Sevk tipi listesi (120,121,123,127,128) kullanıcının iş akışına göre teyit edilmeli.
+
+### 3. Koli Sevk Durumu: Müşteri Sipariş No + İş Emri No
+- **Neden:** Kullanıcı rapora müşteri sipariş numarası ve iş emri numarasının eklenmesini istedi.
+- **Veri incelemesi (canlı, salt okunur):** 2255 tip-10 koli satırı.
+  - `Erp_Box.WorkOrderId` 2255'inde dolu.
+  - `Erp_Box.OrderReceiptId` 1827'sinde dolu; bağlı olduğu sipariş tip 2 müşteri siparişi.
+  - `CustomerOrderNo` serbest metin alanı fiş başlığında hep boş. İş emrinde sadece 142 satırda dolu ve orada iş emri no'su yazılmış.
+  - Bu yüzden "Müşteri Sipariş No" = sipariş fişinin `ReceiptNo` alanı.
+  - Siparişi olmayan 428 koli için iş emri kalemi → sipariş kalemi (`Erp_WorkOrderItem.OrderItemId`) üzerinden de bağ çıkmadı, o kolon boş kalıyor.
+- **Ne yapıldı:** `Reports/BoxShipmentStatusRpr.cs`
+  - Tablolar eklendi: `Erp_OrderReceipt erp_order` ve `Erp_WorkOrder erp_workorder`.
+  - Join'ler: `erp_box.OrderReceiptId → erp_order.RecId` ve `erp_box.WorkOrderId → erp_workorder.RecId`, ikisi de left.
+  - Kolonlar: "Müşteri Sipariş No" (erp_order.ReceiptNo) ve "İş Emri No" (erp_workorder.WorkOrderNo), Koli Kodu ve Durum'dan sonra.
+- **Doğrulama:** Build başarılı. Join'ler satır sayısını değiştirmiyor: 2255 satır; 1827'sinde sipariş, 2255'inde iş emri dolu. Live'da açılmadı.
+- **Commit:** `b2e42f9` — Koli Sevk Durumu: Musteri Siparis No ve Is Emri No kolonlari
