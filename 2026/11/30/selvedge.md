@@ -21,3 +21,7 @@ Kullanıcı: "tüm uygulamaları Sentez kullanıcılarıyla ayarla". Karar: kull
 ### 2. Canlı kurulum (12:13)
 - `yayinla.ps1` → robocopy `_guncelleme\selvedge` (appsettings hariç) → yedek `C:\Server\_yedek\Selvedge-Modfex-Servis-20261130-1113` → Stop `SentezSelvedge` → robocopy (appsettings*.json hariç) → Start; `/` 200, yanlış parola 401.
 - `sql-1-yetki.cmd` (Meta_UserRoles GRANT) çalıştırılmadı (DBA gerekir); giriş çalışıyor, yalnız Meta_UserRoles dikkate alınmaz (tablo boş).
+
+### 3. Tablete mobil kurulum (14:05)
+- Tablet SM-X110 (`R83XB0S3C7Y`) USB ile bağlı. Kuruluydu: 1.0.6 (22.11). Depodaki mobil kod da 1.0.6+7 (`5491a8d`'den beri değişmedi).
+- `deploy/build-apk.ps1` → `publish/modfex-qc-1.0.6.7.apk`, `adb -s R83XB0S3C7Y install -r` (Success, veriler korunur), uygulama açıldı. Splash üreticinin değiştirdiği `web/index.html` geri alındı.
