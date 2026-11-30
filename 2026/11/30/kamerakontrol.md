@@ -13,3 +13,8 @@ Kullanıcı panel kullanıcı adını/parolasını sordu (kullanıcı adı `admi
 
 ## Açık kalanlar
 - Kurulumdan önce: Sentez'de en az bir kullanıcıya rol 01 verilmeli (yoksa kimse yönetici olamaz → yüz tanıma/kanal ayarı yapılamaz); sunucu `appsettings.Production.json`'a `SentezBaglantiCumlesi` eklenmeli (salt okunur login yeterli).
+
+### 2. Geçiş listesi + canlı kurulum (12:10)
+- `Meta_UserRoles` sorgudan çıkarıldı (boş; sunucu SQL login'i okuyamıyor → giriş hata verirdi). Geçiş için `KameraKontrol:YoneticiKodlari` (Sentez kodu listede ise yönetici). Test 75/75. Commit `53a1ebf`.
+- **Sunucu:** `appsettings.Production.json` yedeklendi (`.yedek-<tarih>`), `SentezBaglantiCumlesi` = Selvedge'in bağlantısı + Database=SentezCore (sunucuda üretildi, ekrana yazılmadı; Meta_User okunduğu doğrulandı: 44), `YoneticiKodlari` = Selvedge `Sentez:AdminUserCodes` (Sentez, ADM-01..03).
+- `yayinla.ps1` → robocopy `_guncelleme\kamerakontrol` → `servis-kur.ps1 -Hedef C:\Server\KameraKontrol -Port 8090` (200). Yanlış parolayla giriş → "Sentez kullanıcı kodu veya parolası hatalı." (Sentez'e ulaşıyor).

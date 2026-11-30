@@ -17,3 +17,7 @@ Kullanıcı: "tüm uygulamaları Sentez kullanıcılarıyla ayarla". Karar: kull
 - Ekrandan elle verilen Admin artık girişte silinir (01 veya AdminUserCodes yoksa).
 - AdminUserCodes listesi 01 atamaları sonrası boşaltılsın mı; normal kullanıcıya "User" rolü de eklensin mi; Meta_UserRoles CompanyId süzmesi.
 - Deploy: yayinla.ps1 → sunucuda sql-1-yetki.cmd (DBA) → servis-kur.ps1.
+
+### 2. Canlı kurulum (12:13)
+- `yayinla.ps1` → robocopy `_guncelleme\selvedge` (appsettings hariç) → yedek `C:\Server\_yedek\Selvedge-Modfex-Servis-20261130-1113` → Stop `SentezSelvedge` → robocopy (appsettings*.json hariç) → Start; `/` 200, yanlış parola 401.
+- `sql-1-yetki.cmd` (Meta_UserRoles GRANT) çalıştırılmadı (DBA gerekir); giriş çalışıyor, yalnız Meta_UserRoles dikkate alınmaz (tablo boş).

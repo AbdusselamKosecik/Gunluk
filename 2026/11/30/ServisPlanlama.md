@@ -12,3 +12,8 @@ Kullanıcı: "tüm uygulamaları Sentez kullanıcılarıyla ayarla". Karar: kull
 
 ## Açık kalanlar
 - Sentez'de rol 01 ataması ve sunucu ayarına `SentezBaglantiCumlesi` eklenmesi, sonra yayın (yayinla.ps1).
+
+### 2. Geçiş listesi + canlı kurulum (12:10)
+- KameraKontrol ile aynı: `Meta_UserRoles` çıkarıldı, `ServisPlanlama:YoneticiKodlari`. Test 38/38. Commit `291d7c7`.
+- **Sunucu:** config yedeği + aynı iki ayar. Sunucuda servis NSSM (`C:\Server\ServisPlanlama`, servis `ServisPlanlama`). `servis-kur.ps1` PS 5.1'de ayrıştırılamadı (BOM'suz UTF-8) → elle: yedek `C:\Server\_yedek\ServisPlanlama-20261130-1110`, Stop-Service, robocopy (`appsettings.Production.json` hariç), Start-Service. `/api/oturum/kurulum` false, yanlış parola → Sentez mesajı.
+- `servis-kur.ps1`'e BOM eklendi: commit `b3879a7`.
