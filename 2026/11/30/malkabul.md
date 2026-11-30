@@ -110,3 +110,8 @@ Kararlar (AskUserQuestion):
   MalKabul.Desktop/bin/Debug/net10.0/MalKabul.Desktop.exe
   ```
 - **Sonuç:** Uygulama açıldı ("Modfex — Mal Kabul" penceresi). Kodda değişiklik yapılmadı, commit yok.
+
+### T-AKS-1785 mal kabulde gelmiyor (15:10)
+- **Durum (salt okunur):** T-AKS-1785 (KOLİ 58*38*40, stok 97627) TEST01 ihtiyacı 420; 11:52'de Tahsis ekranından açılan 00000002 siparişinin 15. satırı (965437), ihtiyaca bağlı. Diğer satırlardan tek fark stok kartı **HasSeries=0** (grup 28; diğer aksesuarlar grup 5 serili).
+- Masaüstü satır listesi serisiz satırda yalnız "el terminalinde Serisiz ekle" notu gösteriyordu; terminal "Seri oluştur al" serisizleri listelemez. Terminal "Serisiz ekle" veri katmanı canlıda ROLLBACK denemesiyle çalıştı (`MalKabulFisDeposu.SerisizEkleAsync`, 965437, 1 adet → başarılı, geri alındı).
+- **Ne yapıldı (kullanıcı: "serisiz ürün mobilde de desktopta da alınmalı"):** `SatirListeViewModel.Ac`: serisiz satır → `SerisizEkleViewModel(Siparis)`; `SerisizBilgi` metni TR/EN/AR güncellendi. Test 213 geçti / 145 atlandı (Release; Debug çalışan uygulama kilidi). Commit `4a79cb9` (push: main). Emülatöre x64 APK kuruldu; PM66 bağlı değil, terminaldeki sürüm eski olabilir.
