@@ -139,3 +139,17 @@ buna göre ayarla. PDKS'den sadece giriş-çıkışları alalım."
 - **Veritabanı yedeği:** sunucuda .bak bulunamadı (Program Files altında). Evrak artık DB'de → IKManager için düzenli tam yedek + yedeğin başka diske/buluta kopyası kurulmalı.
 - 18 kartın sözleşme ücreti 0 (DENDATA şablonunda yoklar) → ilk sözleşmeleri girilmeli.
 - Ücret geçmişi zaman damgaları: tarihce UTC → tarayıcı saati; sözleşme Kayit sunucu saati (Mısır). Mısır'da ikisi aynı görünür.
+
+### 9. Pano: cinsiyet ve engelli oranı grafikleri, son 30 günde ayrılanlar (22:45)
+- **Neden:** Kullanıcı: "Dashboard'da kadın/erkek oranı, engelli/sağlam oranı grafik şeklinde olabilir; son 30 gün çıkanları da ekler misin."
+- **Ne yapıldı:**
+  - dataviz skill: tek bütünün 2-3 parçaya bölünmesi → pasta değil "tall segmented bar" (28px, 4px köşe, 2px yüzey boşluğu, oran blok başında beyaz; sığmazsa lejantta; hover/focus ipucu; aria-label; tablo görünümü). Renkler `scripts/validate_palette.js` ile: mavi #257de0 / turuncu #f47230 açık #ffffff, koyu #338ced / #e76624 #1a2029 → PASS (açıkta turuncu kontrast 2.88 WARN → görünür etiket + tablo). İki grafik farklı renk kullansın diye sarı ve mor denendi: turuncu↔sarı ΔE 3.5 (deutan), mavi↔mor ΔE 1.4 (protan) FAIL → her kart kendi lejantıyla kategorik 1-2. Bilinmeyen cinsiyet nötr gri.
+  - `RaporUclari` pano: Erkek, CinsiyetYok, Engelli sayıları; `Ayrilan` (IstenCikis son 30 gün: kişi, görev, giriş, çıkış, kıdem günü, neden).
+  - `pano.js`: `bolmeliCubuk`, `kidem`, "<%1" (1/377 "%0" görünüyordu), engelli kotası Kanun 10/2018 md. 22 (%5, 20+ çalışan: gereken 19, mevcut 5 → kırmızı), aylık devir oranı, "Son 30 gün ayrılan" sayaç kartı.
+  - CSS: `.kart + .kart { margin-top }` ızgarada yan yana kartları 14px kaydırıyordu (uyarı kartları dahil) → `.izgara > .kart + .kart, .sayac > .kart + .kart { margin-top: 0 }`.
+- **Doğrulama:** Yerelde açık/koyu ekran görüntüsü; kartlar aynı hizada (top 260/260); ayrılan listesi yalnız tarayıcıda sahte 2 satırla çizildi (DB'ye yazılmadı) — gerçekte son 30 günde ayrılan 0. Canlı (`guncelle.ps1`, yedek `IKManager-20261130-2249`): pano 377 aktif, 173 K / 203 E / 1 boş, engelli 5.
+- **Commit:** `4d479a1`
+
+## Açık kalanlar (ek)
+- Engelli kotası: 377 çalışanda en az 19 engelli gerekli, kayıtlı 5 (DENDATA Status=1). Kartlardaki "Engelli" işaretleri kontrol edilmeli.
+- Ayrılanlar listesi kartta "İşten çıkış" tarihi girilince dolar (DENDATA'da çıkış alanı yok).
