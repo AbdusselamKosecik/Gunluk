@@ -106,3 +106,36 @@ buna göre ayarla. PDKS'den sadece giriş-çıkışları alalım."
 - **Komut:** `powershell -ExecutionPolicy Bypass -File deploy\guncelle.ps1`
 - **Doğrulama:** Canlıya gerçekten çalıştırıldı: "TAMAM ... yedek C:\Server\_yedek\IKManager-20261130-2120", genel adres 200, Sentez/1 girişi 200.
 - **Commit:** `208aaee` — deploy/guncelle.ps1
+
+### 8. Sözleşme geçmişi, taranmış evrak, değişmez geçmiş (22:00–22:25)
+- **Neden:** Kullanıcı: "Geçmiş sözleşmelerini görmemiz lazım, maaşlar ona göre. Her zaman history'yi ve taranmış evrakları tutmamız lazım." Ardından: "net maaş sözleşmeyle belirleniyor."
+- **Tespit:** Sözleşme yalnız kartta tek alan (üstüne yazılıyordu); bordro her zaman güncel ücreti kullanıyordu (geçmiş ay yeniden hesapta yanlış ücret); belgede yalnız "teslim" işareti vardı, dosya yoktu. SQL Server 2022 Developer → temporal tablo var, 10 GB sınırı yok, C: 600 GB boş.
+- **Ne yapıldı:**
+  - `db/tablolar/004_tarihce.sql`: `Sozlesme` (Neden ilk|yenileme|zam|terfi|degisiklik, Tur, Baslangic=yürürlük, Bitis, DenemeBitis, Gorev, DendataIsKodu, DepartmanId, TemelUcret, UcretTipi net|brut, SigortaUcreti, Fesih*, Iptal+IptalNedeni); `UcretGecmisi` + Gecerlilik/UcretTipi/SozlesmeId; `Dosya` + `DosyaIcerik` (varbinary(max), Sha256, Silindi/Silen/SilmeNedeni); temporal (HIDDEN GecerliBas/GecerliBit, geçmiş `tarihce` şeması): Personel, PersonelKalem, PersonelBelge, Sozlesme, UcretGecmisi. Geçiş: 377 kartın mevcut sözleşme+ücreti "ilk" sözleşme (Giren='gecis'); eski ücret satırları bu sözleşmeye bağlandı.
+  - `Hesap/UcretDonemi.cs`: dönemi sözleşme dilimlerine böler (ay içinde zam → takvim günü; aynı gün iki kayıtta sonraki; ay içinde işe giriş → ilk kayıt baştan). 8 test.
+  - `Is/BordroIsi.cs`: ücret sözleşmeden; her dilim net ise BrutBul ile brüte, gün ağırlıklı esas ücret; birden çok dilimde uyarı; sözleşmesiz eski kartta karttaki ücret + uyarı.
+  - `Is/SozlesmeIsi.cs`: Ekle/Düzelt/İptal/Fesih (+isteğe bağlı işten çıkış); denetim: deneme ≤ 3 ay (md. 90) hata, brüt < asgari, ücret düşüşü, kilitli bordro dönemi etkileniyor uyarısı. `KartEsitleAsync`: kart = bugün yürürlükteki sözleşme; yalnız farklıysa (EXCEPT) günceller; açılışta ve personel listesinde de çalışır (ileri tarihli zam günü gelince karta geçer). Guncelleyen = "sözleşme: <kullanıcı>".
+  - `Api/ArsivUclari.cs`: sözleşme uçları (yazma yalnız yönetici), dosya yükle (imza baytlarından PDF/JPEG/PNG/TIFF/WEBP, 20 MB, aynı SHA tekrar yok, bağlı kaydın kişiye aitliği kontrolü, belge taraması teslim sayılır), görüntüle (no-store, nosniff, CSP sandbox, denetime yazılır), sil = işaret + neden (yönetici), `/tarihce` (FOR SYSTEM_TIME ALL farkları; İK'ya ücret alanları gizli), `/tarihce/{an}` (AS OF).
+  - `PersonelUclari` PUT artık sözleşme/ücret alanlarını yazmaz (eski p ile ezme riski); yalnız ödeme bilgileri.
+  - `Veri/Dendata.cs`: ücret/sözleşme farkı sözleşme kaydı (ilk/yenileme/değişiklik); `KosulluGuncelle` → yalnız değişen kart UPDATE (temporal gürültüsü yok).
+  - Arayüz `js/arsiv.js`: Sözleşmeler sekmesi (durum rozeti, bitişe kalan gün, yeni kayıt yürürlükteki sözleşmeden dolu, düzelt/feshet/iptal, imzalı tarama), Değişiklik geçmişi sekmesi, `dosyaKutusu` (sürümler, silinenleri göster); belgeler tablosunda 📎 tarama, eğitimde sertifika, tutanakta imzalı evrak. Kartta ücret ve sözleşme alanları salt okunur.
+  - nginx `client_max_body_size 25m` (yedek `C:\Server\_yedek\nginx.conf-20261130-22xx`).
+- **Doğrulama:**
+  - Birim testleri 51/51.
+  - Yerelde 000001: 15.11 zam 12.000 net → bordro uyarısı "01.11–14.11 10.500; 15.11–30.11 12.000", net anlaşma 11.300 = (10500×14+12000×16)/30 ✓; 4 aylık deneme reddedildi.
+  - Evrak: tekrar yükleme aynı Id, sahte .pdf reddedildi, başka kişinin sözleşmesine yükleme reddedildi, kimlik taraması KIMLIK teslim=1, nedensiz silme reddedildi, silinen yalnız "silinenleri göster"de.
+  - Entegrasyon: DENDATA 2. aktarım "0 yeni, 0 güncellenen, 359 değişmeyen, 0 sözleşme kaydı", tarihce.Personel büyümedi; bordro toplamları önceki çalıştırmayla aynı (brüt 3.140.402,66 / net 2.642.593,29).
+  - Test kayıtları gerçek DB'den silindi (sözleşme 378, dosya 1-2, KIMLIK satırı, 202611 taslak, gelistirici denetim); temporal geçmişten de: `SYSTEM_VERSIONING = OFF` → DELETE tarihce.* → ON. Not: OFF ve DELETE aynı batch'te olamaz (Msg 13560) → GO; filtreli indeks için `sqlcmd -I`.
+  - Canlı (`deploy\guncelle.ps1`, yedek `C:\Server\_yedek\IKManager-20261130-2222`): giriş 200, 000001 sözleşme 1 kayıt (ilk 01.01.2026 10.500 net), ücret geçmişi, tarihce, dosyalar, arsiv.js 200.
+- **Commit:** `8e99880` — Sözleşme geçmişi (ücretin kaynağı), taranmış evrak arşivi, temporal geçmiş
+
+## Kararlar (ek)
+- Net maaşın tek kaynağı sözleşme (kullanıcı). Zam/terfi/yenileme = yeni sözleşme kaydı; kart salt okunur.
+- Evrak DB içinde (varbinary): DB yedeğiyle birlikte gider, ayrı klasör kaybolamaz.
+- "Hiç silme": sözleşme iptal, dosya işaret; temporal ile her eski hal DB'de.
+- Kilitli aya geriye dönük zam: bordro yeniden hesaplanmaz, uyarı → fark aylık kalemle.
+
+## Açık kalanlar (ek)
+- **Veritabanı yedeği:** sunucuda .bak bulunamadı (Program Files altında). Evrak artık DB'de → IKManager için düzenli tam yedek + yedeğin başka diske/buluta kopyası kurulmalı.
+- 18 kartın sözleşme ücreti 0 (DENDATA şablonunda yoklar) → ilk sözleşmeleri girilmeli.
+- Ücret geçmişi zaman damgaları: tarihce UTC → tarayıcı saati; sözleşme Kayit sunucu saati (Mısır). Mısır'da ikisi aynı görünür.
