@@ -19,3 +19,9 @@ Kullanıcı: "TEST01 için tüm kesim hareketlerini temizleyebilir misin?" (canl
 - **Neden:** Kullanıcı: "tüm desktop ve mobil uygulamalara repository bazlı farklı logo".
 - **Ne yapıldı:** Avalonia varsayılan logosu yerine Modfex/Selvedge işareti dili: yuvarlak kare, degrade, solda kumaş kenarı şerit (#E0913A, #DC4A3F), ortada "KH" (Segoe UI Bold, #FCEEDD); bu uygulamanın rengi #D2463C→#7A1E19. `Assets/uygulama.ico` (16–256), MainWindow `Icon`, Desktop csproj `ApplicationIcon`, Android `Icon.png` (400). `avalonia-logo.ico` silindi. Üretici: Pillow betiği (scratchpad `logo/logo.py`, renk tablosu 10 uygulama için günlüklerde).
 - **Doğrulama:** Desktop derlemesi 0 hata. **Commit:** `2c457ee` (push: main).
+
+### TEST01 kesilecek kayıtları (16:58)
+- **Neden:** Kullanıcı: "TEST01'de kesilen miktarlar 0 ama Kesimhane'ye gelmiyor". Kesimhane listesi yalnız Sentez kesim kayıtlarından (Erp_WorkOrderProduction, proses 167, tip 1/5) gelir; TEST01'de hiç kayıt yoktu (silinmiş dahil). Kullanıcı: "sadece kesilecekleri oluştur".
+- **Ne yapıldı (canlı, scratchpad `sqldene/test01kesim.cs`, deneme ROLLBACK → `--onayla` COMMIT):** Sentez'in kendi plan kaydı (133765) şablon: kalem başına planlanan kayıt (tip 5, alt tip 1, DocumentNo sıradaki, Cutter "1.Table", FabricType "Düz", kat 1, adet = kalem), bedenler Erp_WorkOrderProductionVariant (kalem varyantlarının adetleri).
+  - 195275 (00000026) kalem 94479 TURKUAZ 700, 195276 (00000027) 94480 TURUNCU 1400, 195277 (00000028) 94481 SİYAH 1400; her biri 7 beden (70B–105B).
+  - Geri alma: bu RecId'lerin varyant ve kayıt satırları silinir.
