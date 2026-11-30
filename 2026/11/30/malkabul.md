@@ -101,3 +101,12 @@ Kararlar (AskUserQuestion):
 - **Neden:** Kullanıcı: "tüm desktop ve mobil uygulamalara repository bazlı farklı logo".
 - **Ne yapıldı:** Avalonia varsayılan logosu yerine Modfex/Selvedge işareti dili: yuvarlak kare, degrade, solda kumaş kenarı şerit (#E0913A, #DC4A3F), ortada "MK" (Segoe UI Bold, #FCEEDD); bu uygulamanın rengi #2F6FD0→#173A75. `Assets/uygulama.ico` (16–256), MainWindow `Icon`, Desktop csproj `ApplicationIcon`, Android `Icon.png` (400). `avalonia-logo.ico` silindi. Üretici: Pillow betiği (scratchpad `logo/logo.py`, renk tablosu 10 uygulama için günlüklerde).
 - **Doğrulama:** Desktop derlemesi 0 hata. **Commit:** `c430aec` (push: main).
+
+### 6. Masaüstü sürümün yeniden derlenip açılması
+- **Neden:** Kullanıcı spot sayımı ve yeni logoyu (`c430aec`) masaüstünde denemek istedi.
+- **Komutlar:**
+  ```bash
+  dotnet build MalKabul.Desktop -c Debug          # 0 hata
+  MalKabul.Desktop/bin/Debug/net10.0/MalKabul.Desktop.exe
+  ```
+- **Sonuç:** Uygulama açıldı ("Modfex — Mal Kabul" penceresi). Kodda değişiklik yapılmadı, commit yok.
