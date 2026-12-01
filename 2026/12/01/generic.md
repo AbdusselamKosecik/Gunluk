@@ -38,3 +38,5 @@ Ağ 10.250.0.0/16'ya taşındı; DHCP artık FortiGate'te (10.250.0.1, MAC 48-3a
 - **Yöntem:** Den'in silme davranışı taklit edildi. 1040 kaydın 14 slotunun hepsi boş girişle (`00 00 FF 0A "  /  /    " 20 20`) dolduruldu. Kayıt yapısı, zincir (önceki/sonraki), MODXX ve GENXX'e dokunulmadı. Kuru çalıştırma: kalan giriş 0. Kaynak sha256 `a67f90b3…62b7c3`.
 - **Bekleyen:** Den açık (10.250.10.18 ayman.hany PEEEGP ve bir Administrator oturumu PETEGP; ikisi de ELTXX.MAS'ı tutuyor). Kapanınca hash kontrolü → kopyala → doğrula.
 - **Geri alma:** yedekteki ELTXX.MAS'ı geri kopyala.
+- **Canlı yazım (17:40):** Kullanıcı "kapattılar, tüm giriş çıkış hareketleri bugün dahil" dedi. Sunucuda RDP oturum 42'de PETEGP (PID 10380) hâlâ açıktı → `Stop-Process`. Kalan SMB kilitleri (istemci `fe80::39a:…` = sunucunun kendisi, ölü süreç artığı) `Close-SmbOpenFile -Force` ile kapatıldı. Canlı hash yedekle aynıydı (a67f90b3…), boş dosya kopyalandı. Yeni hash `CEF899C4…EC8B21` kaynakla aynı. `goster`: dolu giriş içeren kayıt 0.
+- **Sonuç:** Den'de f01/2026 için tüm giriş/çıkış hareketleri (7.203, Kasım + bugün) silindi. 000040'ın aktarılmış 38 girişi de dahil.
