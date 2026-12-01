@@ -32,3 +32,12 @@ Kullanıcı (01:04): "Uçtan uca mal kabul, sevkiyat, kesimhane, bant sonu, pake
 
 ## Açık kalanlar
 - Yukarıdaki tutarsızlıklar için kullanıcı kararı (özellikle kesimhane Kalan hesabı).
+
+## Düzeltme turu (09:48–10:30) — kullanıcı: "1. Kalan = Kesilecek − Kesilen − (Planlanan − Kesilen) olsa? 2. sorun yok 3. okuma reddedilsin 4. düzelt 5. düzelt"
+- **1 kesimhane `30147ff`:** pastal formunda `Kalan = max(0, Hedef − Kesilen − max(0, Planlanan − Kesilen))` (`PastalGirisViewModel.VaryantSatiri.KalanSayi`). Neden: 30.11'den beri kesilen planlananın içinden sayılıyor, eski formül iki kez düşüyordu (ör. 200 hedef, diğer pastal 100 planlı/100 kesilmiş → eski 0, yeni 100). Parantez eksiye inmez (fazla kesim kalanı büyütmesin — temkinli). Test `Kalan_kesileni_planlanandan_bir_kez_duser` + eski test 15→25. README ve sınıf açıklaması güncel; kılavuz satırı güncel. Suite 52/52 (+8 DB atlandı).
+- **3 bantsayim `1ac8702`:** başka iş emrinin ürünü okutulunca red (kod zaten böyle) — spec §6/5, §7.2 koda uyduruldu; ölü "IsEmriDegisti" dalı + metni kaldırıldı. DB'li suite 92/92. `5cd9e3d`: etiket tekrar yazdır listesinde son kolon `Auto`→90 (açık/kapalı satırlar hizalı).
+- **4 malkabul `3f8f933` (ajan):** `okutsonuc` stili ortak `Stiller.axaml`'a (Seri oluşturarak al kutusu yeşil/kırmızı); kültürsüz StringFormat'lar kaldırıldı ("/ 5.000", "52,5"); boş metin "Siparişte satır yok". Yeni `BicimVeMetinTestleri.cs`; suite 367/367.
+- **5 paketleme `d97666e` (ajan):** Etiket "Basılacak" sütunu 100→160 px; tanımsız set kuralı sentezservis ile aynı `-\d{1,2}$` (MDX-2041 artık uyarı almaz; `OkutmaSatiriTestleri` 9 durum); boş ipucu satırı gizli. Suite 273/273.
+- **tezgahekrani `a6ae75f`:** README Android tablet.
+- **Dokuman `563629f`:** yenilenen resimler + metinler, HTML'ler yeniden.
+- Not: bant sonu ajanı B adımında takıldı (stream watchdog); A'yı inceleyip ben commit ettim, B ve C'yi ben yaptım.
