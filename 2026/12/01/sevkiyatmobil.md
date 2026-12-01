@@ -16,3 +16,4 @@
 
 ### 2. Mal Kabul PM66 (39916cf0) kurulumu
 - malkabul main `3f8f933` release APK kuruldu; kod değişikliği yok.
+- Mal Kabul aynı APK ile PM66 1ed69882'ye de kuruldu (önceki sürüm 23.11).
