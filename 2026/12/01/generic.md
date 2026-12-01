@@ -30,3 +30,11 @@ Ağ 10.250.0.0/16'ya taşındı; DHCP artık FortiGate'te (10.250.0.1, MAC 48-3a
 - FortiGate kuralı (sunucu internet çıkışı) → kullanıcı/erişim bekleniyor.
 - UniFi başlatma doğrulaması.
 - Dinamik port aralığını kimin değiştirdiği bilinmiyor; yeniden başlatma sonrası kontrol.
+
+### DENDATA giriş/çıkışlarının tamamen silinmesi (hazır, Den kapanınca yazılacak)
+- **İstek:** "Den datadan giriş çıkışları komple silebilir misin" (10.250.1.1).
+- **Durum:** `C:\Dendata\Den\Per\Egp\12r\f01\2026\ELTXX.MAS`: 1040 kayıt, 7.203 giriş, 189 kişi, hepsi 11/2026. Son yazım 01.12 16:26.
+- **Yedek (sunucu):** `C:\Yedek\Den_ELT_sil_20261201_<saat>\` (f01\2026\*XX.MAS hepsi).
+- **Yöntem:** Den'in silme davranışı taklit edildi. 1040 kaydın 14 slotunun hepsi boş girişle (`00 00 FF 0A "  /  /    " 20 20`) dolduruldu. Kayıt yapısı, zincir (önceki/sonraki), MODXX ve GENXX'e dokunulmadı. Kuru çalıştırma: kalan giriş 0. Kaynak sha256 `a67f90b3…62b7c3`.
+- **Bekleyen:** Den açık (10.250.10.18 ayman.hany PEEEGP ve bir Administrator oturumu PETEGP; ikisi de ELTXX.MAS'ı tutuyor). Kapanınca hash kontrolü → kopyala → doğrula.
+- **Geri alma:** yedekteki ELTXX.MAS'ı geri kopyala.
