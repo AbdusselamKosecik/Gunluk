@@ -35,3 +35,12 @@ Ağ 192.168.0.0/24'ten 10.250.0.0/16'ya taşındı; eski dosya sunucusu 192.168.
 - **10.250.1.1:** dosya `C:\Windows\Temp\` altına kopyalandı. `Import-Certificate -CertStoreLocation Cert:\LocalMachine\Root` (DCOM Win32_Process) → OK.
 - **Doğrulama:** iki makinede de LocalMachine\Root'ta thumbprint mevcut.
 - **Açık:** DATASRV (10.250.1.2) ve diğer PC'ler için en temizi GPO: Default Domain Policy → Computer → Public Key Policies → Trusted Root.
+
+### 4. FortiGate site-to-site VPN'lerde Phase 2 kalkmıyor — teşhis (değişiklik yapılmadı)
+- **Erişim:** https://10.250.0.1:4443, oturum `/logincheck` + `ccsrftoken` çerezi → `X-CSRFTOKEN` başlığıyla REST API (`monitor/vpn/ipsec`, `cmdb/vpn.ipsec/phase1-interface|phase2-interface`, `log/memory/event/vpn/raw`). SSH (22) LAN'dan kapalı.
+- **Tüneller:** Mısır-Duzce (178.244.240.218, uzak 192.168.1.0/24), IstanbulMIsir (78.189.171.11, uzak 192.168.4.0/24), Tunnel (169.254.1.1, uzak 192.168.1.0/24, kullanılmayan kopya). Hepsi IKEv1 main, PSK, DH 14/5. P1 kalkıyor, P2 down.
+- **Log:** FortiGate her ~1 dakikada quick mode başlatıyor (initiator, stage=1, sonra devam yok). ~45 sn sonra uzak taraf P1 SA'yı siliyor. Döngü sürekli.
+- **Kök neden:** 30.11 yedeğinde `*_local_subnet_1` = 192.168.0.0/24. Ağ taşınınca 10.250.0.0/16 yapılmış. Uzak uçlar (Düzce, İstanbul) hâlâ Mısır'ı 192.168.0.0/24 bekliyor → P2 seçicileri (proxy-id) uyuşmuyor, uzak taraf teklifi reddediyor.
+- **Çözüm (uzak uçlarda):** Düzce ve İstanbul cihazlarında Mısır tünelinin remote subnet'i 192.168.0.0/24 → 10.250.0.0/16 (policy/route adres nesneleri dahil). Bizim taraf doğru.
+- **Ek bulgu:** Düzce için firewall policy 4 (`vpn_Mısır-Duzce_local_0`, lan→Mısır-Duzce) ve 5 (`vpn_Mısır-Duzce_remote_0`) 30.11 yedeğinde var, şimdi yok. P2 kalksa bile Düzce trafiği geçmez; geri eklenmeli.
+- **Diğer:** RIB'de iki varsayılan rota var (wan 196.204.119.89 ve lan2 192.168.50.1).
