@@ -27,3 +27,11 @@ Ağ 192.168.0.0/24'ten 10.250.0.0/16'ya taşındı; eski dosya sunucusu 192.168.
 ## Açık kalanlar
 - İstemcilerde etki: home (U:) sonraki oturum açışta, Z: `gpupdate /force` + oturum kapat/aç ile gelir.
 - Önceki günün açıkları (AP SSH bilgisi, FortiGate internet kuralı, DNS temizliği) duruyor.
+
+### 3. FortiGate SSL CA sertifikası kuruldu (bu PC + 10.250.1.1)
+- **İstek:** "fortigate kurulumunu çalıştır, sonra arkada sunucuya 10.250.1.1'e kur".
+- **Dosya:** `Downloads\Fortinet_CA_SSL.cer`. CN=FGT30GTK25018374, öz-imzalı, 21.02.2026–22.02.2036, thumbprint `969FB3C0C4524BD088B870EC16ABE9F52DBE2715`. FortiGate SSL denetiminin CA'sı. 30.11 yapılandırmasında politikalar `certificate-inspection` kullanıyor; `deep-inspection` profili tanımlı ama kullanılmıyor. Deep inspection'a geçilirse sertifika uyarısı çıkmasın diye gerekli.
+- **Bu PC:** `certutil -addstore Root` (UAC ile, LocalMachine\Root). Normal oturum Access denied verdi.
+- **10.250.1.1:** dosya `C:\Windows\Temp\` altına kopyalandı. `Import-Certificate -CertStoreLocation Cert:\LocalMachine\Root` (DCOM Win32_Process) → OK.
+- **Doğrulama:** iki makinede de LocalMachine\Root'ta thumbprint mevcut.
+- **Açık:** DATASRV (10.250.1.2) ve diğer PC'ler için en temizi GPO: Default Domain Policy → Computer → Public Key Policies → Trusted Root.
