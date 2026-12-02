@@ -38,7 +38,7 @@ Kullanıcı isteği: Sentez sunucusundaki HATA kataloğuna İngilizce karşılı
   ```bash
   git worktree add --detach <scratch>/wt-paket HEAD && cp -r SentezSelvedge/web/dist <wt>/SentezSelvedge/web/
   # wt/SentezSelvedge içinde:
-  powershell -File .\Deploy-IIS.ps1 -SkipWebBuild -OutputDir 'X:\GitlabredericTr\muftelif\SentezSelvedge-IIS-192.168.3.228-91\site'
+  powershell -File .\Deploy-IIS.ps1 -SkipWebBuild -OutputDir 'X:\Gitlab\fredericTr\muftelif\SentezSelvedge-IIS-192.168.3.228-91\site'
   Compress-Archive site,sema,ornek,Deploy-IIS.ps1,IIS-KURULUM.txt -> SentezSelvedge-IIS-192.168.3.228-91-149e53d.zip (25 MB)
   git worktree remove --force <wt>
   ```
