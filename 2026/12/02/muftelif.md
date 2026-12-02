@@ -18,12 +18,21 @@ Kullanıcı isteği: Sentez sunucusundaki HATA kataloğuna İngilizce karşılı
 - **Sonuç / doğrulama:** 554/554 test geçti. Canlı DB'de çalıştırılmadı.
 - **Commit:** `4658aaf` — fix(sentez-selvedge/rapor): Ingilizce PDF'te hata adi katalog NameEn'den
 
-### 2. Katalogdaki İngilizce adların girilmesi — BEKLİYOR
-- `sqlcmd -S 192.168.1.22 -d SentezLive -E` → "Cannot generate SSPI context" (Windows kimliği bu makineden geçmiyor, 10/26'daki gibi). Yazma için `sa` (veya uzm_selvedge_app) şifresi gerek; kullanıcıdan istendi.
+### 2. Katalogdaki İngilizce adlar — zaten dolu
+- **Ne yapıldı:** Kullanıcı `sa` verdi (yalnız `SQLCMDPASSWORD` ortam değişkeni, komut başına; dosyaya yazılmadı). `sqlcmd -S 192.168.1.22 -d SentezLive -U sa`.
+- **Sonuç:** `UZM_Selvedge_Defect` 193 satır, 193'ü aktif, **NameEn boş = 0** (eski MFG'den aktarımda gelmiş). Tekrar eden kod yok. Girilecek veri yoktu.
+- Canlı `UZM_Selvedge_QaDefect`: 530 hata kaydı, yalnız 2'si katalogda yok (`D01 Dikis atlamasi`, `D02 Leke` — test girişi gibi) → bunlar İngilizce PDF'te Türkçe kalır.
+- Uygulamanın `HataAdlariEnAsync` sorgusu canlıda birebir çalıştırıldı → 193 satır.
+
+### 3. Hata fotoğraf başlıkları da İngilizce PDF'te Türkçe kalıyordu
+- **Neden:** Mobil fotoğraf `Caption`'ını `<kod> · <TR ad> · <adet>` yazıyor (canlı örnek: `624 · IPLIK TEMIZLIGI KÖTÜ · 1`); şablon (`OrderQaDocument.cs:99`) bunu başlık olarak basıyor.
+- **Ne yapıldı:** `RaporServisi.FotoBasligi(baslik, enAdlar, ingilizce)` — ilk parça katalog kodu ise ikinci parça NameEn olur. Her iki PDF'te hata fotoğraflarına uygulanır (anket fotoğrafları ayrı listeden, etkilenmez; Caption yalnız görüntüde kullanılıyor).
+- **Dokunulan dosyalar:** `SentezSelvedge/api/Rapor/RaporServisi.cs`, `SentezSelvedge/tests/SentezSelvedge.Tests/HataAdiIngilizceTests.cs`
+- **Sonuç / doğrulama:** `dotnet test` 560/560.
+- **Commit:** `149e53d` — fix(sentez-selvedge/rapor): Ingilizce PDF'te hata foto basliklari da NameEn
 
 ## Kararlar
 - EN ad QC kaydına kolon olarak eklenmedi; render anında katalogdan okunuyor (tek doğruluk kaynağı = katalog).
 
 ## Açık kalanlar / sonraki adım
-- DB erişimi gelince: `UZM_Selvedge_Defect` NameEn boş satırları listele → çevirileri BEGIN TRAN ile UPDATE et (`sqlcmd -I -f i:65001`).
 - API sunucuya (192.168.3.228:91) yeni paketle deploy edilmeli; sonra bir QC raporunun `?en=true` PDF'inde hata adları kontrol.
