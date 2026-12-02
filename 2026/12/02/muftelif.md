@@ -31,8 +31,24 @@ Kullanıcı isteği: Sentez sunucusundaki HATA kataloğuna İngilizce karşılı
 - **Sonuç / doğrulama:** `dotnet test` 560/560.
 - **Commit:** `149e53d` — fix(sentez-selvedge/rapor): Ingilizce PDF'te hata foto basliklari da NameEn
 
+### 4. IIS paketi (SentezSelvedge, 192.168.3.228:91)
+- **Neden:** Düzeltmeler yalnız API'de; DB/mobil/web değişmedi.
+- **Ne yapıldı:** Çalışma ağacında başkasına ait commit'siz değişiklik vardı (`api/Auth/YetkiController.cs`: yetki ekranı kullanıcı listesinin filtresi/TOP 50 kaldırılmış). Pakete girmesin diye HEAD (`149e53d`) temiz worktree'den derlendi; `web/dist` (güncel, 11-04 build; son web commit'i 10-27) kopyalandı.
+- **Komutlar:**
+  ```bash
+  git worktree add --detach <scratch>/wt-paket HEAD && cp -r SentezSelvedge/web/dist <wt>/SentezSelvedge/web/
+  # wt/SentezSelvedge içinde:
+  powershell -File .\Deploy-IIS.ps1 -SkipWebBuild -OutputDir 'X:\GitlabredericTr\muftelif\SentezSelvedge-IIS-192.168.3.228-91\site'
+  Compress-Archive site,sema,ornek,Deploy-IIS.ps1,IIS-KURULUM.txt -> SentezSelvedge-IIS-192.168.3.228-91-149e53d.zip (25 MB)
+  git worktree remove --force <wt>
+  ```
+- **Doğrulama:** DLL'de `FotoBasligi`/`HataAdlariEnAsync` var; `appsettings.json` şablon (bağlantı boş); `.db`/Development/logs/files yok; 95 dosya, bundle `index-CuyHwEBZ.js`.
+- **Sunucuda kurulum (yönetici PowerShell, zip açılan klasörde):** `.\Deploy-IIS.ps1 -SkipBuild -OutputDir '.\site' -SetupIIS -SiteName SentezSelvedge -Port 91 -PhysicalPath 'C:\inetpub\SentezSelvedge'`
+
 ## Kararlar
 - EN ad QC kaydına kolon olarak eklenmedi; render anında katalogdan okunuyor (tek doğruluk kaynağı = katalog).
 
 ## Açık kalanlar / sonraki adım
-- API sunucuya (192.168.3.228:91) yeni paketle deploy edilmeli; sonra bir QC raporunun `?en=true` PDF'inde hata adları kontrol.
+- Paket hazır (`SentezSelvedge-IIS-192.168.3.228-91-149e53d.zip`), sunucuya kurulmadı; sonra bir QC raporunun `?en=true` PDF'inde hata adları kontrol.
+- `YetkiController.cs` commit'siz değişikliği (kullanıcı listesi filtresiz) kullanıcının kararını bekliyor.
+- `sa` şifresi sohbette düz yazıldı → değiştirilmesi önerildi.
