@@ -19,3 +19,8 @@
 - **Kök neden:** Bugün 10:54–11:42 arası Sentez güncellemesi paylaşımdaki exe/dll'leri (LIVE.exe, LiveService, PrintingManager, EDefter.exe 11:10, Vogue, V*Module…) **çalışırken** değiştirmiş. 1.11'de eski sürümle açık kalan süreçler (ör. LIVE.exe PID 7416 nil.kara, 09:48'den beri) yönlendiricinin (SMB client) önbelleğinde eski image section'ı tutuyor. Aynı makinede yeni başlatılan süreçler yeni boyut + eski sayfaların karışımını okuyor → bozuk header / BadImageFormat. Yerel kopya ayrı dosya olduğu için temiz.
 - **Çözüm:** 1.11'de paylaşımdan çalışan tüm Sentez süreçleri (LIVE.exe, EDefter.exe vb.) kapanmalı; sonra yeniden açılınca düzelir. En kesini: tüm kullanıcılar çıkış + gerekirse sunucu yeniden başlatma.
 - **Öneri:** Sentez güncellemesi mesai dışında ve kullanıcılar çıkmışken yapılmalı.
+- **Uygulama (15:05–15:10):**
+  - 1.4 kullanıcı tarafından 14:54'te yeniden başlatıldı. 1.11 başlamamıştı (açılış 08:57); EDefter 15:04–15:06'da yine bundle hatası verdi.
+  - Kullanıcı isteğiyle 1.11'de paylaşımdan çalışan LIVE.exe (7416 nil.kara, 6096 yagmur.demir) ve EDefter.exe (10124) kapatıldı.
+  - Ardından `Restart-Computer 192.168.1.11 -Force`. 1.11 açılış 15:10:01.
+  - Açılıştan sonra (15:20 itibarıyla) .NET/Application Error kaydı yok. Kullanıcı tarafında EDefter'in Z:'den açılması doğrulanacak.
