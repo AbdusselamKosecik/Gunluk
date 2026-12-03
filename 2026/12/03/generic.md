@@ -5,3 +5,17 @@
 - **Kök neden:** sa şifresi 01.12 ~12:55'te değiştirildi, attsite.ini güncellendi, servisler 12:58'de yeniden başladı. Ama 20.11'den kalan **yetim** BioTime süreçleri (runserver 127.0.0.1:7497 PID 7752/18176 + 5 celery worker; ebeveyn iclockservice artık yok) çalışmaya devam etti. 7497'yi eski süreç tuttuğu için yeni runserver bağlanamadı; web istekleri eski şifreyi bilen süreçten geçti → yeni bağlantı gereken işlemler 500.
 - **Düzeltme (09:01 sunucu / 10:01 yerel):** `srv02.cred` ile DCOM CIM: 20.11 tarihli 7 BioTime python sürecine Terminate; `sc stop/start bio-server`. 7497 artık 03.12 10:01 başlayan PID 22928'de; 8088 → 302, /login/ → 200; restart sonrası ERRORLOG'da yeni sa hatası yok.
 - **Not:** Sunucu saati yerelden 1 saat geri. IKManager appsettings.Production.json'da SentezBaglantiCumlesi ve ServisPlanlamaAdres hâlâ 192.168.0.2 (değiştirilmedi).
+# generic — 2026-12-03
+
+## Yapılanlar
+
+### 1. 192.168.1.11 (MDSMLOGO1, RDS, Server 2016): Z:\EDefter.exe paylaşımdan çalışmıyor, yerel kopya çalışıyor
+- **Erişim:** WinRM 5985. TrustedHosts'a 192.168.1.11 eklendi (UAC ile). Kimlik `hyperv04.cred` (administrator). Paylaşıma erişim için `192.168.1.4\administrator` ile `net use` (double hop).
+- **Z:** = `\192.168.1.4\SentezCore` (sunucuda `C:\SentezCore`).
+- **Event log (Application, .NET Runtime):**
+  - EDefter.exe: "Failure processing application bundle. Bundle header version compatibility check failed. Header version: 1760090322.-1914497042" (anlamsız header = bozuk okuma).
+  - LIVE.exe: aynı paylaşımdan `BadImageFormatException` (LiveCore, System.Windows.Forms). 14:03'ten beri sürekli.
+- **Dosya sağlam:** EDefter.exe 232.678.745 B, sha256 `B967F23D…BC6E78`. Hem sunucuda hem 1.11'den taze okumada aynı.
+- **Kök neden:** Bugün 10:54–11:42 arası Sentez güncellemesi paylaşımdaki exe/dll'leri (LIVE.exe, LiveService, PrintingManager, EDefter.exe 11:10, Vogue, V*Module…) **çalışırken** değiştirmiş. 1.11'de eski sürümle açık kalan süreçler (ör. LIVE.exe PID 7416 nil.kara, 09:48'den beri) yönlendiricinin (SMB client) önbelleğinde eski image section'ı tutuyor. Aynı makinede yeni başlatılan süreçler yeni boyut + eski sayfaların karışımını okuyor → bozuk header / BadImageFormat. Yerel kopya ayrı dosya olduğu için temiz.
+- **Çözüm:** 1.11'de paylaşımdan çalışan tüm Sentez süreçleri (LIVE.exe, EDefter.exe vb.) kapanmalı; sonra yeniden açılınca düzelir. En kesini: tüm kullanıcılar çıkış + gerekirse sunucu yeniden başlatma.
+- **Öneri:** Sentez güncellemesi mesai dışında ve kullanıcılar çıkmışken yapılmalı.
