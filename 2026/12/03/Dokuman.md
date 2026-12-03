@@ -22,3 +22,8 @@ uygulamaların kılavuzları uygulama uygulama; 10.250.1.1 (Tailscale 100.119.10
 ## Açık kalanlar
 - Sunucuya kurulum (`pwsh site/yayinla.ps1` ofiste ya da `-Sunucu 100.119.104.122` + cmdkey), güvenlik duvarı kuralı 8095.
 - Sentez yardım gövde metinlerinin EN/AR çevirisi (yalnız başlıklar çevrili).
+
+### 3. Canlı kurulum (08:30)
+- Kullanıcı ofis ağına geldi ve `cmdkey /add:10.250.1.1 /user:modfextr\administrator` kaydetti (bu makinede yalnız 192.168.0.2 için kayıt vardı).
+- `powershell -ExecutionPolicy Bypass -File site\yayinla.ps1` → `C:\Server\DokumanMerkezi` (DokumanSitesi.exe, appsettings.json, icerik\ 1.179 sayfa, 1.828 resim), servis **DokumanMerkezi** (delayed-auto, çökmede restart), port **8095**.
+- Doğrulama: http://10.250.1.1:8095 ve http://100.119.104.122:8095 → index/ara.json/resim 200; tarayıcıda "Malzeme (stok kartı)" sayfası departman + 12 ilgili bağlantıyla açıldı. Güvenlik duvarı kuralı gerekmedi (dışarıdan erişim çalışıyor).
