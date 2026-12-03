@@ -35,3 +35,4 @@ uygulamaların kılavuzları uygulama uygulama; 10.250.1.1 (Tailscale 100.119.10
 - Boşa giden: Sentez yardım gövdesinin 12 parçalık EN/AR çevirisi (`site/veri/ceviri/govde/`, commit'lenmedi) artık kullanılmıyor.
 - **Kullanıcının doğrulaması gereken:** sabit kıymet/makbuz/fiş 23, 29, 100, 129, 200 için Sentez yardımında içerik yok; Paketleme 10+130 bilgisi kılavuzda geçmiyor; kasa/banka/masraf yeri kod örnekleri öneri.
 - **Commit:** `4f9f9e5`, `45df046`, `36f379c`; canlı http://10.250.1.1:8095 (38 sayfa, R 55 + U 152 resim).
+- Doldurulmuş rehber kullanıcının `X:\Gitlab\modfex-apparel\Genel.md` dosyasına da yazıldı (dosya yedekten beri değişmemişti; eski hali `yedek/Genel-2026-12-03-once.md`).
