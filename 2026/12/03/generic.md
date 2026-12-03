@@ -35,3 +35,10 @@
 - Servisler yeniden başlatıldı: SentezSelvedge, SentezServis, ServisPlanlama, IKManager.
 - **Doğrulama:** Geçersiz kullanıcıyla giriş: ServisPlanlama → 400 "Sentez kullanıcı kodu veya parolası hatalı", Selvedge → 401 "Invalid credentials" (DB'ye ulaşılıyor). Restart sonrası Selvedge logunda Error 53 yok.
 - **Kalan:** FortiSyslog appsettings (app/ ve Servis/) hâlâ tcp:192.168.0.2 (CHANGE_ME kullanıcılı şablon gibi duruyor, dokunulmadı). nginx `mfr` → 192.168.0.62.
+
+## PDKS cihaz saatleri kontrolü (15:58 Mısır)
+- **Neden:** Kullanıcı cihaz saatlerinin doğru olup olmadığını sordu (beklenen 15:56 Mısır = 16:56 TR).
+- **Cihaz listesi:** 10.250.1.1'de `sqlcmd -E -d zkbiotime` → `iclock_terminal`: Yuz1 SYZ8241400430 **10.250.1.30**, Yuz2 SYZ8241400429 **10.250.0.29**; ikisi state=1, last_activity birkaç saniye önce. (Aktif BioTime DB'si `zkbiotime`; `zkbiotime1` de var.)
+- **Saat okuma:** Sunucuda PowerShell ile ham ZK protokolü (UDP ve TCP 4370): CMD_CONNECT 1000 → CMD_GET_TIME 201 → CMD_EXIT 1001. Paket başlığı `<HHHH cmd,checksum,session,reply>`; checksum pyzk gibi reply_id ile hesaplanıp reply_id+1 yazılır (ilk deneme reply=0 ile yapıldı, cihaz TCP'de hiç yanıt vermedi). TCP'de önek `50 50 82 7d` + uint32 uzunluk. Zaman çözümü: sn=v%60, dk, saat%24, gün%31+1, ay%12+1, yıl+2000.
+- Connect 2005 (UNAUTH, comm key var gibi) döndü ama GET_TIME 2000 ile cevap verdi.
+- **Sonuç:** Sunucu (Egypt Standard Time) 15:58:48; Yuz1 15:58:48, Yuz2 15:58:48–49 → fark 0 sn. Değişiklik yapılmadı.
