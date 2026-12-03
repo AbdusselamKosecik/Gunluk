@@ -111,3 +111,6 @@
 - **Kural:** kişi + gün bazında Check In ve Check Out ikisi de yoksa eksik. Giriş = ilk In, çıkış = son Out. Python/openpyxl tek seferlik betik (betik saklanmadı).
 - **Çıktı:** `X:\Yazilim\Eksik_Giris_Cikis_20261203.xlsx`. Sayfalar: "Eksik (01-02.12)", "Bugün 03.12" (export 16:13'te, vardiya bitmemiş → çıkış yokları normal), "Özet".
 - **Sonuç:** 01.12: 16 çıkış yok, 4 giriş yok; 02.12: 8 çıkış yok, 15 giriş yok; 03.12: 284 çıkış yok (beklenen), 0 giriş yok.
+- **Tamamlama (17:25, yalnız Excel; PDKS'ye yazılmadı):** kullanıcı seçimi vardiya saati, yani eksik giriş 07:30, eksik çıkış 16:45. Kapsam 01–02.12: 24 çıkış + 19 giriş = 43 okutma. 03.12 dahil edilmedi (vardiya bitmemişti).
+  - Rapordaki boş saatler sarı ile dolduruldu; yeni "Tamamlanan" sütunu eklendi.
+  - `X:\Yazilim\Transaction_20261203161306_tamamlanmis.xlsx`: orijinal biçim, 1559 satır, eklenenler sarı ve Data Sources = "Tamamlandı".
