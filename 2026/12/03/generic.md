@@ -24,3 +24,14 @@
   - Kullanıcı isteğiyle 1.11'de paylaşımdan çalışan LIVE.exe (7416 nil.kara, 6096 yagmur.demir) ve EDefter.exe (10124) kapatıldı.
   - Ardından `Restart-Computer 192.168.1.11 -Force`. 1.11 açılış 15:10:01.
   - Açılıştan sonra (15:20 itibarıyla) .NET/Application Error kaydı yok. Kullanıcı tarafında EDefter'in Z:'den açılması doğrulanacak.
+
+## Servis Planlama ve Selvedge: Sentez ile giriş yapılamıyor (16:50)
+- **Sebep:** Sunucu IP değişikliğinden (192.168.0.2 → 10.250.1.1) sonra ayar dosyalarında eski IP kalmış. Selvedge log: SqlException `Error Number:53` (sunucu bulunamadı). ServisPlanlama `SentezBaglantiCumlesi` Data Source=192.168.0.2.
+- **Düzeltme:** `C:\Server` altında 5 dosya, önce `.yedek-<tarih>` alındı. SQL bağlantıları `Server/Data Source=192.168.0.2` → `localhost` (SQL aynı makinede, IKManager gibi); URL'ler `http://192.168.0.2:` → `http://10.250.1.1:`.
+  - ServisPlanlama/appsettings.Production.json (Sentez bağlantısı)
+  - Selvedge-Modfex-Servis/appsettings.json + appsettings.Production.json (Selvedge DB, PublicBaseUrl)
+  - SentezServis/appsettings.json (TabanAdres)
+  - IKManager/appsettings.json (ServisPlanlamaAdres)
+- Servisler yeniden başlatıldı: SentezSelvedge, SentezServis, ServisPlanlama, IKManager.
+- **Doğrulama:** Geçersiz kullanıcıyla giriş: ServisPlanlama → 400 "Sentez kullanıcı kodu veya parolası hatalı", Selvedge → 401 "Invalid credentials" (DB'ye ulaşılıyor). Restart sonrası Selvedge logunda Error 53 yok.
+- **Kalan:** FortiSyslog appsettings (app/ ve Servis/) hâlâ tcp:192.168.0.2 (CHANGE_ME kullanıcılı şablon gibi duruyor, dokunulmadı). nginx `mfr` → 192.168.0.62.
