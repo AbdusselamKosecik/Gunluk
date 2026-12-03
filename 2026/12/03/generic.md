@@ -105,3 +105,9 @@
   - Den o sırada 10.250.10.80 (Yara.Ashraf) ve 10.250.10.59'da açıktı; bu oturumlar Den'i kapatıp yeniden açmalı.
   - `den_elt.py yaz` sıfırlanmış dosyada "zincir yok" diyerek durur. Yeni aktarım için ya Den'de kişi başı bir giriş yapılmalı ya da araç zinciri sıfırdan kuracak şekilde geliştirilmeli.
 - **Geri alma:** Yedek klasöründeki ELTXX/MODXX/GENXX'i geri kopyalamak.
+
+## PDKS eksik giriş/çıkış raporu (17:20)
+- **Girdi:** `X:\Yazilim\Transaction_20261203161306_export.xlsx` (BioTime Transaction export; sütunlar Employee ID, First Name, Department, Date dd-mm-yyyy, Time, Punch State Check In/Out; 1516 okutma, 330 kişi, 01–03.12).
+- **Kural:** kişi + gün bazında Check In ve Check Out ikisi de yoksa eksik. Giriş = ilk In, çıkış = son Out. Python/openpyxl tek seferlik betik (betik saklanmadı).
+- **Çıktı:** `X:\Yazilim\Eksik_Giris_Cikis_20261203.xlsx`. Sayfalar: "Eksik (01-02.12)", "Bugün 03.12" (export 16:13'te, vardiya bitmemiş → çıkış yokları normal), "Özet".
+- **Sonuç:** 01.12: 16 çıkış yok, 4 giriş yok; 02.12: 8 çıkış yok, 15 giriş yok; 03.12: 284 çıkış yok (beklenen), 0 giriş yok.
