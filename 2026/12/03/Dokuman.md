@@ -36,3 +36,11 @@ uygulamaların kılavuzları uygulama uygulama; 10.250.1.1 (Tailscale 100.119.10
 - **Kullanıcının doğrulaması gereken:** sabit kıymet/makbuz/fiş 23, 29, 100, 129, 200 için Sentez yardımında içerik yok; Paketleme 10+130 bilgisi kılavuzda geçmiyor; kasa/banka/masraf yeri kod örnekleri öneri.
 - **Commit:** `4f9f9e5`, `45df046`, `36f379c`; canlı http://10.250.1.1:8095 (38 sayfa, R 55 + U 152 resim).
 - Doldurulmuş rehber kullanıcının `X:\Gitlab\modfex-apparel\Genel.md` dosyasına da yazıldı (dosya yedekten beri değişmemişti; eski hali `yedek/Genel-2026-12-03-once.md`).
+
+### 5. Menü grupları, web uygulama kılavuzları, tablo düzeltmesi (11:10–11:45)
+- **Kullanıcı:** "menüleri mantıksal toplar mısın: Genel, Tanımlamalar, Hareketler… web sayfalarındaki yapılanları da ekle, ayrıntılı dokümanla"; "g04'teki tabloları güzel yap".
+- **Menü:** `olustur.py` `REHBER_GRUPLARI` + `rehber_gruplari()` — Genel / Tanımlamalar (Stok ve Ürün, Muhasebe ve Finans, Sabit Kıymet, Üretim Tanımları = g20 içindeki H3 çapaları) / Hareketler (Stok, Satın Alma ve Satış, Finans) / Üretim (Order). Eşleşme başlığın katlanmış önekiyle; eşleşmeyen "Diğer"e düşer. Genel.md'ye dokunulmadı.
+- **Web kılavuzları:** `Dokuman/kilavuz/web/01..08` (portal, sentez-servis, selvedge, insan-kaynaklari, servis-planlama, onay-merkezi, kamera-kontrol, mac-yonetim-paneli) — 5 ajan koddan yazdı (talimat `kilavuz/web/YAZIM-TALIMATI.md`); departman dosya sonundaki `<!-- departman: … -->` yorumundan (sayfadan silinir). EN/AR `site/veri/ceviri/{en,ar}/web/` (3 ajan). Ekran görüntüsü yok (depolarda yok).
+- **Tablolar:** g04 "Malzeme (stok kartı)" tabloları dar sütunlu biçimleyiciden bölünmüştü ("Aksesu/ar"). Betik devam satırlarını (ilk hücresi boş) birleştirdi, boş sütunu attı, kırık kelimeler düzeltildi; Genel.md (yedek `yedek/Genel-2026-12-03-tablo-once.md`), rehber/Genel.md ve çeviri parçalarına uygulandı. CSS: renkli başlık, zebra, yuvarlak köşe, kodlar bölünmez.
+- **Kılavuzlarda çıkan bulgular:** portal nginx PDKS → eski IP 192.168.0.62; Kamera/Doküman Merkezi'nin dış alan adı yok; Selvedge tablette "Bağlantıyı test et" sahte; IKManager guncelle.ps1 eski sunucu 192.168.0.2.
+- **Commit:** `35d4a09`, Sentez Servis kılavuzu, son commit; canlı 46 sayfa.
