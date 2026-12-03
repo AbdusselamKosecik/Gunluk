@@ -119,3 +119,46 @@
   - Prim: şehit fonu 0, vergi 0, net 639.000.
   - Vergi 0 olmasının sebebi: kullanıcı Tanımlar'dan (17:57–17:58) YEMEK, BONUS ve PRIM_DEVAM'ı vergisiz ve sigortasız yaptı.
 - **Commit:** `8c38b45` — Prim bordrosu: şehit fonu kesilmez (yalnız maaşta)
+
+### Aylık maaş tablosu (X:\novmber salaries 2026.xlsx) kaynak + şirket usulü bordro
+- **Kullanıcı:** "x altında novmber salaries 2026.xlsx verileri buradan alacak şekilde ayarlar mısın hesaplamaları da".
+- **Analiz (tablo: 367 kişi, 60 sütun, formül yok — değerler yapıştırılmış; her kural tüm satırlarda doğrulandı):**
+  - M = L/30, N = M/7, V = M × U (U = O+P+Q+R+S+T; geç kalma gün kesri), X = W×N×1,35, Z = Y×N×1,70, AB = AA×N×2.
+  - AF = TAVAN(AE×0,11): işçi payı kazanca eklenip (AF) kesiliyor (AZ) → şirket ödüyor. AG = AE×0,1875. Gelir vergisi ve şehit fonu yok. Ulaşım 1.400 hem kazanç hem kesinti (net 0).
+  - AV = TAVAN(kazanç toplamı), BE = TAVAN(kesinti toplamı), BF = en yakın 5 (AV−BE) → 367/367.
+  - Primler (AN/AO/AP) ölçekle büyük ölçüde uyumlu; ama yıllık izin bazen sayılmış (İK kararı) → tablo ayında tablodaki tutarlar aynen alınıyor. Ay ortası giriş/çıkışta prim yok.
+  - Hafta tatili Cuma+Cumartesi (Kasım'da P = 8).
+- **Kritik bulgu:** DENDATA şablonundaki kodlar 327 kişide maaş tablosu ve PDKS kodlarından kaymıştı (ör. DENDATA 000023 = Sanaa; PDKS ve tablo 000023 = Yasser; Sanaa tabloda 000366). Kartlar yanlış kişinin PDKS okumalarına bağlıydı (ilk içe aktarmadan beri). Milli kimlikle 348/367 eşleşti, 19 kişi yeni.
+- **Ne yapıldı:**
+  - `007_maas_tablosu.sql`:
+    - `AylikGirdi` (Donem, PersonelId, gün/mesai/ceza/avans/prim/TabloNet).
+    - Ayar BordroYontemi=sirket, SaatBolen=7, NetYuvarlama=5, PrimTamAy=1.
+    - YEMEK/BONUS/PRIM_DEVAM Orantili=0.
+  - `Veri/MaasTablosu.cs` + `POST /api/bordro/{donem}/maas-tablosu`:
+    - Başlığa göre sütun eşleme; başlıktaki ay ≠ dönemse hata verir.
+    - Milli kimlik → kart; kod = sicil = PACS; kod değişirse PdksId NULL ve sonra `EslestirAsync`.
+    - Arapça ad, telefon, sigorta, banka güncelleniyor; departman yalnız boşsa (yoksa KartEsitle ile çakışıp her aktarmada boş sürüm yazıyordu — düzeltildi).
+    - Ücret farkı → 'degisiklik' sözleşmesi (dönem başı); yeni kişiye kart ve 'ilk' sözleşme.
+  - `Hesap/SirketMaasMotoru.cs` yukarıdaki kurallarla; net = toplam − prim neti (kuruş kesin).
+  - `PrimMotoru`: VergiKesilmez; MaasaAktar (karşılanamayan kesinti aynı ay maaşta; 000001: avans 2.000'in 500'ü maaştan).
+  - `BordroIsi`:
+    - Şirket yolu: tablo ayında yalnız tablodaki kişiler ve onların değerleri.
+    - Tablo yoksa PDKS'den ödenen gün = 30 − istihdam dışı − devamsız − ücretsiz izin − geç/7.
+  - `Dendata` içe aktarma: önce milli kimlik; var olan kartın SicilNo/PacsNo/PdksId'si ezilmiyor; yeni kartta PdksId çakışmasına karşı korumalı.
+  - Ekran: "⬆ Maaş tablosu (Excel)" + rapor penceresi; maaş sekmesinde "Maaş + prim" ve "Tablo" (✓ / fark). Pusula Arapça adları: FM_CIFT, SGK_SIRKET, HASTALIK, IZIN_HAK, YUVARLAMA.
+  - Entegrasyon testi 202610'a taşındı (bordro varsa atlıyor), DENDATA adımı çıkarıldı.
+- **Veri işlemleri (canlı DB):**
+  - Yedek `IKManager-maas-tablosu-oncesi-20261203-1915.bak`.
+  - İçe aktarma: 367 satır, 348 eşleşen, **327 kod düzeltildi**, 338 PDKS bağlantısı, 19 yeni kart, 21 sözleşme (19 ilk + 000277 6.100→7.500, 000346 6.100→6.600).
+  - Tabloda olmayan 11 aktif kart var.
+  - İkinci ve üçüncü aktarmada 0 güncelleme (idempotent). PDKS'de fazla 19 → 2.
+- **Doğrulama:**
+  - Kasım 2026 hesaplandı: **367/367 kişi tablo netiyle kuruşu kuruşuna aynı, toplam 3.041.420**. SGK işçi 213.584 (tabloyla aynı), işveren 363.855,64 (tablo 363.855,19; satır başı kuruş yuvarlaması).
+  - Aralık PDKS'den aynı usulle hesaplandı (378 kişi).
+  - 72 test geçti. Canlıya alındı (yedek `IKManager-20261203-1923`), ekranda kontrol edildi.
+- **Commit:** `46513cd` — Aylık maaş tablosu içe aktarma ve şirket usulü bordro
+
+## Açık kalanlar (maaş tablosu)
+- Tabloda olmayan 11 aktif kart (000016, 000071, 000132 …): ayrıldılarsa kartta çıkış tarihi girilmeli. Aralık PDKS hesabına giriyorlar.
+- Aralık için de maaş tablosu gelirse içe aktarılmalı. Gelmezse PDKS'den hesaplanıyor; yıllık izinlerin İzinler ekranına girilmesi gerekiyor, yoksa devamsız sayılıyor.
+- Ulaşım 1.400 (eklenip kesilen) bordroda gösterilmiyor (net 0).
