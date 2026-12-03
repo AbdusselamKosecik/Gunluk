@@ -100,3 +100,14 @@
 - Vardiya saati 07:30–16:30 kanıtla seçildi (BioTime'daki "normal work time" 08:00+565 dk ile uyuşmuyor); İK onaylamalı.
 - Kâr payı (300) vergili tutuldu; yasal kâr payı dağıtımıysa (91/2005 muaf) Tanımlar'dan "vergili" kapatılabilir; mali müşavire sorulmalı.
 - 15 kişi PDKS'de eşleşmedi (DENDATA'da PACS no yok ya da farklı); PDKS'de 19 kişinin DENDATA kaydı yok.
+
+### Tanımlar kaydı "Kod boş olamaz" (400) hatası
+- **Kullanıcı:** Yemek kalemini vergisiz + sigortasız kaydederken `POST /api/tanim/kalem-turu` → 400 `{"detail":"Kod boş olamaz."}`.
+- **Kök neden (ilk sürümden beri):** `TanimUclari` POST anahtarı `govde.TryGetProperty(t.Anahtar)` ile büyük-küçük harfe duyarlı arıyordu ("Kod"); ekran camelCase "kod" gönderiyor. Sütunlar için camelCase yedeği vardı, anahtar için yoktu.
+  - Sonuç: kod/tarih anahtarlı tanımlar (kalem, izin, belge türü, tatil) hiç düzenlenemiyordu.
+  - Id anahtarlılarda düzenleme INSERT'e düşüyordu. Denetim'de hiç tanım kaydı yok, yani kopya oluşmamış.
+- **Düzeltme:** Anahtar da camelCase yazımıyla aranıyor. 64 test geçti, canlıya alındı (yedek `IKManager-20261203-1856`).
+- **Uygulama:** Kullanıcının gönderdiği gövde UTF-8 dosyadan aynen gönderildi → 200, YEMEK vergili=0, sigortali=0. İlk denemedeki 502, git-bash curl'ünün "ö"yü cp1254 göndermesindendi (uygulama hatası değil).
+- **Sonuç:** Aralık 2026 bordrosu yeniden hesaplandı. Prim vergisi 119.904 → 87.435, prim neti 518.776 → 551.246.
+- **Commit:** `6cf3325` — Tanımlar: kayıt anahtarı camelCase (kod, id, tarih) olarak da okunur
+- **Not:** Kalemin açıklaması hâlâ "Nakit yemek parası vergili" diyor. 91/2005'e göre nakit yemek ödeneği vergiye tabi; vergisiz bırakma kararı kullanıcının, mali müşavirle teyit edilmeli.
