@@ -18,3 +18,9 @@ Sahadan gelen etiket fotoğrafı (WhatsApp Image 2026-12-03 at 08.48.04): etiket
 ## Açık kalanlar / sonraki adım
 - Üretim makinesindeki `kart.prn`'de `LOT ... \` satırına `{UD_SerialNumber}` (veya `{DemetNo}`) yazılmalı; şablon repoya eklenmeli.
 - `\` sonrası şu an `{PartiNo}` ya da `{Exp}` ise o alanın DB'de neden boş olduğu kontrol edilmeli.
+
+### 2. Release paketi
+- **Neden:** Demet no düzeltmesini sahaya götürmek.
+- **Komut:** `MSBuild TakipBarkodYazdirma.csproj /t:Rebuild /p:Configuration=Release /p:SignManifests=false` (ClickOnce sertifikası 52DC2AE9… bu makinede yok)
+- **Çıktı:** Masaüstü `TakipBarkodYazdirma_2026-12-03.zip` → `TakipBarkodYazdirma.exe`, `.exe.config`, `Newtonsoft.Json.dll`. Kaynak commit `6810bbd`.
+- **Not:** `kart.prn`, `bos.prn`, `Frederic\parameter.json` pakette yok; sahadakiler korunmalı.
