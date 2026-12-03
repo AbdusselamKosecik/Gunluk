@@ -53,3 +53,31 @@
   - 02.12 ve 03.12: fark 0, ilk okutma yine 07:0x.
   - Etkilenen: 14.327 kayıt / 370 kişi (net ±60 dk eşleşen). 31.10, 03–05.11, 23.11 ve 01.12'de ayrıca ~630 gecikmeli yüklenen kayıt var (fark 1–14 saat; cihazdan geç senkron), bunlar da aynı dönemde cihaz saatiyle yazıldığından +1 saat kaymış kabul edilmeli.
 - **Öneri (onay bekliyor):** 30.10 00:00 – 01.12 ~09:50 (cihaz saati) arasındaki punch_time'lardan 1 saat düşmek + BioTime'da ilgili dönemi yeniden hesaplatmak (att_payload* tabloları). Den'e aktarım düzeltilmiş veriden yapılmalı.
+
+## Kış saati kaymasının düzeltilmesi (punch_time −1 saat)
+- **Neden:** Kullanıcı onayı: "30.10 – 01.12 sabah saatleri düzeltebilir misin yedek alıp".
+- **Kesim aralığı (cihaz saati):** `punch_time >= '2026-10-30' AND punch_time < '2026-12-01 12:05'`.
+  - 01.12'de son anlık +60 dk kayıt 09:50 (cihaz); 11:01/11:37/12:01 kayıtları 12:52'de toplu yüklendi (cihazlar yeni sunucuya bağlanıp saat aldı). Bunlar da eski saatle yazılmış sayıldı.
+  - Cihaz saatiyle 12:01–16:18 arası kayıt yok. 16:18'den itibaren fark 0.
+  - Aralıkta 2 cihaz dışında kaynak yok.
+- **Yedek:**
+  - `C:\Yedek\zkbiotime_kissaati_oncesi_20261203.bak` (COPY_ONLY, sıkıştırılmış, 467 MB).
+  - Etkilenen satırlar ayrıca `zkbiotime.dbo.yedek_iclock_transaction_20261203` tablosuna kopyalandı (14.961 satır).
+- **Ön kontrol:** UNIQUE (company_code, emp_code, punch_time) için çakışma = 0.
+- **Komut (Windows auth, `sqlcmd -I` gerekli):**
+  - Tablodaki filtered index yüzünden `QUOTED_IDENTIFIER` kapalıyken 1934 hatası alındı.
+  ```sql
+  SET QUOTED_IDENTIFIER ON; SET XACT_ABORT ON; BEGIN TRAN;
+  UPDATE t SET t.punch_time=DATEADD(hour,-1,t.punch_time)
+  FROM iclock_transaction t JOIN dbo.yedek_iclock_transaction_20261203 y ON y.id=t.id AND y.punch_time=t.punch_time;
+  COMMIT;
+  ```
+- **Sonuç:**
+  - 14.961 satır güncellendi; yedekle karşılaştırmada uyuşmayan 0.
+  - Kasım günlerinde ilk okutma tekrar 07:0x–07:2x, mesai sonu 16:5x (kış saati öncesiyle aynı düzen).
+  - upload_time değiştirilmedi (gerçek sunucu saati).
+- **Hesaplama:** `att_payloadbase` / `att_payloadpunch` boş, BioTime'da yeniden hesaplanacak bir şey yok. `pdks-rapor` (pdks_gunluk, kod_raporu) doğrudan `iclock_transaction` okuyor → raporlar ve Den aktarımı artık düzeltilmiş saatleri alır.
+- **Geri alma:**
+  ```sql
+  UPDATE t SET t.punch_time=y.punch_time FROM iclock_transaction t JOIN dbo.yedek_iclock_transaction_20261203 y ON y.id=t.id;
+  ```
