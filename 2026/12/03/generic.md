@@ -114,3 +114,9 @@
 - **Tamamlama (17:25, yalnız Excel; PDKS'ye yazılmadı):** kullanıcı seçimi vardiya saati, yani eksik giriş 07:30, eksik çıkış 16:45. Kapsam 01–02.12: 24 çıkış + 19 giriş = 43 okutma. 03.12 dahil edilmedi (vardiya bitmemişti).
   - Rapordaki boş saatler sarı ile dolduruldu; yeni "Tamamlanan" sütunu eklendi.
   - `X:\Yazilim\Transaction_20261203161306_tamamlanmis.xlsx`: orijinal biçim, 1559 satır, eklenenler sarı ve Data Sources = "Tamamlandı".
+- **Kasım export'u (17:35):** `Transaction_20261203162726_export.xlsx` (01–30.11, 14.497 okutma, 368 kişi; başlık 1. satırda, "Transaction" satırı yok).
+  - Tekrar kullanılabilir betik `X:\Yazilim\eksik_tamamla.py <dosya> [--haric dd-mm-yyyy …]` (başlık satırını kendi bulur).
+  - Sonuç: 422 eksik tamamlandı (341 çıkış, 81 giriş).
+  - Çıktılar: `Eksik_Giris_Cikis_20261203162726.xlsx`, `Transaction_20261203162726_tamamlanmis.xlsx`.
+  - 19.11'de 64 çıkış eksik: o gün 14:33'te BioTime kurulumu ZKBioTime → ZKBioTime1'e geçmiş (check_service logları), okutmalar kaybolmuş olabilir.
+  - Cumartesi günleri (07, 21, 28.11) de 16:45 ile tamamlandı.
