@@ -34,3 +34,10 @@
 
 ## Açık kalanlar
 - Aralık 2026 taslak bordrosu (202612) eski kodla hesaplanmıştı; ödeneklerin girmesi için yeniden hesaplanmalı.
+
+### Aralık 2026 taslak bordrosu yeniden hesaplandı
+- **Kullanıcı:** "Günceller misin" (kod zaten canlıdaydı; açık kalan iş Aralık taslağıydı).
+- **Kontrol:** 202612 taslak, 377 satır, imzalı 0 → yeniden hesaplamak güvenli.
+- **Ne yapıldı:** Canlıda Sentez/1 ile giriş, `POST /api/bordro/202612/hesapla` çalıştırıldı (200, 377 kişi).
+- **Sonuç:** Brüt 3.387.659 → 3.985.686, net 2.841.272 → 3.286.430. 377 kişiye yemek ve bonus verildi. Devam primi 252 kişiye ödendi, 125 kişide devamsızlık olduğu için 0. Fark tutarı beklenenle uyuşuyor (377×2.000 − 125×1.200 ≈ 604 bin).
+- **Not:** Ay henüz bitmedi; ay sonunda puantaj ve bordro yeniden hesaplanacak.
