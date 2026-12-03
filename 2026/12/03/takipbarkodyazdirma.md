@@ -24,3 +24,12 @@ Sahadan gelen etiket fotoğrafı (WhatsApp Image 2026-12-03 at 08.48.04): etiket
 - **Komut:** `MSBuild TakipBarkodYazdirma.csproj /t:Rebuild /p:Configuration=Release /p:SignManifests=false` (ClickOnce sertifikası 52DC2AE9… bu makinede yok)
 - **Çıktı:** Masaüstü `TakipBarkodYazdirma_2026-12-03.zip` → `TakipBarkodYazdirma.exe`, `.exe.config`, `Newtonsoft.Json.dll`. Kaynak commit `6810bbd`.
 - **Not:** `kart.prn`, `bos.prn`, `Frederic\parameter.json` pakette yok; sahadakiler korunmalı.
+
+### 3. Demet no değişikliği geri alındı
+- **Neden:** Kullanıcı isteği. Sorun veri tarafında olabilir; teşhis için SQL sorgusu verildi (etiket kaydı, aynı emirdeki tüm demetler, ProcessId=12 kesim kaydı. `{Exp}` kesim kaydının Explanation1'inden geliyor).
+- **Komut:** `git revert 6810bbd` → push
+- **Commit:** `c7bc8c2` — Revert: Etikete demet no yer tutucusu eklendi
+- **Sonuç:** Kod `57a52ee` ile aynı. bin\Release yeniden derlendi. Masaüstündeki `TakipBarkodYazdirma_2026-12-03.zip` geri alınan kodu içeriyor; kullanılmamalı.
+
+## Açık kalanlar (güncel)
+- SQL sonuçları gelince dolu ve boş demet karşılaştırılacak.
