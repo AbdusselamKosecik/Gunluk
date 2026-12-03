@@ -41,3 +41,62 @@
 - **Ne yapıldı:** Canlıda Sentez/1 ile giriş, `POST /api/bordro/202612/hesapla` çalıştırıldı (200, 377 kişi).
 - **Sonuç:** Brüt 3.387.659 → 3.985.686, net 2.841.272 → 3.286.430. 377 kişiye yemek ve bonus verildi. Devam primi 252 kişiye ödendi, 125 kişide devamsızlık olduğu için 0. Fark tutarı beklenenle uyuşuyor (377×2.000 − 125×1.200 ≈ 604 bin).
 - **Not:** Ay henüz bitmedi; ay sonunda puantaj ve bordro yeniden hesaplanacak.
+
+### Prim bordrosu (primler / ekstra ödemeler ayrı bordroda, cezalar primden)
+- **Kullanıcı:** "Primleri yani extra ödemeleri ayrı bordroda hesaplayacağız. eğer düşecek bir şey varsa, cezalar, (gelmediği gün ücreti hariç) primlerden düşecek. gelmeme primi de izinsiz gelmeyenlerden" + devamsızlık kesinti tablosu (1 gün 500 = 400 devam + 100 yemek; 2 gün 500; 3 gün 1.000; 4 gün 1.500; 5 gün 2.000 = 1.200 + 500 + 300 kâr payı).
+- **Tasarım:**
+  - Dönem başına tek başlık ve tek kilit (`dbo.Bordro` değişmedi); satırlar `BordroSatir.Tur` (maas | prim), PK (Donem, Tur, PersonelId).
+  - "Hesapla" iki bordroyu birlikte yazıyor, çünkü prim vergisi maaş matrahına bağlı.
+  - `KalemTuru.Bordro`: ZAM_FARKI, IZIN_BEDEL, SGK_FARK, NAFAKA maaşta; diğer tüm kazanç ve kesintiler primde.
+  - `DevamKesintiOlcegi` (Gun, KalemKod, Tutar): kalem başına, devamsız gün ≥ Gun olan en büyük basamak uygulanıyor; 5+ gün 5'le aynı. Yalnız mazeretsiz devamsızlık (`DevamsizGun`) sayılıyor.
+  - `PrimMotoru`:
+    - Kazançlar ay ortası giriş/çıkışta gün oranında; ölçeğe göre devamsızlık kesintisi kalem tutarını aşmıyor.
+    - Vergi = Aylik(maaş + prim) − Aylik(maaş), tek seferlik kısım ayrı tutuluyor (`BordroSonucu.VergiliTek` eklendi).
+    - Şehit fonu prim brütünden. Sigorta yok (maaştaki beyan ücretinden).
+    - Kesinti sırası: ceza (gün × maaş günlüğü, 5 gün tavan), değişken ve sabit kesintiler, borç (%10 tavan maaş + prim brütü üzerinden), avans.
+    - Net eksiye düşerse önce avans/borç azaltılıyor, sonra ceza günü sonraki aya devrediyor.
+  - Maaş bordrosunda gelmediği gün ücreti artık yalnız esas ücretten (sabitler maaşta değil).
+  - Pasif kalan DevamSartli sütunu 006'da düşürüldü; 005 yeni kurulum için sadeleştirildi.
+  - BONUS adı "Kâr payı (aylık bonus)" / حافز أرباح شهري yapıldı (vergili kaldı; yasal kâr payı dağıtımı değil).
+- **Ekran:**
+  - Bordro sayfasında Maaş/Prim sekmeleri (`#bordro/<dönem>/prim`); prim özeti ve sütunları (devamsız gün, devamsızlık kesintisi).
+  - Pusula, imza listesi, para dökümü ve Excel için `bordro=prim` / `?tur=prim`.
+  - Prim pusulası Arapça "قسيمة الحوافز"; DEVAM_* satırlarının Arapça adları eklendi.
+  - Tanımlar → "Devamsızlık kesinti ölçeği" ve kalem türünde "Hangi bordroda" alanı. Kişi bordro geçmişinde tür sütunu var.
+- **Dosyalar:** `db/tablolar/005_sabit_odenek.sql`, `db/tablolar/006_prim_bordrosu.sql`, `src/IKManager/Hesap/PrimMotoru.cs` (yeni), `Hesap/BordroMotoru.cs`, `Is/BordroIsi.cs`, `Api/BordroUclari.cs` (+PrimSayfasi), `Api/TanimUclari.cs`, `Api/PersonelUclari.cs`, `Api/RaporUclari.cs`, `wwwroot/js/bordro.js`, `yazdir.js`, `personel.js`, `tanimlar.js`, `tests/...HesapTests.cs` (PrimMotoruTests), `EntegrasyonTests.cs`, `README.md`.
+- **Doğrulama:**
+  - 64 test geçti. Ölçek Theory testi 0/1/2/3/4/5/8 gün; ceza primden kesiliyor, prim yetmezse devrediyor; vergi farkı doğru.
+  - Entegrasyon (Kasım, 359 kişi): maaş brüt 3.140.382 (ödeneklerden önceki 3.140.402 ile uyumlu); prim brüt 522.500, net 425.843.
+  - Canlıda Aralık: maaş 359 kişi; prim brüt 639.000 (718.000 − 79.000 devamsızlık kesintisi), net 518.776. Prim ekranı ve Arapça prim pusulası tarayıcıda kontrol edildi.
+- **Commit:** `8d30f6b` — Prim bordrosu…; `34ef157` — prim pusulasında vergi satırı açıklaması kaldırıldı.
+
+### Tüm personel silindi, DENDATA'dan yeniden alındı
+- **Kullanıcı:** "birde tüm kişileri silip DenDatadan alır mısın".
+- **Ön kontrol:** Personele bağlı elle girilmiş veri yoktu (İzin, Tutanak, Dosya, Eğitim, Referans, Borç, AylikKalem, PersonelKalem, VardiyaAtama 0; Puantaj elle düzeltme 0). Var olanlar: Sozlesme 377, UcretGecmisi 359, BordroSatir 377 (202612 taslak, imzasız), Puantaj 12.441.
+- **Yedek:** `BACKUP DATABASE IKManager TO DISK = 'IKManager-personel-silme-oncesi-20261203-1837.bak' WITH COPY_ONLY, COMPRESSION, CHECKSUM` → sunucuda `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\` (1,6 MB).
+- **Silme (tek transaction):**
+  - BordroSatir, BorcKesinti, TutanakKesinti, Bordro, Puantaj, kişiye bağlı tablolar ve Personel silindi.
+  - Temporal geçmiş de boşaltıldı: SYSTEM_VERSIONING OFF → tarihce.* DELETE → ON (HISTORY_TABLE aynı).
+- **Yeniden alma (canlı API, Sentez/1):** `POST /api/dendata/ice-aktar` (şablon `docs/DENDATA…xlsx`) → 359 yeni, 359 sözleşme, 0 hata. `POST /api/personel/pdks-eslestir` → 344 eşli, 15 eşleşmeyen, PDKS'de fazla 19. Puantaj 202611 ve 202612 yeniden hesaplandı. Önceki 18 "şablonda olmayan" kart artık yok.
+- **Kayıp önleme:** Yedek geçici `IKManager_yedekkarsilastir` olarak açılıp alan alan karşılaştırıldı.
+  - DENDATA'da olmayan ArapcaAd (336), DogumYeri, DenemeBitis ve Telefon boş gelmişti. Arapça ad pusulada gerekli.
+  - Yalnız yeni kartta boş olan alanlar sicil eşleşmesiyle yedekten dolduruldu (336 kart, Guncelleyen "sistem: silme öncesi yedekten", Denetim kaydı).
+  - Geçici DB silindi.
+
+### Gündüz vardiyası 08:30-17:30 → 07:30-16:30 (PDKS kış saati düzeltmesinin sonucu)
+- **Bulgu:**
+  - Yeni puantajda herkes her gün ~47 dk erken çıkış gösteriyordu (Kasım toplam 304.910 dk; önceki hesapta 8.952).
+  - Sebep: bugün generic oturumunda kullanıcı onayıyla BioTime `iclock_transaction`'da 30.10–01.12 punch_time −1 saat düzeltildi (cihazlar kış saatine geçmemişti).
+  - Gerçek okumalar 07:17–16:43 (medyan giriş 07:22, çıkış 16:43). IK'daki GUNDUZ 08:30-17:30 kaymış veriye göre tutuyordu.
+- **Ne yapıldı:** Vardiya 1 → 07:30–16:30 (kaymış veriyle aynı sonucu veren gerçek saat), Denetim kaydı. Puantaj 202611/202612 ve Aralık bordrosu yeniden hesaplandı.
+- **Doğrulama:** 000001 Kasım: geç 17 dk, erken 0 (eskisiyle aynı); maaş brüt toplamı eskiyle uyumlu.
+
+## Kararlar
+- Prim bordrosunda sigorta kesilmiyor; sigorta maaşta beyan edilen ücretten. Prim vergisi fark yöntemiyle, kişinin aylık toplam gelirine göre.
+- Ceza primden kesiliyor; prim yetmezse ceza günü sonraki aya devrediyor (maaştan kesilmiyor).
+- Silme sonrası DENDATA dışı alanlar (Arapça ad vb.) DENDATA değerlerini ezmeden yalnız boşları doldurarak korundu.
+
+## Açık kalanlar
+- Vardiya saati 07:30–16:30 kanıtla seçildi (BioTime'daki "normal work time" 08:00+565 dk ile uyuşmuyor); İK onaylamalı.
+- Kâr payı (300) vergili tutuldu; yasal kâr payı dağıtımıysa (91/2005 muaf) Tanımlar'dan "vergili" kapatılabilir; mali müşavire sorulmalı.
+- 15 kişi PDKS'de eşleşmedi (DENDATA'da PACS no yok ya da farklı); PDKS'de 19 kişinin DENDATA kaydı yok.
