@@ -42,3 +42,14 @@
 - **Saat okuma:** Sunucuda PowerShell ile ham ZK protokolü (UDP ve TCP 4370): CMD_CONNECT 1000 → CMD_GET_TIME 201 → CMD_EXIT 1001. Paket başlığı `<HHHH cmd,checksum,session,reply>`; checksum pyzk gibi reply_id ile hesaplanıp reply_id+1 yazılır (ilk deneme reply=0 ile yapıldı, cihaz TCP'de hiç yanıt vermedi). TCP'de önek `50 50 82 7d` + uint32 uzunluk. Zaman çözümü: sn=v%60, dk, saat%24, gün%31+1, ay%12+1, yıl+2000.
 - Connect 2005 (UNAUTH, comm key var gibi) döndü ama GET_TIME 2000 ile cevap verdi.
 - **Sonuç:** Sunucu (Egypt Standard Time) 15:58:48; Yuz1 15:58:48, Yuz2 15:58:48–49 → fark 0 sn. Değişiklik yapılmadı.
+
+## Kış saati sonrası PDKS kayıtlarında 1 saat kayma (inceleme, değişiklik yok)
+- **Neden:** Kullanıcı kış saati geçişinden sonraki giriş/çıkış saatlerinin farklı olup olmadığını sordu.
+- **Yöntem:** `zkbiotime.dbo.iclock_transaction` içinde `DATEDIFF(minute,punch_time,upload_time)` (punch_time = cihaz saati, upload_time = sunucunun kaydı aldığı an), cihaz × gün bazında gruplandı (20.10 → bugün).
+- **Bulgu:**
+  - 20.10–29.10: fark 0 dk, ilk okutma 07:0x–07:1x.
+  - **30.10 – 01.12 sabah:** cihazlar **+1 saat ileri** (punch_time = upload_time + 60 dk). İlk okutmalar 08:0x–08:1x görünüyor. Mısır 29.10 gece yaz saatinden çıktı, cihazlar geri almadı.
+  - Son kaymış kayıt: 01.12 08:35 (Yuz2) / 08:50 (Yuz1) sunucu saati; ilk düzelmiş kayıt 01.12 16:18 / 16:26. Yani cihaz saatleri 01.12 öğlen düzelmiş (taşıma günü).
+  - 02.12 ve 03.12: fark 0, ilk okutma yine 07:0x.
+  - Etkilenen: 14.327 kayıt / 370 kişi (net ±60 dk eşleşen). 31.10, 03–05.11, 23.11 ve 01.12'de ayrıca ~630 gecikmeli yüklenen kayıt var (fark 1–14 saat; cihazdan geç senkron), bunlar da aynı dönemde cihaz saatiyle yazıldığından +1 saat kaymış kabul edilmeli.
+- **Öneri (onay bekliyor):** 30.10 00:00 – 01.12 ~09:50 (cihaz saati) arasındaki punch_time'lardan 1 saat düşmek + BioTime'da ilgili dönemi yeniden hesaplatmak (att_payload* tabloları). Den'e aktarım düzeltilmiş veriden yapılmalı.
