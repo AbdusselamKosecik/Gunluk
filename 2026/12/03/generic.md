@@ -81,3 +81,27 @@
   ```sql
   UPDATE t SET t.punch_time=y.punch_time FROM iclock_transaction t JOIN dbo.yedek_iclock_transaction_20261203 y ON y.id=t.id;
   ```
+
+## Den giriş/çıkış dosyalarının tamamen sıfırlanması (16:15 sunucu)
+- **Neden:** Kullanıcı Den'deki tüm giriş/çıkışların sıfırlanmasını istedi.
+  - Uyarı yapıldı: ELTXX'te bugün 15:43'te girilmiş, saatleri doğru 13.999 Kasım girişi (351 kişi) vardı.
+  - Kullanıcı "yine de sıfırla" dedi.
+- **Durum öncesi (`C:\Dendata\Den\Per\Egp\12r\f01\2026`):**
+  - ELTXX 1159 kayıt (281.637 B); GEN[0]=1160.
+  - MODXX'te 352 ay bloğunda dolu ilk/son işaretçi (351 Kasım, 1 Aralık).
+- **Sıfırlama tanımı:**
+  - `ELTXX.MAS` → 0 bayt.
+  - `GENXX.MAS` int32[0] → 1 (sonraki boş ELT kaydı); diğer 3 int32 (1,1,1) aynen bırakıldı.
+  - `MODXX.MAS` → 354 kişi × 12 ay için blok+113..+120 (ilk/son ELT işaretçisi) → 0. Toplam 1.157 bayt değişti; başka alana dokunulmadı.
+- **Uygulama:**
+  - Dosyalar lokalde (scratchpad `den_sifir\in` → `out`) Python ile üretildi, `\100.119.104.122\C$\Windows\Temp\den_sifir`'e kopyalandı.
+  - Sunucuda DCOM ile çalışan betik sırasıyla:
+    1. Tüm `*XX.*` dosyalarını `C:\Yedek\Den_sifirlama_20261203_161547\` klasörüne yedekledi (12 dosya).
+    2. ELT/MOD/GEN'in yedekteki SHA256'sını lokal analiz kopyasıyla karşılaştırdı (arada yazılmamış).
+    3. Açık SMB handle'ı kontrol etti (yoktu).
+    4. Dosyaları değiştirdi.
+- **Doğrulama:** Sunucudaki yeni hash'ler lokal çıktıyla aynı (ELT e3b0c442…, MOD 0c3b1bba…, GEN 1b897ddd…).
+- **Not:**
+  - Den o sırada 10.250.10.80 (Yara.Ashraf) ve 10.250.10.59'da açıktı; bu oturumlar Den'i kapatıp yeniden açmalı.
+  - `den_elt.py yaz` sıfırlanmış dosyada "zincir yok" diyerek durur. Yeni aktarım için ya Den'de kişi başı bir giriş yapılmalı ya da araç zinciri sıfırdan kuracak şekilde geliştirilmeli.
+- **Geri alma:** Yedek klasöründeki ELTXX/MODXX/GENXX'i geri kopyalamak.
