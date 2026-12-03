@@ -33,3 +33,13 @@ Sahadan gelen etiket fotoğrafı (WhatsApp Image 2026-12-03 at 08.48.04): etiket
 
 ## Açık kalanlar (güncel)
 - SQL sonuçları gelince dolu ve boş demet karşılaştırılacak.
+
+### 4. Exp alt sorgusunda PartiNo NULL kayıtlar atlandı
+- **Neden:** Şablon satırı `{PartiNo} \ {Exp}`. Bir demette etikette `LOT 1 \ ` çıkıyordu, Exp boştu. Exp = `select top 1 Explanation1 ... ProcessId=12 and UD_SerialNumber eşit`, ORDER BY yok. Demetin birden fazla kesim kaydı olunca PartiNo'su NULL (açıklaması boş) kayıt seçilebiliyordu. Kullanıcı kararı: PartiNo NULL olanlar getirilmesin.
+- **Ne yapıldı:** Üç Exp alt sorgusuna `and pp.PartiNo is not null` eklendi.
+- **Dokunulan dosyalar:** `Form1.cs` (queryId satır 320, query satır 350), `ExtraBarcodePrint.cs` (satır 88)
+- **Sonuç:** Release derlemesi başarılı. Masaüstündeki `TakipBarkodYazdirma_2026-12-03.zip` bu sürümle yenilendi (17:49). Sahada test bekleniyor.
+- **Commit:** `d62fa9c` — Exp: PartiNo NULL olan kesim kayitlari atlaniyor
+
+## Açık kalanlar (güncel)
+- PartiNo dolu ama açıklaması boş birden fazla kesim kaydı olursa TOP 1 yine boş seçebilir. Gerekirse `and isnull(pp.Explanation1,'')<>''` ve ORDER BY eklenmeli.
