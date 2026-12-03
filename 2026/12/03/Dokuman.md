@@ -27,3 +27,11 @@ uygulamaların kılavuzları uygulama uygulama; 10.250.1.1 (Tailscale 100.119.10
 - Kullanıcı ofis ağına geldi ve `cmdkey /add:10.250.1.1 /user:modfextr\administrator` kaydetti (bu makinede yalnız 192.168.0.2 için kayıt vardı).
 - `powershell -ExecutionPolicy Bypass -File site\yayinla.ps1` → `C:\Server\DokumanMerkezi` (DokumanSitesi.exe, appsettings.json, icerik\ 1.179 sayfa, 1.828 resim), servis **DokumanMerkezi** (delayed-auto, çökmede restart), port **8095**.
 - Doğrulama: http://10.250.1.1:8095 ve http://100.119.104.122:8095 → index/ara.json/resim 200; tarayıcıda "Malzeme (stok kartı)" sayfası departman + 12 ilgili bağlantıyla açıldı. Güvenlik duvarı kuralı gerekmedi (dışarıdan erişim çalışıyor).
+
+### 4. Yön düzeltmesi: Genel.md'nin boş başlıkları dolduruldu (09:45–10:15)
+- **Kullanıcı:** "benim boş bıraktıklarımı neden doldurmadın… Sentez'in veya Vogue'un hepsini istemedim, benim istediklerimi doldur dedim"; "kaynakları kaldır".
+- **Ne yapıldı:** Genel.md'deki 74 boş başlık 6 alt ajanla (A–F) Sentez/Vogue sayfalarından dolduruldu; biçim kullanıcının "Ürün Kodlarının Tanımlanması" bölümü gibi (açıklama + Departman/Uygulamalar/Sentez menüsü/Kontrol raporları tablosu + adımlar + dikkat + resim). Talimat `Dokuman/rehber/YAZIM-TALIMATI.md`, parçalar `rehber/bolum/A–F.md`, birleştirme `rehber/birlestir.py` → `rehber/Genel.md` (kullanıcının `X:\Gitlab\modfex-apparel\Genel.md` dosyasına dokunulmadı; yedek `yedek/Genel-2026-12-03-once.md`).
+- Site: Sentez/Vogue kitapları menü/aramadan çıktı (yalnız resim kaynağı), "Kaynak" satırı kaldırıldı, rehber resimleri kalıcı R001–R055 (`rehber/resim-numaralari.json`), H3 başlıkları menüde çapa. EN/AR: `rehber/ceviri-parca{0,1,2}.{tr,en,ar}.md` (3 ajan). Departman tekrarları teke indirildi.
+- Boşa giden: Sentez yardım gövdesinin 12 parçalık EN/AR çevirisi (`site/veri/ceviri/govde/`, commit'lenmedi) artık kullanılmıyor.
+- **Kullanıcının doğrulaması gereken:** sabit kıymet/makbuz/fiş 23, 29, 100, 129, 200 için Sentez yardımında içerik yok; Paketleme 10+130 bilgisi kılavuzda geçmiyor; kasa/banka/masraf yeri kod örnekleri öneri.
+- **Commit:** `4f9f9e5`, `45df046`, `36f379c`; canlı http://10.250.1.1:8095 (38 sayfa, R 55 + U 152 resim).
