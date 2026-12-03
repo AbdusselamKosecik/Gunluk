@@ -111,3 +111,11 @@
 - **Sonuç:** Aralık 2026 bordrosu yeniden hesaplandı. Prim vergisi 119.904 → 87.435, prim neti 518.776 → 551.246.
 - **Commit:** `6cf3325` — Tanımlar: kayıt anahtarı camelCase (kod, id, tarih) olarak da okunur
 - **Not:** Kalemin açıklaması hâlâ "Nakit yemek parası vergili" diyor. 91/2005'e göre nakit yemek ödeneği vergiye tabi; vergisiz bırakma kararı kullanıcının, mali müşavirle teyit edilmeli.
+
+### Prim bordrosunda şehit fonu kesilmez
+- **Kullanıcı:** "Martyrs fund primde olmayacak".
+- **Ne yapıldı:** `PrimMotoru`'ndan şehit fonu (SEHIT) kaldırıldı; yalnız maaş bordrosunda. Test: prim sonucunda SehitFonu 0 ve SEHIT satırı yok. README güncellendi.
+- **Sonuç:** 64 test geçti, canlıya alındı (yedek `IKManager-20261203-1859`), Aralık yeniden hesaplandı.
+  - Prim: şehit fonu 0, vergi 0, net 639.000.
+  - Vergi 0 olmasının sebebi: kullanıcı Tanımlar'dan (17:57–17:58) YEMEK, BONUS ve PRIM_DEVAM'ı vergisiz ve sigortasız yaptı.
+- **Commit:** `8c38b45` — Prim bordrosu: şehit fonu kesilmez (yalnız maaşta)
