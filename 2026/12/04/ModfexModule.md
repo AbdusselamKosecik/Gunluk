@@ -27,3 +27,10 @@ Repo: `X:\GitHub\Sentez-Core\ModfexModule` (github.com/Sentez-Core/ModfexModule)
 - DLL Sentez istemcilerine/sunucuya kopyalanmadı: yayın yeri kullanıcıdan öğrenilecek. Gerçek bir iptalde Sentez ekranında deneme yapılmadı.
 - `ModfexModule.csproj`'daki önceden kalan Parameters.xaml değişikliği commit'lenmedi (bana ait değil).
 - Doküman Merkezi yayını: Tailscale'den `\100.119.104.122\c$` "Permission denied"; kullanıcı `cmdkey /add:100.119.104.122 ...` çalıştırırsa `yayinla.ps1 -Sunucu 100.119.104.122`. Doküman eklemeleri commit `ec2d14b` (FortiGate Logları kılavuzu, İK'ya BioTime eksik okutma bölümü).
+
+### 2. Canlıya kurulum (08:36, ofisten)
+- Canlı modül yeri: `\10.250.1.1\c$\SentezLive\ModfexModule.dll` (30.11, Debug build).
+- `ilspycmd -l c` ile karşılaştırıldı: fark yalnız OrderIptalExtension ve OrderIptalKurali (diğer farklar SharpZipLib async state machine'leri, Debug/Release farkı).
+- Yedek: `ModfexModule.dll.yedek-20261204`; yeni Release DLL kopyalandı (415.744 bayt). Sentez yeniden açılınca devreye girer.
+- Geri dönüş: yedeği `ModfexModule.dll` adıyla geri kopyala.
+- Doküman Merkezi de ofisten yayınlandı: 47 sayfa, u-web-09 FortiGate ve İK BioTime bölümü canlıda doğrulandı.
