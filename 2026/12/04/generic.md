@@ -36,3 +36,19 @@
   - WID 17890 (bellek page-out).
 - **Şimdi:** Tssdis bu açılışta kendiliğinden çalışıyor; it (16:04) ve administrator (16:05) oturumları açık.
 - **Öneri:** Yerinde fan ve soğutucu kontrolü ve iLO IML/sıcaklık sensörleri incelenmeli. Sorun giderilene kadar SQL/RDS yükü dikkatle izlenmeli.
+
+## e-Defter schematron hataları — 9250958912-202608-Y-000000 (Ağustos 2026 yevmiye)
+- **Girdi:** `X:\Test\sematron\9250958912-202608-Y-000000.xml` (161 MB; 28.488 madde, 84.691 satır).
+  - `schematron\` altındaki aynı adlı 70 MB dosya defter değil, schematron doğrulamasının **SVRL çıktısı**.
+- **Yöntem:**
+  - SVRL lxml iterparse ile tarandı: 1.781.137 fired-rule, **2 failed-assert**; ikisi de `gl-bus:totalDebit = gl-bus:totalCredit`.
+  - Defterde tüm maddeler için başlık toplamları ve satır borç/alacak toplamları karşılaştırıldı; yalnızca aynı 2 madde sorunlu.
+- **Hatalar (ikisi de 17.08.2026, 1 kuruş KDV yuvarlaması):**
+
+  | Sıra | Madde | Fatura | 191 KDV | 760 Gider | 120 Alacak | Fark |
+  |---|---|---|---|---|---|---|
+  | 14202 | 00000042 Mahsup | DDF2026018715621 (DSM Grup, 120.01.015) | 6,60 | 32,97 | 39,58 | borç 1 kr eksik |
+  | 14464 | 00000304 | BF02026000039525 (Boyner, 120.01.059) | 605,38 | 3.026,87 | 3.632,24 | borç 1 kr fazla |
+
+  - Olası doğru değerler: 760 satırı 32,98 (39,58 − 6,60) ve 3.026,86 (3.632,24 − 605,38). KDV fatura üzerindeki değer olarak bırakılır.
+- **Durum:** Rapor verildi; Sentez'de fişler düzeltilip defter yeniden oluşturulmalı. Değişiklik yapılmadı.
