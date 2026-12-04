@@ -22,3 +22,21 @@
 - İngilizce ad: alt tür baş kelimesi + özellikler + ölçüler (kural 4). Sözlüğe ~150 kelime eklendi; marka/model adları aynen kalır.
 - "SÜS HARİÇ … LASTİK" → TRM-ELS düzeltildi.
 - Sonuç: 4.205 kart, 15 kodsuz.
+# Dokuman — 2026-12-04
+
+## Yapılanlar
+### 1. Yayın (13:45)
+- 10.250.1.1:8095'e yeniden yayın (47 sayfa): FortiGate Logları kılavuzu + İK BioTime eksik okutma bölümü (`ec2d14b`).
+
+### 2. İş akışı ve sistem topolojisi (13:45–14:05)
+- **Neden:** Kullanıcı "dokümana göre iş akışı ve topoloji çıkar, ekle".
+- **Ne yapıldı:** Yeni grup "Süreç ve Sistem" (`olustur.py` KILAVUZ['genel']):
+  - `kilavuz/genel/01-is-akisi.md`: 22 adım (Modfex_Workflow.pdf v1.0) + bizim uygulamalar + Sentez fişleri + kontroller + depolar + kişiler + etiketler; Mermaid akış şeması.
+  - `kilavuz/genel/02-topoloji.md`: sunucu, web uygulamaları (port/dış adres/DB/giriş/servis adı; servis adları sunucudan doğrulandı), arka plan servisleri, saha cihazları, ağ notları; Mermaid şema.
+- **Mermaid:** `site/web/mermaid.min.js` (11.4.1, yerel, CDN yok). `app.js semaCiz()` ```mermaid bloklarını çizer (useMaxWidth:false, yatay kaydırma, sol hizalı). `yolCevir()` yol satırını menüden çevirir.
+- EN/AR: `site/veri/ceviri/{en,ar}/genel/*.md` (alt ajan). AR şemalarda ← → olarak düzeltildi.
+- **Doğrulama:** Edge headless ekran görüntüleri (TR, AR); canlıda `u-genel-01.json` ve `mermaid.min.js` 200.
+- **Commit:** `0cbd3a4`, `8904376`.
+
+## Açık kalanlar
+- PDF'teki [TBC] sorumlular (adım 7, 20, bazı yöneticiler); Paketleme 130+10 bilgisi kılavuzda yok; mfr.uzmanadres.com → 192.168.0.62.
