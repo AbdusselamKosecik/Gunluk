@@ -40,3 +40,13 @@
 
 ## Açık kalanlar
 - PDF'teki [TBC] sorumlular (adım 7, 20, bazı yöneticiler); Paketleme 130+10 bilgisi kılavuzda yok; mfr.uzmanadres.com → 192.168.0.62.
+
+### 3. mfr.uzmanadres.com → 10.250.1.1 (14:25)
+- **Neden:** Kullanıcı "mfr.uzmanadres.com'u 10.250.1.1'e yönlendir". mfr = PDKS (ZKBioTime :8088), eski 192.168.0.62'ye gidiyordu.
+- **Ne yapıldı:** Canlı `C:\Server\Nginx\conf\nginx.conf` (depodakiyle aynıydı), önce `nginx.conf.yedek-<tarih>`. `proxy_pass http://192.168.0.62:8088` → `http://127.0.0.1:8088`.
+  - Yerelde kopya nginx ile `-t` testi başarılı.
+  - WinRM bu PC'den kapalı (TrustedHosts); servis `sc \10.250.1.1 stop/start nginx` ile yeniden başlatıldı.
+- **Doğrulama:**
+  - Host başlığıyla: mfr 302 → BioTime /login; mf-s, mf-selvedge, mf 200; mf-ik, mf-service 302 giriş.
+  - Dışarıdan https://mfr.uzmanadres.com → 302 /login/?next=/.
+- **Commit:** portal `6da344b`; topoloji sayfası güncellendi (`5cf3570` + EN/AR).
