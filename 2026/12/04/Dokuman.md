@@ -50,3 +50,8 @@
   - Host başlığıyla: mfr 302 → BioTime /login; mf-s, mf-selvedge, mf 200; mf-ik, mf-service 302 giriş.
   - Dışarıdan https://mfr.uzmanadres.com → 302 /login/?next=/.
 - **Commit:** portal `6da344b`; topoloji sayfası güncellendi (`5cf3570` + EN/AR).
+
+### 4. Süreç ve Sistem görünür yapıldı (16:10)
+- **Kullanıcı:** "topoloji ve iş akışını neden ekleyemedin" — sayfalar canlıdaydı (13:45'ten beri) ama Uygulamalarımız altında gömülüydü, ana sayfada görünmüyordu.
+- `olustur.py`: 'genel' grubu MENU başına ayrı kök (açık), yol ['Süreç ve Sistem']; ana sayfada ilk kart. `app.js`: yolCevir MENU[0] özel durumu kaldırıldı; resim kartı "R · U".
+- Not: dün gece "rica edeceğim" ifadesi ileride istenecek diye yorumlandı, iş bugün 13:45'te yapıldı.
