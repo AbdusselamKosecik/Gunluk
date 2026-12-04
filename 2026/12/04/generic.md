@@ -17,3 +17,22 @@
 - **Açık:**
   - Termal hata: fan, toz, oda sıcaklığı ve iLO IML kontrol edilmeli; sunucu tekrar tekrar kapanıyor.
   - Tssdis gecikmeli başlatma ya da kurtarma ayarı (`sc failure Tssdis`) düşünülebilir.
+
+## 1.3 ADAOSRV log incelemesi (16:07) — ikinci kapanma
+- **Donanım:** HPE ProLiant ML30 Gen10 Plus, Xeon E-2314 (4 çekirdek), Windows Server 2019 Standard.
+- **İkinci kapanma:** 15:52:19'da beklenmedik kapanma (6008), 16:03:22'de açılış (11 dk kapalı).
+  - 15:40–15:52 System ve Application loglarında hiçbir uyarı yok: tamamen ani kesilme.
+  - Minidump ve MEMORY.DMP yok → yazılım çökmesi (BSOD) değil, donanımsal kesme (termal koruma veya güç).
+- **İlk kapanma (15:09) IML kayıtları (AMS):**
+  - 527 "Critical Temperature Threshold Exceeded"
+  - 5135 "Server Critical Fault: CPU Thermal Fault, Processor 1"
+  - 514 "Server is operational again after thermal shutdown"
+  - 12809 "Unexpected Shutdown and Restart"
+  - 15:52 için yeni IML olayı düşmedi (AMS yalnızca açılışta okunanları yazıyor olabilir; iLO IML'ine bakılmalı).
+- **Yük:** CPU %19–26, sqlservr 12 GB. Düşük yükte termal hata → soğutma arızası şüphesi (CPU fanı/soğutucu, toz, termal macun, kasa fanı).
+- **Diğer:**
+  - 4870 "SSD wear status Ok/Other" iki SATA diskte sürekli gidip geliyor (HPE dışı SSD'lerde AMS okuma tutarsızlığı olabilir).
+  - sut.exe ve NetworkCap.exe her açılışta çöküyor (HPE araçları, kritik değil).
+  - WID 17890 (bellek page-out).
+- **Şimdi:** Tssdis bu açılışta kendiliğinden çalışıyor; it (16:04) ve administrator (16:05) oturumları açık.
+- **Öneri:** Yerinde fan ve soğutucu kontrolü ve iLO IML/sıcaklık sensörleri incelenmeli. Sorun giderilene kadar SQL/RDS yükü dikkatle izlenmeli.
