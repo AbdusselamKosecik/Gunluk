@@ -96,6 +96,24 @@ günler bir mi kontrol eder misin".
 - **Etkisi:** yıllık izin hakkı 45 gün (md. 124), panoda engelli oranı; bordro tutarı değişmez.
 - **Dikkat:** DENDATA içe aktarımı Engelli'yi dosyadaki değerle ezer (`Dendata.cs`).
 
+### Fazla mesai sıfır çıkıyordu: "Fazla mesai ödensin" 341 kişide kapalı
+- **Neden:** Kullanıcı: "Fazla mesailerin hepsi sıfır". PDKS ayı (Aralık) bordrosunda hiç FM kalemi yoktu.
+- **Kök neden:** 03.12 DENDATA içe aktarması `FazlaMesaiOde`'yi Salary sayfası sütun 5'ten (1 evet / 2 hayır) yazmış; 378 aktifin 341'i 0.
+  Kasım maaş tablosunda bu 0'lılardan 43'üne mesai ödenmiş → işaret güvenilmez. (Kasım tablo ayı olduğu için etkilenmemişti.)
+- **Ne yapıldı:** Canlı DB: aktiflerde `FazlaMesaiOde = 1` (341 kişi, `dbo.Denetim` kaydı). `Dendata.cs`: içe aktarma artık
+  FazlaMesaiOde'ye dokunmaz (yeni kart DB varsayılanı 1); `Engelli` yalnız 1 yapılabilir, dosyada yok diye silinmez.
+- **Commit:** `d7dc33e`
+
+### Engelli: vardiya 1 saat erken biter
+- **Neden:** Kullanıcı: engelliler 1 saat erken çıkmalı; normal saatte çıktıysa 1 saat mesai yazılacak.
+- **Ne yapıldı:** `YasalParametreler.EngelliKisaltmaDk = 60` (Yasal parametreler ekranı). `PuantajIsi.Kural(v, k, p)`: Engelli ise
+  `Bitis −60` (16:40 → 15:40); toplu hesap, elle düzeltme ve elle puantaj tipi bu kuralı kullanır. 20 dk tolerans yeni bitişe uygulanır.
+  Test: `Engelli_vardiyasi_bir_saat_erken_biter_normal_cikis_mesai` (75 test geçti).
+- **Sonuç:** Kasım + Aralık puantaj/bordro yeniden hesaplandı. Kasım engelli 21 kişi 176 saat mesai (puantajda; Kasım bordrosu tablo
+  ayı, değişmedi: 3.041.420). Aralık bordrosunda FM: gündüz 8 kişi 1.113, gece 3 kişi 533, hafta tatili (FM_CIFT) 19 kişi 13.245.
+  Canlı yedek `IKManager-20261205-1828`.
+- **Commit:** `64f2229`
+
 ## Kararlar
 - Cumartesi çalışması tabloda gündüz mesaisi (×1,35) olarak ödeniyor, PDKS ayında ise hafta tatili çalışması çarpanıyla; henüz değiştirilmedi (kullanıcıya soruldu).
 - Gece mesaisi 18:00 şirket uygulaması (yasal parametre ekranından değiştirilebilir).
