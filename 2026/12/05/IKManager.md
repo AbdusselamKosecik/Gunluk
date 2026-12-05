@@ -77,6 +77,25 @@ günler bir mi kontrol eder misin".
   Canlı yedek `IKManager-20261205-1808`.
 - **Commit:** `2533cf8` — Bordro: ödeme listesi Excel (maaş + prim kişi başına tek satır)
 
+### Bordro nakit / banka süzgeci, banka transfer listesi
+- **Neden:** Kullanıcı: bordroda "Nakit"e basınca nakit ödenecekler, "Banka"da bankaya yatacaklar listelensin; departman ve İngilizce isimler lazım.
+- **Ne yapıldı:** `bordro.js`: Tümü / Nakit / Banka sekmesi (rota `#bordro/{donem}/{tur}/{odeme}`), tablo + özet kartları süzülür,
+  banka seçiliyken "Hesap no" sütunu; tüm çıktı bağlantılarına `odeme=` eklenir, bankada para dökümü gizli.
+  `yazdir.js`: `bordroApi` `?odeme=` ile süzer; imza listesi İngilizce Name + Arapça ad ayrı sütun; `odeme=banka` → "Banka transfer
+  listesi" (hesap no, net, imza/parmak yok), `odeme=nakit` → "Cash payment list"; para dökümüne İngilizce ad ve departman.
+  `BordroUclari.cs`: `/excel` ve `/odeme-excel` `odeme` parametresi; ödeme listesine Arapça ad, hesap no. `BordroIsi`: `HesapNo`,
+  departman `COALESCE(s.DepartmanId, p.DepartmanId)`.
+- **Sonuç / doğrulama:** Kasım maaş: nakit 81 kişi toplam ödenecek 557.905; banka 286 kişi 2.483.515; toplam 3.041.420.
+  Tarayıcıda ekran ve banka transfer listesi kontrol edildi. Canlı yedek `IKManager-20261205-1818`.
+- **Commit:** `50f64c8`
+
+### 16 kişi engelli işaretlendi (veri)
+- **Neden:** Kullanıcı listesi: 000049, 000058, 000082, 000091, 4521, 000118, 000208, 000255, 000283, 000286, 5436, 5457, 5488, 5504, 000332, 5520 "engelli".
+- **Ne yapıldı:** Canlı DB: `UPDATE dbo.Personel SET Engelli = 1` (16/16, öncesinde hepsi 0) + her biri için `dbo.Denetim` kaydı
+  (Kullanici 'claude'). `SET QUOTED_IDENTIFIER ON` gerekli (filtreli indeks). Aktif engelli toplam 21.
+- **Etkisi:** yıllık izin hakkı 45 gün (md. 124), panoda engelli oranı; bordro tutarı değişmez.
+- **Dikkat:** DENDATA içe aktarımı Engelli'yi dosyadaki değerle ezer (`Dendata.cs`).
+
 ## Kararlar
 - Cumartesi çalışması tabloda gündüz mesaisi (×1,35) olarak ödeniyor, PDKS ayında ise hafta tatili çalışması çarpanıyla; henüz değiştirilmedi (kullanıcıya soruldu).
 - Gece mesaisi 18:00 şirket uygulaması (yasal parametre ekranından değiştirilebilir).
@@ -89,3 +108,4 @@ günler bir mi kontrol eder misin".
 - 000173 PDKS'de okutmuyor (idari personel muafiyeti mi?).
 - Cumartesi çalışması: hafta tatili çarpanı mı, gündüz mesaisi (×1,35) mi? Kullanıcı kararı bekleniyor.
 - Erken çıkış toleransı 5 dk: 16:30-16:35 çıkanlar erken sayılıyor (134 gün); gerekirse ekrandan artırılır.
+- Departman tablosunda eski (Bant x / Line x) ve DENDATA (DENxx) kayıtları karışık; birleştirme kullanıcıya bırakıldı. 000376 departmansız.
