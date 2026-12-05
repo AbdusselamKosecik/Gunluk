@@ -38,3 +38,18 @@ Kullanıcı (00:45): Tahsis ekranının yanına otomatik tahsis ekranı. Sentez 
   - Sebep: DataGridTextColumn bağlantıları varsayılan olarak çift yönlü. Termin (DateTime + `StringFormat dd.MM.yyyy`) biçimli metni kaynağa geri yazıp tekrar biçimliyordu.
 - **Düzeltme:** `OtomatikTahsisView.axaml` içindeki 37 sütun bağlantısı `Mode=OneWay` yapıldı. Regresyon testi `MalKabul.Tests/GridBaglantiTestleri.cs` (3 grid, bütün sütunlar tek yönlü).
 - **Commit:** `MalKabul.Desktop\bin\_calistir`'a yeniden derlenip açıldı, kullanıcı denemesi bekleniyor.
+
+### 4. Toplu tedarik hesaplama tahsisleri de temizler (12:30)
+- **İstek:** "Yeniden hesapla dediğimizde tahsisleri temizlemiyor, temizlemesi lazım. Sorarak. Sadece siparişler kalması lazım."
+- **Ne yapıldı:**
+  - `TedarikHesabiDeposu`: önizlemede `TemizlenecekTahsis` (sayı) ve `TemizlenecekTahsisMiktari` hesaplanıyor.
+  - Kapsam: hesaplanan (Order, model, tür) üçlülerinin ihtiyaçlarına bağlı aktif stok tahsisleri (`TahsisDeposu.StokTahsisiKosul`: InventoryReceiptType dolu, 129/29 değil). Üçlüler OPENJSON ile SQL'e veriliyor.
+  - Uygula: aynı transaction'da, ihtiyaç yazımından önce bu tahsisler yumuşak siliniyor (`IsDeleted=1, DeletedAt, DeletedBy`).
+  - Kalanlar: alım siparişi bağları (OrderReceiptType 1) ve üretime çıkış / iade (129/29) hareketleri.
+  - Onay mesajı tahsis varsa "DİKKAT: N stok tahsisi (miktar) silinecek…" ile başlıyor; özet satırına "silinecek tahsis" eklendi; sonuç mesajında "N tahsis temizlendi" var.
+- **Dokunulan:** `Veri/TedarikHesabiDeposu.cs`, `OtomatikTahsisViewModel.cs`, `UygulamaMetinleri.cs` (TR/EN/AR); testler `TedarikHesabiDbTestleri.cs`, `OtomatikTahsisEkraniTestleri.cs`.
+- **Doğrulama:**
+  - Normal testler: 317 geçti.
+  - DB testleri (Test-001…TEST01, ROLLBACK): 7/7 geçti. Stok tahsisi 0'a iniyor, sipariş bağı ve 129/29 sayıları değişmiyor.
+- **Commit:** `7bec3ba`.
+- Derlenen sürüm `MalKabul.Desktop\bin\_calistir2`'den açıldı (eski pencere `_calistir`'ı kilitliyor). Kullanıcı denemesi bekleniyor.
