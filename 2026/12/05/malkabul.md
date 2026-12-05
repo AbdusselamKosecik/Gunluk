@@ -1,0 +1,31 @@
+# malkabul — 2026-12-05
+
+## Bağlam
+Kullanıcı (00:45): Tahsis ekranının yanına otomatik tahsis ekranı. Sentez gibi ücretsiz filtreli grid; Order başlangıç/bitiş; satırdan seçip alım siparişi (cari, termin, depo = inspection); satırda depodaki boş seri toplamı ve atanan seriler; satırdaki düğmeyle popup'tan boş seri atama; altta Yenile, Fiş oluştur, Toplu tedarik hesaplama; küçük font.
+Örnek: Vogue `AutomaticAllocationPM.cs` / `AutomaticAllocation.xaml` (D:\Backup\...\VUIModule).
+
+## Yapılanlar
+### 1. Tasarım
+- `docs/superpowers/specs/2026-12-05-otomatik-tahsis-design.md` (`819ec05`).
+- Kararlar: sipariş satırı ihtiyaç başına; miktar = Eksik (Gereken − Siparişte − Tahsisli); Toplu tedarik hesaplama ilk sürümde, önizleme + onay ile.
+
+### 2. Uygulama (2 paralel alt ajan, `1573174`)
+- **Grid:** `Avalonia.Controls.DataGrid` 12.1.2 (MIT). Bileşenler `Ekranlar/Bilesenler/FiltreliGrid.cs`, `GridFiltresi.cs`, `FiltreliGridStilleri.axaml`.
+  - Başlıkta filtre: metin Türkçe harf duyarsız "içinde geçen"; sayı `>`, `<`, `>=`, `<=`, `=`, `<>`, `a-b`.
+  - Sıralama, onay sütunu, alt toplamlar; yazı 12, satır yüksekliği ~24.
+- **Ekran:** `OtomatikTahsisView/ViewModel`, veri `Veri/OtomatikTahsisDeposu.cs`; ana menüde Tahsis'in altında (yalnız masaüstü).
+  - Satır = `Erp_Requirement`. Sütunlar Gereken / Siparişte / Tahsisli / Karantinada / Eksik / Depoda boş / Atanan seriler; satırda "Seri ata" katmanı (TahsisDeposu kuralları).
+  - "Fiş oluştur": tek `Erp_OrderReceipt` tip 1. Cari aranabilir, termin en erken, depo MalKabulDepoId. Her ihtiyaç ayrı satır + `Erp_InventoryAllocation` (OrderReceiptType 1). `TedarikSiparisDeposu` ortaklaştırıldı.
+  - Boş aralıkta ~97 bin satır, ~3,8 sn.
+- **Toplu tedarik hesaplama:** `Veri/TedarikHesabi.cs` (saf hesap), `TedarikHesabiDeposu.cs` (`OnizleAsync` / `UygulaAsync`, tek transaction + kilit).
+  - Kaynak: canlıdaki Sentez 04.12 `Y:\Sentez\VogueModule.zip` (ilspycmd). 2016 kaynağı ve Ağustos derlemesi canlıyla tutmadı.
+  - Güncel Sentez çift kayıt açmıyor: tahsisli satırın miktarı güncellenir, tahsissizler silinip yeniden yazılır.
+  - Doğrulama: Sentez 04.12 toplu çalıştırması (Test-001…TEST01) 303/303. Eski derlemenin yazdıkları kuruş altı fark (2026-08 modunda %100). 4429'daki ihtiyaç bayat.
+  - Önizleme katmanında Yeni / Kalktı / Değişti / Aynı / Tutulan renkli fark gridi, uyarılar, onaylı Uygula. Eksik beden varsa Uygula kapalı (Sentez bedeni kendi açıyor, biz açmıyoruz).
+- **Testler:** `MODFEX_DB_TEST=1 MODFEX_SUNUCU=100.119.104.122 dotnet test -o MalKabul.Tests/bin/_art` → 467/467 (31 dk; canlı yazanlar ROLLBACK).
+  - Açık MalKabul.Desktop bin'i kilitlediği için ayrı çıktı klasörü kullanıldı.
+
+## Açık kalanlar
+- Canlıya kurulum (masaüstü yayını) yapılmadı; kullanıcı Windows'ta seçili satır rengini ve grid'i görmeli.
+- Sütun genişliği/filtre kalıcılığı yok. Teslim tarihi süzgeci ekranda yok. Android Release (kırpmalı) derleme denenmedi.
+- Sentez güncellenirse toplu hesap sapabilir; güncellemeden sonra bir Order'da karşılaştır.
