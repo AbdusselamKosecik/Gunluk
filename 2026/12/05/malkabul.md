@@ -29,3 +29,12 @@ Kullanıcı (00:45): Tahsis ekranının yanına otomatik tahsis ekranı. Sentez 
 - Canlıya kurulum (masaüstü yayını) yapılmadı; kullanıcı Windows'ta seçili satır rengini ve grid'i görmeli.
 - Sütun genişliği/filtre kalıcılığı yok. Teslim tarihi süzgeci ekranda yok. Android Release (kırpmalı) derleme denenmedi.
 - Sentez güncellenirse toplu hesap sapabilir; güncellemeden sonra bir Order'da karşılaştır.
+
+### 3. Çökme düzeltmesi (11:15)
+- **Belirti:** Otomatik Tahsis'te Order Test → TEST01, Yenile'ye basınca uygulama kapanıyor (WER: CLR20r3, System.StackOverflowException).
+- **Teşhis:**
+  - Headless testte ve konsol koşturucuda tekrar etmedi.
+  - Uygulama stderr'i bir dosyaya yönlendirilerek açıldı, kullanıcı hatayı tekrarladı; yığın `BindingExpression.WriteValueToSource` → `ConvertAndPublishValue` → `String.Format(DateTime)` sonsuz döngüsü.
+  - Sebep: DataGridTextColumn bağlantıları varsayılan olarak çift yönlü. Termin (DateTime + `StringFormat dd.MM.yyyy`) biçimli metni kaynağa geri yazıp tekrar biçimliyordu.
+- **Düzeltme:** `OtomatikTahsisView.axaml` içindeki 37 sütun bağlantısı `Mode=OneWay` yapıldı. Regresyon testi `MalKabul.Tests/GridBaglantiTestleri.cs` (3 grid, bütün sütunlar tek yönlü).
+- **Commit:** `MalKabul.Desktop\bin\_calistir`'a yeniden derlenip açıldı, kullanıcı denemesi bekleniyor.
