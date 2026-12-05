@@ -13,3 +13,9 @@
 - **Yedek:** `yedek-20261205-111349.json` (eski ServiceName'ler; önceki iki dosya başarısız/deneme çalıştırmalarından).
   Geri alma: `ServiceName = UD_Turkce`.
 - **Açık:** SentezCore_test'te bu alanlar yok (eşitlemek gerekirse aynı ALTER + meta 236/237). Sentez ekranında alanların görünmesi istemci yeniden açılınca kontrol edilecek.
+
+## Gelir/gider kartları (Erp_Expense) — aynı işlem (12:50)
+- Erp_Expense: 51 kart (ExpenseType 1 gider: 50, 2 gelir: 1 — Shopify kargo). Ad alanı `Explanation` (UdtExpShort, nvarchar(50)).
+- Çeviriler elle yazıldı: `X:\Gitlab\modfex-apparel\yedek\gelir-gider-ceviri\ceviri.tsv`.
+- `uygula.py` hizmet betiğinden uyarlandı: ALTER ADD UD_Turkce/UD_Arabic (UdtName) + Meta_DataField 238/239 (224/229 kopyası) + 51 kartta Explanation → EN, eski ad UD_Turkce, AR UD_Arabic.
+- ROLLBACK denemesi sonra COMMIT. Yedek: `yedek-*.json` (onaylı çalıştırmanınki en son). Geri alma: `Explanation = UD_Turkce`.
