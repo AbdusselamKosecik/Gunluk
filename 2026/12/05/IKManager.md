@@ -66,6 +66,17 @@ günler bir mi kontrol eder misin".
   Canlı yedek `IKManager-20261205-0932`.
 - **Commit:** `58890cd` — Puantaj: mesai 16:40, 20 dk çıkış okutma toleransı, gece mesaisi 18:00, tek okutma tam gün
 
+### Ödeme listesi Excel (bordro ekranında buton)
+- **Neden:** Kullanıcı: bordrodan Excel'e brüt maaş, gece / gündüz / hafta sonu mesaisi, kesintiler, gelirler, net brüt, avans,
+  net verilen, elden (prim) verilen, toplam ödenecek — bir butonla.
+- **Ne yapıldı:** `BordroUclari.cs`: `GET /api/bordro/{donem}/odeme-excel` → `OdemeSayfasi`; maaş ve prim bordrosu kişi başına
+  tek satır, detay JSON'daki kalem kodlarından (TEMEL, FM_GUNDUZ, FM_GECE, FM_CIFT/HAFTA/RESMI, AVANS). Ayni ulaşım ve
+  SGK_SIRKET/SGK (net etkisiz) gösterilmez; yuvarlama ayrı sütun. TOPLAM satırı SUM formülü. `bordro.js`: "Ödeme listesi (Excel)" butonu.
+- **Sonuç / doğrulama:** Kasım: 367 satır; brüt 2.758.322, gündüz 34.887, gece 28.827, avans 115.983 + 354.717,
+  net verilen 2.768.081,67, elden 273.338,33, toplam 3.041.420 (tabloyla aynı); her satır net = gelir − kesinti − avans + yuvarlama.
+  Canlı yedek `IKManager-20261205-1808`.
+- **Commit:** `2533cf8` — Bordro: ödeme listesi Excel (maaş + prim kişi başına tek satır)
+
 ## Kararlar
 - Cumartesi çalışması tabloda gündüz mesaisi (×1,35) olarak ödeniyor, PDKS ayında ise hafta tatili çalışması çarpanıyla; henüz değiştirilmedi (kullanıcıya soruldu).
 - Gece mesaisi 18:00 şirket uygulaması (yasal parametre ekranından değiştirilebilir).
