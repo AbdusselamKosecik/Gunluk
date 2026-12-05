@@ -44,7 +44,31 @@ günler bir mi kontrol eder misin".
 - **Commit:** `f3e6256` — Pusula: eski düzen varsayılan; maaş tablosu: kod çakışmasında PDKS bağlantısı taşınır
 - Canlı yedek `C:\Server\_yedek\IKManager-20261205-0124`.
 
+### Vardiya kuralları: 16:40, çıkış okutma toleransı, gece 18:00, tek okutma tam gün
+- **Neden:** Kullanıcı: tek okutmalı (girişi ya da çıkışı olmayan) gün tam mesai sayılsın; mesai 16:30 değil 16:40
+  (Cumartesi çalışılmıyor, saatleri hafta içine dağıtıldı); 16:40 sonrası mesai ama çıkış kuyruğu için 17:00'ye kadar
+  20 dk okutma penceresi; gece çalışması var.
+- **Veri incelemesi (BioTime Kasım):** ilk okumalar 07:10-07:30, son okumalar 16:40-16:50 yoğun; 19:20 ve 01:15 civarı
+  gece çıkışları var. Maaş tablosunda gündüz mesaisi 1,33 saat katları (16:40-18:00) + gece saati → gece başlangıcı 18:00.
+- **Ne yapıldı:**
+  - `PuantajMotoru`: `VardiyaKurali.TekOkumaTamGun`; tek okuma vardiya ortasından önceyse giriş (geç sayılır, çıkış vardiya
+    bitişi), sonraysa çıkış (giriş vardiya başı, mesai sayılır). Kayıtta yalnız okunan saat kalır. Mesai koşulu `fm > FazlaMesaiAsgariDk`
+    (alan artık "çıkış okutma toleransı").
+  - `db/tablolar/009_vardiya_kurallari.sql`: `Vardiya.TekOkumaTamGun bit DEFAULT 1`; GUNDUZ yalnız 07:30-16:30 iken
+    → 16:40, tolerans 20, yuvarlama 10. `002_tohum.sql` yeni kurulum için aynı değerler.
+  - `Mevzuat.GeceBaslangic` varsayılanı 18:00; canlı `YasalParametre` 2026 ve 2027 kayıtları PUT `/api/parametre/{yil}` ile
+    18:00'e çekildi (2025'e dokunulmadı).
+  - Tanımlar ekranı: "Çıkış okutma toleransı (dk)" ve "Tek okutma tam gün" alanları; README.
+- **Komutlar:** `dotnet test` (74 geçti); yerelde `POST /api/bordro/202611/hesapla?puantajDa=true`; `deploy/guncelle.ps1`.
+- **Sonuç / doğrulama:** Kasım: eksik_okuma 0 (415 gün tam mesai). Mesai saatleri tabloya yakın (000365 gündüz 2,67 /
+  tablo 2,66, gece 2,5 / 3; 000162 gece 7,17 / 7). Kasım bordrosu değişmedi: 367 + 339, toplam 3.041.420 (tablo ayı).
+  Devamsızlık karşılaştırması yine 323/367; kalan 44 fark okutmanın hiç olmadığı günler / çıkış tarihleri.
+  Canlı yedek `IKManager-20261205-0932`.
+- **Commit:** `58890cd` — Puantaj: mesai 16:40, 20 dk çıkış okutma toleransı, gece mesaisi 18:00, tek okutma tam gün
+
 ## Kararlar
+- Cumartesi çalışması tabloda gündüz mesaisi (×1,35) olarak ödeniyor, PDKS ayında ise hafta tatili çalışması çarpanıyla; henüz değiştirilmedi (kullanıcıya soruldu).
+- Gece mesaisi 18:00 şirket uygulaması (yasal parametre ekranından değiştirilebilir).
 - Çıkış tarihleri İK kaydı olduğu için otomatik girilmedi; liste kullanıcıya verildi.
 - Eski çakışan kartlar (Shahd, Sabha, Mahmoud Massad, Amira, Hossam, Heba, Abdullah, Basma) silinmedi; PDKS bağlantıları kaldırıldı.
 
@@ -52,3 +76,5 @@ günler bir mi kontrol eder misin".
 - 14 ayrılan kişiye çıkış tarihi; 8 çakışan eski kartın durumu (ayrıldı mı, gerçek kodu ne).
 - 16 Kasım PDKS verisi kontrolü (cihaz aktarımı).
 - 000173 PDKS'de okutmuyor (idari personel muafiyeti mi?).
+- Cumartesi çalışması: hafta tatili çarpanı mı, gündüz mesaisi (×1,35) mi? Kullanıcı kararı bekleniyor.
+- Erken çıkış toleransı 5 dk: 16:30-16:35 çıkanlar erken sayılıyor (134 gün); gerekirse ekrandan artırılır.
