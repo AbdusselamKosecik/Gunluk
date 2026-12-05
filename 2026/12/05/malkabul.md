@@ -53,3 +53,14 @@ Kullanıcı (00:45): Tahsis ekranının yanına otomatik tahsis ekranı. Sentez 
   - DB testleri (Test-001…TEST01, ROLLBACK): 7/7 geçti. Stok tahsisi 0'a iniyor, sipariş bağı ve 129/29 sayıları değişmiyor.
 - **Commit:** `7bec3ba`.
 - Derlenen sürüm `MalKabul.Desktop\bin\_calistir2`'den açıldı (eski pencere `_calistir`'ı kilitliyor). Kullanıcı denemesi bekleniyor.
+
+### 5. Fiş oluştur: aynı stok + renk tek sipariş satırı (14:50)
+- **İstek:** "Otomatik birleştirmen lazım siparişte. Order Order olmaz sipariş verme ekranında."
+- **Ne yapıldı:**
+  - `TedarikSiparisDeposu.FisOlusturAsync`: istek satırları (InventoryId, InventoryVariantId) ile gruplanıyor. Her grup tek `Erp_OrderReceiptItem` (+ varyant), miktar toplam. Satır açıklaması Order listesi, `UD_OrderAraligi` ilk-son Order.
+  - Satır altında her ihtiyaç için ayrı `Erp_InventoryAllocation` (OrderReceiptType 1). Karantina onayındaki otomatik tahsis zaten aynı sipariş satırına bağlı birden çok ihtiyacı RecId sırasıyla dolduruyor.
+  - Eski Tahsis ekranındaki "eksiklere sipariş aç" tek Order'lık; aynı yazma fonksiyonunu tek parçayla kullanıyor.
+  - `FisOnizlemeSatiri`: artık bir grup (Ihtiyaclar). Ekranda stok · renk, alt satırda stok adı · "Order: …", miktar = toplam eksik.
+  - `Dagit`: girilen miktarı termine (sonra RecId) göre dağıtıyor. Önce her ihtiyacın eksiği kadar, fazlası son ihtiyaca.
+- **Testler:** VM birleştirme/dağıtım + DB'de 2 kumaş ihtiyacı → 1 satır 350, 2 bağ (ROLLBACK). Normal testler: 319 geçti; DB testleri: 58 geçti.
+- **Commit:** `51b893f`. `bin\_calistir`'dan açıldı.
