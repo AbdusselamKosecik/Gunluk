@@ -23,9 +23,17 @@ Bugün kullanıcı: pusuladaki "primden karşılanamadı" notunu kaldır; engell
   bordrosu yalnız engelliler: 21 kişi, net 170.960. 75 test geçti. Canlı yedek `IKManager-20261206-1035`.
 - **Commit:** `46d280f`
 
+### 3. Cumartesi çalışması ×1,35 (gündüz mesaisi)
+- **Neden:** Kullanıcı kararı: "Cumartesi tablodaki gibi 1,35 olsun" (Kasım tablosunda Cumartesi saatleri FmGunduz'da).
+- **Ne yapıldı:** `PuantajOzeti.CumartesiCalismaDk` (hafta tatili çalışmasının Cumartesi kısmı); `BordroIsi` şirket bordrosunda bu süre
+  FM_GUNDUZ'a eklenir, FM_CIFT'ten (×2) düşülür. Cuma ve resmi tatil ×2 kalır. Test `Cumartesi_calismasi_ozette_ayrica_sayilir` (76 geçti).
+- **Sonuç:** Aralık bordrosu yeniden hesaplandı: FM_GUNDUZ 20 kişi 5.630, FM_CIFT 7 kişi 6.552 (Cuma 4 Aralık), toplam net 3.669.350.
+  Kullanıcı "paket çıkartıp güncelle" dedi → `deploy/guncelle.ps1` (publish + kopya), canlı yedek `IKManager-20261206-1039`, site 200.
+- **Commit:** `87341bc`
+
 ## Kararlar
+- Cumartesi çalışması gündüz mesaisi ×1,35 (kullanıcı kararı); Cuma / resmi tatil ×2.
 - Not yalnız metinden kaldırıldı; primden karşılanamayan kesinti maaştan düşülmeye devam ediyor (hesap aynı).
 
 ## Açık kalanlar / sonraki adım
-- Cumartesi çalışması: hafta tatili ×2 mi, gündüz mesaisi ×1,35 mi (Kasım tablosu ×1,35)? Kullanıcı kararı bekleniyor.
 - 14 ayrılan kişinin çıkış tarihi; 000376 departmansız; departman tablosundaki eski/yeni kod karmaşası.
