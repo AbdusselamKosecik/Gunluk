@@ -36,3 +36,33 @@ Kullanıcı iki yeni proje istedi: (1) şoförler için Android PDKS + konum tak
 - Canlıya yayın (IKManager servis güncelleme + APK'nın sunucuda wwwroot/indir'e konması) kullanıcı onayı bekliyor.
 - Gerçek telefonda deneme yapılmadı (adb cihazı yok).
 - 2. proje (güvenlik giriş kaydı) tasarımı başlamadı.
+
+### 3. Güvenlik giriş kaydı (15:10–15:40)
+- **İstek/kararlar:**
+  - Kullanıcı: bildirim ziyaret edilene değil yeni bir Telegram grubuna; Onay Merkezi'nden gitsin.
+  - Önerim onaylandı: misafir defteri + çalışan istisnaları.
+  - "hadi" ile kabul edilen öneriler: görevli kendi kaydını aynı gün düzeltir/iptal eder, açıklama zorunlu; görevli yalnız bugünü görür, geçmiş/Excel İK'nın.
+  - Tasarım `docs/superpowers/specs/2026-12-06-guvenlik-giris-design.md`, plan `docs/superpowers/plans/2026-12-06-guvenlik-giris.md`.
+- **Ne yapıldı:**
+  - `db/tablolar/011_guvenlik.sql` (GuvenlikKayit).
+  - `Hesap/GuvenlikKurali.cs`: rol yol sınırı, düzeltme yetkisi, Türkçe bildirim başlık/açıklama.
+  - `Is/GuvenlikBildirimi.cs`: Onay Merkezi `POST /api/olay`, tür `guvenlik-giris`, isteyen `ikmanager`; dakikalık yenileyici, son 24 saat.
+  - `Api/GuvenlikUclari.cs`: acik, kayit, personel, misafir, calisan, cikis, düzelt, iptal, bildir, excel.
+  - Rol `guvenlik` (`GuvenlikKodlari`), `GuvenlikSiniri` ara katmanı (diğer /api 403), kısaltılmış /api/meta.
+  - SPA: guard yalnız Güvenlik sayfasını görür, personel listesi yüklenmez.
+  - `wwwroot/js/guvenlik.js` (büyük düğmeler, içeridekiler kartları, dakikalık tazeleme).
+  - Dev girişine `?rol=guvenlik` (yalnız Development).
+- **Doğrulama:**
+  - 102/102 test geçti.
+  - Dev sunucuda curl: guard → personel/bordro/pano 403, meta kısaltılmış; çift "dışarıda" engeli, "diğer" açıklama zorunlu, geçmiş gün saati guard'a yasak, çıkış<giriş 400, ikinci çıkış bildirimsiz, iptal, Excel guard 403 / İK 200.
+  - Bildirim ayarsız → "gönderilmedi" + hata metni.
+  - Ekran görüntüleri alındı. Test satırları silindi, identity sıfırlandı.
+- **Commit:** `d78d9fc`.
+
+## Açık kalanlar (güncel)
+- Canlı yayın (IKManager servis güncelleme) onayı bekleniyor.
+- Onay Merkezi'nde elle kurulacaklar:
+  - Kullanıcı yeni Telegram grubunu açıp botu ekler, `/kayit` yazar.
+  - Uygulamalar → `ikmanager` anahtarı → sunucu `appsettings.Production.json` OnayMerkeziAdres/Anahtar.
+  - Olay türü `guvenlik-giris` (onay 0) → güvenlik grubu.
+- Sunucu ayarına `GuvenlikKodlari` (görevli Sentez kodları) yazılacak.
