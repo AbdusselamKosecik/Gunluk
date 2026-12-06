@@ -49,3 +49,22 @@
 - Düzce'de .237–.241 arasındaki 4 cihazın (MAC 3C:E3:6B) türü belirsiz.
 - Switch'e sabit IP verilmeli; Düzce modemi bridge veya DMZ'ye alınmalı.
 - 05.12'deki VPN ayar önerileri hâlâ onay bekliyor.
+
+### 2. Kullanıcı değişikliklerinden sonra yeniden analiz + üç dilli sayfa (13:10)
+- **Neden:** Kullanıcı FortiGate'te değişiklik yaptı; sayfa TR / EN / AR olarak istendi.
+- **Ne yapıldı:**
+  - FortiGate config 12:55 snapshot'ı ile karşılaştırıldı (`fgt.py`: interface, route, ipsec p1/p2, static, sdwan, dhcp server, firewall policy, vip, address, event log).
+  - Sayfa dil seçicili (#tr / #en / #ar, Arapçada RTL) olarak yeniden yazıldı (v4).
+- **Bulunan değişiklikler (FortiGate saati 12:07–12:09 = TR 13:07–13:09):**
+  - Eski "Tunnel" silindi: phase1, phase2, static route 3, policy 6 ve 7.
+  - API ile DHCP rezervasyonu eklendi: 10.250.1.67 → HPE Instant On (0c:97:5f:d3:7e:22). Switch yeni adreste ping'e yanıt veriyor.
+- **Düzeltme:**
+  - İlk sürümde "İstanbul tüneli kapalı" yazıyordu. Bu, 05.12'den kalan `ipsec.json` okunduğu için oluşmuş bir hataydı.
+  - Canlı veride IstanbulMIsir ~11 saattir açık.
+- **Hâlâ açık olanlar:**
+  - WAN1 SLA uyarıları sürüyor: TR 12:17, 12:22, 12:44, 12:53, 13:03. Wan1_Check (500 / 5 / 5) ve DPD (3) değişmedi.
+  - VIP WEB_HTTP_80 ve policy 11: internetten 10.250.1.1:80'e erişim açık, gelen trafikte NAT açık.
+  - İstanbul için blackhole route yok (Düzce'de seq 5 var, mesafe 254).
+  - Tunnel_local_subnet_1 ve Tunnel_remote_subnet_1 adres nesneleri kaldı.
+  - FortiGate Cloud auto-join her ~10 dakikada bir başarısız oluyor; Overlay Controller hataları var.
+- **Ders:** Teşhiste eski snapshot dosyası kullanılmamalı; durum her seferinde canlı sorgulanmalı.
