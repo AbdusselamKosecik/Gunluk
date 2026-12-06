@@ -39,6 +39,7 @@
     - "Tunnel" (169.254.1.1) eski bir kayıt.
     - VPN, New VPN ve VPNTur dial-up olarak tanımlı, bağlı istemci yok.
 - **Güncelleme (12:59):** Kullanıcı isteğiyle Tailscale şemadan çıkarıldı (v2).
+- **Güncelleme (13:01):** Düzce adres planı ve iç detayları çıkarıldı; Düzce ve İstanbul yalnızca tünel ucu (alt ağ, genel IP, durum) olarak kaldı (v3).
 - **Çıktı:**
   - Artifact: https://claude.ai/artifact/CNvnVe92oy2fs3mnV3BRHj
   - Kopya: `OneDrive\Ag_Topolojisi_20261206.html`
