@@ -68,3 +68,7 @@
   - Tunnel_local_subnet_1 ve Tunnel_remote_subnet_1 adres nesneleri kaldı.
   - FortiGate Cloud auto-join her ~10 dakikada bir başarısız oluyor; Overlay Controller hataları var.
 - **Ders:** Teşhiste eski snapshot dosyası kullanılmamalı; durum her seferinde canlı sorgulanmalı.
+
+### 3. Bağımsız HTML dosyası (13:16)
+- Sayfa tam bir HTML belgesi olarak kaydedildi (doctype, head, charset; internet yoksa sistem fontlarına düşer): `OneDrive\Ag_Topolojisi_20261206.html`
+
