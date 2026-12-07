@@ -204,3 +204,22 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
   gönderilmiş/kapalı siparişler gelmez → onların ECM no'su aktarımla düzelmez (ResolveOrderId yine de takip no gönderimini çalıştırır).
 - **12:15 güncelleme (PTT log):** Tek dosya şişeceği için günlük dosyaya çevrildi:
   `<Sentez çalışma klasörü>\PttKargoKodlari\PttKargoKodlari_yyyy-MM-dd.txt` (klasör yoksa oluşturulur). Build 0 hata.
+
+### 13. Trendyol Belge No'ya paket no yazılması (18:40)
+- **Belirti:** Trendyol aktarımında sipariş fişinde sipariş numarası yerine paket no görünüyor.
+- **Kök neden:** `TrendyolGetOrdersService` (OrderReceiptBO dalı) `DocumentNo = item.id` (shipmentPackageId) yazıyor.
+  Temmuz DLL'inde (`output/Debug/net6.0-windows/ECommerceTransferModule.dll`, ilspycmd) `DocumentNo = item.orderNumber` idi.
+  `ECMOrderNo = item.id` her iki sürümde de aynı — iptal sorgusu ve mükerrer kontrolü paket id'ye bakıyor, ona dokunulmadı.
+- **Ne yapıldı:** `Services/Trendyol/TrendyolGetOrdersService.cs`:
+  - `DocumentNo = item.orderNumber`.
+  - `IsThereOrderReceipt(packageId, orderNumber)`: kayıt bulunursa ve `DocumentNo == packageId` ise
+    `update Erp_OrderReceipt set DocumentNo='<orderNumber>' where RecId=..` → tekrar aktarımda eski kayıtlar düzelir,
+    sonuç listesine "(Belge No X → Y olarak düzeltildi)" yazılır.
+- **Toplu düzeltme SQL'i (kullanıcıya verildi, önce SELECT ile kontrol):**
+  ```sql
+  select RecId, ReceiptNo, DocumentNo, CustomerOrderNo, ECMOrderNo from Erp_OrderReceipt
+  where SpecialCode='Trendyol' and DocumentNo=ECMOrderNo and isnull(CustomerOrderNo,'')<>'';
+  update Erp_OrderReceipt set DocumentNo=CustomerOrderNo
+  where SpecialCode='Trendyol' and DocumentNo=ECMOrderNo and isnull(CustomerOrderNo,'')<>'';
+  ```
+- **Doğrulama:** build 0 hata. Çalışma anında denenmedi.
