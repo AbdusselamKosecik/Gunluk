@@ -146,3 +146,5 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
     id ≤ 0 ise POST atılmaz; ortak `Send()` metodu; debug `MessageBox.Show` / "Send:/Return:" mesajları kaldırıldı.
 - **Doğrulama:** `dotnet build` 0 hata. Uygulama içinde çalıştırılarak test edilmedi; mağazada yazma (POST) testi yapılmadı.
 - **Commit:** Yok (repo git altında değil).
+
+- **10:36 güncelleme:** Kullanıcı isteğiyle debug mesajları `ShopifyCommonService`'e geri eklendi (GET yanıtı ve fulfillment order id için `MessageBox.Show`, POST öncesi/sonrası `ShowMsg("Send:"/"Return:")`). Build 0 hata.
