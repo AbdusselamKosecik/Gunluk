@@ -120,3 +120,29 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
 2. Kalıcı `shpat_` token edinmek (authorization code grant / admin'den custom app) → Sentez'de Username **boş**, Password=`shpat_...`
    (`ShopifyApiAuth.IsStaticAccessToken` bu yolu zaten destekliyor).
 - Chat'te paylaşılan client secret rotate edilmeli.
+
+---
+
+## Ek (10:35) — Shopify 403 (yeni Dev Dashboard uygulaması)
+
+### 8. Teşhis
+- Yeni Client ID/Secret ile `client_credentials` → **HTTP 200**, token alındı. Verilen scope:
+  `write_orders,write_products,write_inventory,read_locations,read_customers,write_fulfillments`.
+- GET testleri (token ile): `shop.json` 200, `products.json` 200, `locations.json` 200, `orders.json` 200,
+  **`orders/{id}/fulfillment_orders.json` 403** `{"errors":"The api_client does not have the required permission(s)."}`
+- **Kök neden:** Fulfillment order uç noktaları `read/write_merchant_managed_fulfillment_orders` scope'u ister
+  (3. parti depo kullanılıyorsa `read/write_third_party_fulfillment_orders`). Uygulamada yok.
+  **Asıl çözüm Shopify tarafında:** Dev Dashboard → Apps → uygulama → Versions → Scopes'a ekle → Release → mağazada onayla.
+
+### 9. Kod iyileştirmesi
+- **Neden:** 403'te hata gövdesi okunmuyor, ekranda yalnızca "(403) Forbidden 123" görünüyordu. `GetOrderId` başarısız olunca
+  0 dönüyor, `UpdateTrackingNo` yine de `fulfillment_order_id: 0` ile POST atıyordu. `fulfillment_orders[0]` kapalı/iptal
+  fulfillment order'ı seçebiliyordu.
+- **Ne yapıldı:**
+  - `Models/Shopify/ShopifyApiAuth.cs`: `DescribeWebException(wex, operation)` eklendi. 403/401'de açıklayıcı mesaj
+    (eksik scope adlarıyla birlikte) üretir ve token cache'ini temizler (scope güncellenince eski token 24 saat cache'te kalmasın).
+  - `Services/Shopify/ShopifyCommonService.cs` yeniden yazıldı (public `UpdateTrackingNo` imzası aynı):
+    `GetFulfillmentOrderId` yalnızca `open`/`in_progress` olanı seçer, bulamazsa 0 döner ve durumları gösterir;
+    id ≤ 0 ise POST atılmaz; ortak `Send()` metodu; debug `MessageBox.Show` / "Send:/Return:" mesajları kaldırıldı.
+- **Doğrulama:** `dotnet build` 0 hata. Uygulama içinde çalıştırılarak test edilmedi; mağazada yazma (POST) testi yapılmadı.
+- **Commit:** Yok (repo git altında değil).
