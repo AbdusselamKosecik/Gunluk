@@ -113,8 +113,14 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - **Kurulum:** IIS 88, yedek `C:\Deploy\OrderTakipWeb-yedek-20261207-1518`, `C:\Deploy\OrderTakipWeb-e65aa9a`; `/` 200 (index'te stock-bas), `/api/kurtarma/havuz?…` 401 (ayakta).
 - **Commit:** `e65aa9a` — feat(order-takip-web): kurtarma havuzunda tarih araligi ve 2. kalite (giyilebilir/giyilemez)
 
+### 10. Tarih seçili havuz listesinde Kalan = güncel havuz bakiyesi
+- **Neden:** Kullanıcı ("güncellermisin") önerilen değişikliği onayladı: aralıkta yalnız çıkış olan order Kalan'da −6 gibi görünüyordu.
+- **Ne yapıldı:** `KurtarmaHesap.Havuz`: Giren/Çıkan aralıktan, Kalan `Topla(g).Balance` (tüm hareketler). SQL değişmedi (aralıkta hareketi olan orderların tüm hareketleri zaten okunuyor). Test 96064: (0, 6, 4).
+- **Sonuç:** 61/61; IIS 88 (`C:\Deploy\OrderTakipWeb-53cbcc2`), DLL 15:28:27, `/api/ayarlar` 200, appsettings dolu.
+- **Commit:** `53cbcc2` — fix(order-takip-web): tarih secili havuz listesinde Kalan guncel havuz bakiyesi
+
 ## Kararlar
-- Kurtarma tarih filtresi yalnız Havuzdaki Siparişler'e; 2.K sütunları aynı aralıkla fiş tarihine göre (tarihsizken order toplamı).
+- Kurtarma tarih filtresi yalnız Havuzdaki Siparişler'e; tarihliyken Giren/Çıkan aralıktan, Kalan güncel havuz bakiyesi; 2.K sütunları aynı aralıkla fiş tarihine göre (tarihsizken order toplamı).
 - Yetki ekranı değişmeyecek (kullanıcı). Commit'siz YetkiController değişikliği diskte duruyor; pakete girmemeli (temiz worktree ile derle).
 - SentezSelvedge order listesi: aramasız pencere 180 gün, üst sınır 3000 (büyürse pencere/limit yeniden bakılmalı).
 - Kalan = kesim − 1.K − 2.K − numune − havuzda kalan kurtarma (96064: 58 → 54).
