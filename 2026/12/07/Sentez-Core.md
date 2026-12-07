@@ -158,3 +158,7 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
   Ama mağazadaki kurulum (`currentAppInstallation`: app **SentezApi**, `gid://shopify/App/456790343681`) hâlâ 10 scope ile kurulu,
   `fulfillment_orders` hâlâ 403. Liste ya yayınlanmamış (Release edilmemiş) bir versiyona ya da başka bir uygulamaya ait;
   ya da yeni versiyon mağazada onaylanmamış.
+- **10:50 kontrol:** Yeni versiyon Release + onay sonrası kurulum 92 scope, `read/write_merchant_managed_fulfillment_orders` dahil.
+  `orders/{id}/fulfillment_orders.json` → **200**, örnek siparişte `open` durumlu fulfillment order (lokasyon Viumod) geliyor.
+  POST `fulfillments.json` gerçek siparişi kapatacağı için test edilmedi; Sentez içinden tek siparişle denenecek.
+  Not: verilen scope sayısı gereğinden fazla (temalar, ödeme hesapları vb.), daraltılması önerildi.
