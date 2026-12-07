@@ -148,3 +148,9 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
 - **Commit:** Yok (repo git altında değil).
 
 - **10:36 güncelleme:** Kullanıcı isteğiyle debug mesajları `ShopifyCommonService`'e geri eklendi (GET yanıtı ve fulfillment order id için `MessageBox.Show`, POST öncesi/sonrası `ShowMsg("Send:"/"Return:")`). Build 0 hata.
+
+- **10:45 kontrol:** Kullanıcı "siparişleri aldık, gönderimde 403" dedi. GraphQL `currentAppInstallation.accessScopes` hâlâ:
+  `read/write_orders, read/write_products, read/write_inventory, read_locations, read_customers, read/write_fulfillments`.
+  Mağazada tek lokasyon var (`Viumod`, merchant-managed), `fulfillment_services` boş → **yalnızca**
+  `read_merchant_managed_fulfillment_orders` + `write_merchant_managed_fulfillment_orders` eklenmeli (3. parti scope'ları gerekmez).
+  Scope'lar Dev Dashboard'da eklenip Release + mağazada onay yapılmadıkça 403 sürer. Kod değişikliği yok.
