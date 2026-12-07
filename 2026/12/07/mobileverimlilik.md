@@ -41,6 +41,23 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
   altında kalmıştı (ilk tahmin `2931058062,...` eksikti).
 - Format uygulamanın beklediği 3 alanlı yapıya uyuyor → elle girilirse işlenir.
 
+### 3. Çözülen barkodu uygulamanın kontrollerinden geçirme (salt okuma)
+- **Neden:** "Okutmayı dene, sorun var mı" — kod çözülse bile uygulamada geçiyor mu?
+- **Ne yapıldı:** `_runBarcode` (`production_service.dart:913`) içindeki SELECT'ler aynen,
+  `http://172.16.1.2:81/api/BulkInstall/RunSql` üzerinden çalıştırıldı. INSERT
+  (`UZM_BarcodeControl`) **çalıştırılmadı**: gerçek okutma kaydı açar.
+- **Sonuç:**
+  1. `Erp_InventoryBarcode` → 822931058062 = 2372-3090 THE BRYNN PETITE 28.5 ✓
+  2. `UZM_BarcodeControl` → daha önce okutulmamış ✓
+  3. ERP iş emri RecId 122606 → WorkOrderNo 96186, renk BLUMR, **beden 23** ✓
+  4. Standart zaman kayıtları var ✓
+  5. **Yerel `Orders`'ta 96186 → BLUMR / 23 varyantı YOK** ✗. Yerelde bedenler `23,5`, 24…31;
+     ERP'de 23, 24…31. Uygulama "Barkoda ait sipariş bilgisi bulunamadı." der ve keser.
+  - Kanıt: 96186'da bugün 24–31 bedenleri yüzlerce kez okutulmuş (ör. 28: 144, 27: 119),
+    **23 bedeni hiç okutulmamış (0)**. Aynı yazıcıdan çıkan diğer bedenler okunuyor.
+- **Revize teşhis:** Asıl engel beden eşleşmesi (ERP `23` ↔ verimlilik siparişi `23,5`). Ölü nokta
+  gerçek ama tablet okuyucusu diğer bedenlerde onu tolere ediyor; ikincil sorun.
+
 ## Kararlar
 - Uygulamada kod değişikliği yapılmadı; sorun etiketin basılmasında.
 
