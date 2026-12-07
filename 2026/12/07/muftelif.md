@@ -82,7 +82,15 @@ Günlükte kaydı yoktu → yapılmamıştı.
   Not: PowerShell'de `Unicode.GetString(dll) -match` UTF-16 hizası yüzünden yanlış "yok" dedi; python `utf-16-le` bayt araması doğru.
 - **Commit:** `49b7b9b` — fix(sentez-selvedge): order listesinde gecen ayin orderlari gorunmuyordu
 
+### 7. Yetki ekranı değişikliği — eklendi, sonra kullanıcı kararıyla geri alındı
+- Kullanıcı "onu da ekle" dedi → commit'siz `SentezSelvedge/api/Auth/YetkiController.cs` (yetki ekranında TOP 50/rol filtresi kaldırılmış) ele alındı.
+  Bulgu: değişiklik arama kutusunu bozuyordu (sunucu `q`'yu yok sayıyordu); `@Q IS NULL OR … LIKE @Desen` eklendi. Canlı: boş 295, "uzm" 5 kullanıcı. 566/566. Commit `b7e0912`.
+- Kullanıcı: "kullanıcı değil order mı?" → "yetkiyi değiştirmeden at. order'de 3000 sınırı iyi".
+- **Ne yapıldı:** `b7e0912` revert → `02e6d67` (push). Dosya `git cat-file -p 8d4c23d` ile kullanıcının orijinal commit'siz hâline geri yazıldı (2+/9−, önceki gibi).
+- **Canlı:** SentezSelvedge DLL 14:35:55 (`49b7b9b`): `SELECT TOP 3000` var, yetki `SELECT TOP 50 u.RecId` duruyor → yeniden kurulum gerekmedi.
+
 ## Kararlar
+- Yetki ekranı değişmeyecek (kullanıcı). Commit'siz YetkiController değişikliği diskte duruyor; pakete girmemeli (temiz worktree ile derle).
 - SentezSelvedge order listesi: aramasız pencere 180 gün, üst sınır 3000 (büyürse pencere/limit yeniden bakılmalı).
 - Kalan = kesim − 1.K − 2.K − numune − havuzda kalan kurtarma (96064: 58 → 54).
 - Ürün Kurtarma kartı artık havuzda kalanı gösterir (11/27'deki "yalnız girişler" kararı kullanıcı geri bildirimiyle değişti).
