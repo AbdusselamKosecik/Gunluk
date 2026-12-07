@@ -82,6 +82,24 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
   güncelleyen yer yok; tek Update `SizeCardsManager.cs:137`, UI üzerinden). Merkez `LogTable`
   sorgusu 500 verdi.
 
+### 5. Merkeze nasıl geldi — toplu beden kartı işlemi
+- **Bulgu:** MERKEZANALIZ'de 2026-12-01 09:28:40–09:29:22 arasında **582 SizeCards** satırı tek tek
+  (~35 ms arayla, Code'a göre metin sıralı: 10,5 → 11,5 → 11.5 → … → 22,5 → 23,5 → 278 …) güncellenmiş;
+  bazı `,5` kartları aynı anda yeniden eklenmiş (InsertedAt=09:28:41, hemen ardından Update).
+  `22,5` (`c9d08d1b`, 09:28:45.530) ve `23,5` (`9073cd9c`, 09:28:45.542) art arda; `23` (`8406ee43`) 09:28:50.
+- Aynı araç geçmişte de çalışmış (her seferinde ~15 yeni `,5` kartı açıyor → 19'ar kopya):
+  2024-12-02 12:40/12:41/12:46, 2025-03-03 09:02 & 15:38, 2025-04-15 09:00, 2025-08-08 16:12 & 23:43,
+  2025-09-22 10:49, 2025-09-23 10:58, 2025-11-04 14:02, 2026-01-20 17:07 & 17:09, 2026-02-02 11:04,
+  2026-02-23 13:46, 2026-12-01 09:29. Düzensiz saatler → elle başlatılan bir aktarım.
+  "23" kartlarının InsertedAt'leri de bu anlara denk (2024-12-02, 2025-03-03, 2025-04-15).
+- **Aranıp bulunamayan:** `X:/Gitlab/fredericTr` altındaki hiçbir kaynak SizeCards'ı toplu güncellemiyor
+  (BulkInstall sadece ekliyor; UI'da tek kayıt düzenleme). Merkez DB'de SizeCards'a yazan
+  proc/trigger/SQL Agent işi yok. Oturumlar: yalnız replikasyon (Merkezz → 10.10.10.200, 172.16.1.2,
+  SURMEVERIMLILIK) ve ANALIZSERVER'dan `sa` ile bağlanan bir SqlClient uygulaması.
+- **Hipotez (doğrulanmadı):** Araç ERP bedenini karta sayısal/kırpılmış değerle eşliyor
+  (`23,5` → 23 → "23" kartını bulup kodunu `23,5` yapıyor; `22,5` → "22" kartı aynı şekilde).
+- **Sıradaki:** 12-01 09:28'de merkezde/ANALIZSERVER'da hangi programın çalıştırıldığını kullanıcıya sor.
+
 ## Kararlar
 - Uygulamada kod değişikliği yapılmadı; sorun etiketin basılmasında.
 
