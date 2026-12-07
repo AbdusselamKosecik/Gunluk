@@ -154,3 +154,7 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
   Mağazada tek lokasyon var (`Viumod`, merchant-managed), `fulfillment_services` boş → **yalnızca**
   `read_merchant_managed_fulfillment_orders` + `write_merchant_managed_fulfillment_orders` eklenmeli (3. parti scope'ları gerekmez).
   Scope'lar Dev Dashboard'da eklenip Release + mağazada onay yapılmadıkça 403 sürer. Kod değişikliği yok.
+- **10:48 kontrol:** Kullanıcı ~90 scope'luk bir liste yapıştırdı (merchant_managed dahil, `unauthenticated_*` storefront scope'larıyla).
+  Ama mağazadaki kurulum (`currentAppInstallation`: app **SentezApi**, `gid://shopify/App/456790343681`) hâlâ 10 scope ile kurulu,
+  `fulfillment_orders` hâlâ 403. Liste ya yayınlanmamış (Release edilmemiş) bir versiyona ya da başka bir uygulamaya ait;
+  ya da yeni versiyon mağazada onaylanmamış.
