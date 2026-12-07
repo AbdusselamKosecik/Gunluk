@@ -202,3 +202,5 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
 - **Doğrulama:** build 0 hata; `name` filtresi canlı API'de doğrulandı. Aktarım/SQL güncellemesi çalışma anında denenmedi.
 - **Dikkat:** Tekrar aktarım tarih aralığındaki siparişleri getirir; Shopify parametresinde "IncludeFulfilledOrders" kapalıysa
   gönderilmiş/kapalı siparişler gelmez → onların ECM no'su aktarımla düzelmez (ResolveOrderId yine de takip no gönderimini çalıştırır).
+- **12:15 güncelleme (PTT log):** Tek dosya şişeceği için günlük dosyaya çevrildi:
+  `<Sentez çalışma klasörü>\PttKargoKodlari\PttKargoKodlari_yyyy-MM-dd.txt` (klasör yoksa oluşturulur). Build 0 hata.
