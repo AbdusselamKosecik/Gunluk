@@ -59,7 +59,16 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - **Sonuç:** 57/57; IIS 88'e kuruldu (`C:\Deploy\OrderTakipWeb-7295958`, aynı yöntem), `/api/ayarlar` 200, appsettings dolu.
 - **Commit:** `7295958` — fix(order-takip-web): Urun Kurtarma karti havuzda kalani gosterir
 
+### 5. Kalan kartı havuzda bekleyen kurtarmayı da düşer
+- **Neden:** Kullanıcı ("Güncellermisin") önerilen değişikliği onayladı.
+- **Ne yapıldı:** `KaliteHesapla`: Kalan = kesim − 1.K − 2.K − numune − havuzda kalan. Kod yorumu ve README kart tablosu (Ürün Kurtarma + Kalan satırları) güncellendi.
+  Testler: K5 95360 Remaining 0 → −7; `Kalan_negatif_sifirlanmaz` −3 → −5; 96064 örneği 54.
+- **Dokunulan dosyalar:** `api/Takip/OrderTakip.cs`, `tests/GenelTakipKabulTests.cs`, `README.md`
+- **Sonuç:** 57/57; IIS 88'e kuruldu (`C:\Deploy\OrderTakipWeb-f35b868`), sunucu DLL 14:04:43 = paket, `/api/ayarlar` 200, appsettings dolu.
+- **Commit:** `f35b868` — feat(order-takip-web): Kalan karti havuzda bekleyen kurtarmayi da duser
+
 ## Kararlar
+- Kalan = kesim − 1.K − 2.K − numune − havuzda kalan kurtarma (96064: 58 → 54).
 - Ürün Kurtarma kartı artık havuzda kalanı gösterir (11/27'deki "yalnız girişler" kararı kullanıcı geri bildirimiyle değişti).
 - Yıkama yeri: ekran görüntüsünde yok; yıkama adı (`UD_WashName`) zaten rozet olarak gösteriliyor. Ayrı "yıkama yeri" alanı Sentez'de bulunursa eklenecek.
 - `OrderTakipWeb/New folder/` (kullanıcının resimleri) commit'lenmedi.
