@@ -100,11 +100,28 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
   (`23,5` → 23 → "23" kartını bulup kodunu `23,5` yapıyor; `22,5` → "22" kartı aynı şekilde).
 - **Sıradaki:** 12-01 09:28'de merkezde/ANALIZSERVER'da hangi programın çalıştırıldığını kullanıcıya sor.
 
+### 6. Bozuk buçuk beden kartlarının düzeltilmesi (CANLI, merkez)
+- **Neden:** Kullanıcı "DB'den tüm buçukları update eder misin" dedi.
+- **Analiz (salt okuma, merkez 192.168.1.69):** Code `%,5`/`%.5` olup siparişe bağlı 19 kart; her birinin
+  varyantları (sipariş+renk) ERP iş emri bedeniyle karşılaştırıldı. **19'unda da ERP'de buçuk eşleşmesi 0**,
+  tam sayı eşleşmesi = varyant sayısı (yalnız 709a526c `22,5`: 238 tam sayı + 12 ERP'de bulunamadı).
+  23,5 → 6 kart / 3433 varyant; 22,5 → 9 kart / 340; 10,5, 12,5, 14,5, 6,5 → birer kart / 3'er.
+  Siparişe bağlı olmayan kopya `,5` kartlarına dokunulmadı.
+- **Yapılan (merkez = yayıncı):**
+  - Yedek: `TechtsioMerkez.dbo.SizeCards_yedek_20261207` (19 satır, YedekZamani kolonu ile).
+  - `UPDATE SizeCards SET Code/Name = sondaki ',5' atılmış hâli, UpdatedAt=SYSDATETIME()` —
+    tek transaction, @@ROWCOUNT 19 değilse ROLLBACK → **COMMIT, 19 satır**.
+  - Script: scratchpad `bucuk_analiz.json` + `fix.py` (RunSql API üzerinden).
+- **Doğrulama:** Dikim (172.16.1.2) kart `9073cd9c` Code=`23` (replikasyonla geldi, 22:26).
+  Uygulamanın `_getBarcodeData` 2. sorgusu 96186/23/BLUMR → OrderItemVariantId `b3dc700b…` döndü ✓.
+- **Geri alma:** `UPDATE s SET Code=y.Code, Name=y.Name FROM SizeCards s JOIN SizeCards_yedek_20261207 y ON y.Id=s.Id`.
+- **Risk:** 12-01'deki toplu aracı (kaynağı bulunamadı) tekrar çalışırsa aynı bozulmayı yapabilir.
+
 ## Kararlar
 - Uygulamada kod değişikliği yapılmadı; sorun etiketin basılmasında.
 
 ## Açık kalanlar / sonraki adım
-- **Merkezde (MERKEZANALIZ) `9073cd9c` kartının Code/Name değeri `23` yapılmalı** (onay bekliyor; dikimde değil, merkezde).
+- ~~Merkezde 9073cd9c → 23~~ yapıldı (madde 6, 19 kart).
 - 12-01 09:28 toplu SizeCards güncellemesini yapan aracı bulmak.
 - `BulkInstallController.cs:379` FirstOrDefault → `!IsDeleted` filtresi + deterministik seçim.
 - Etiket yazıcısının kafası temizlenmeli/değiştirilmeli (ölü nokta). Geçici çözüm: QR'ı
