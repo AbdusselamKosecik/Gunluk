@@ -94,7 +94,27 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - Yedek `C:\Deploy\SentezSelvedge-yedek-20261207-1458`; `C:\Deploy\SentezSelvedge-02e6d67` → `robocopy /E /XD logs Files files /XF appsettings*.json app_offline.htm`.
 - Doğrulama: DLL 14:52:24; pakette `SELECT TOP 3000` var, yetki `SELECT TOP 50 u.RecId` duruyor; `:91/` 200, `/api/sentez/order` 401; appsettings dolu; Files 3257.
 
+### 9. Kurtarma ekranı: tarih aralığı + 2. kalite (giyilebilir/giyilemez)
+- **İstek:** "Kurtarma ekranına başlangıç–bitiş tarihi, bir de 2. kaliteleri hesaplamak istiyorlar." Netleştirme (AskUserQuestion):
+  tarih **yalnız order listesine** (Havuzdaki Siparişler); 2. kalite = "2. Kalite Giyilebilir ve Giyilemez depolarına bakılacak".
+- **Canlı:** `Erp_Warehouse` 23 = Sevkiyat Depo (2. Kalite Giyilebilir), 24 = (2. Kalite Giyilemez). Kurtarma tarih kolonu `KayitZamani`
+  (2026-11-24 … bugün, 1322 kayıt, 103 order). Fiş tarihi `Erp_InventoryReceipt.ReceiptDate`.
+- **Ne yapıldı:**
+  - `KurtarmaHesap.Havuz(h, bas, bit)`: tarih yoksa eskisi (bakiye > 0); varsa [bas, bit] günlerinde (dahil, tek uç olabilir) hareketi olan orderlar, Giren/Çıkan/Kalan o aralıktan; model/yıkama tüm kayıtlardan.
+  - `HavuzSatir` + `SecondWearable`, `SecondNonWearable`; `KurtarmaHesap.IkinciKaliteEkle`.
+  - `IKurtarmaDeposu.HavuzAsync(bas, bit, ct)` (bellek + SQL; SQL: aralıkta hareketi olan orderların tüm hareketleri).
+  - `IOrderKaynak.IkinciKaliteAsync(nolar, bas, bit)`: ReceiptType 10, iptal hariç, depo 23/24 ayrı SUM, fiş tarihi aralığı, `IN @nolar` 1000'erli parça. Demo: başlık 2.K'yı böler.
+  - `GET /api/kurtarma/havuz?bas=&bit=`: bas > bit → 400; 2.K okunamazsa liste + `uyari`.
+  - `index.html`: Başlangıç/Bitiş date + Temizle; 2.K Giyilebilir / 2.K Giyilemez sütunları; tfoot Toplam; tablo min-width 760, order no tek satır; Kalan kalın (td:last-child kuralı geçersiz kılındı).
+- **Dokunulan dosyalar:** `api/Kurtarma/Kurtarma.cs`, `api/Kurtarma/SqlKurtarmaDeposu.cs`, `api/Takip/OrderKaynak.cs`, `api/Program.cs`, `api/wwwroot/index.html`,
+  `tests/KurtarmaTarihTests.cs` (yeni, 4), `tests/GenelTakipKabulTests.cs`, `tests/SqlKurtarmaDeposuTests.cs`
+- **Doğrulama:** 61/61. Demo API: tarihsiz/bugün/boş aralık/ters tarih (400). Chrome 390 px: filtre, sütunlar, toplam.
+  Canlı SQL (sunucudan): tarihsiz havuz 92 order, 1–3 Aralık 53; 2.K tarihsiz 36 order 139/92, 1–3 Aralık 11 order 50/26; ~150 ms.
+- **Kurulum:** IIS 88, yedek `C:\Deploy\OrderTakipWeb-yedek-20261207-1518`, `C:\Deploy\OrderTakipWeb-e65aa9a`; `/` 200 (index'te stock-bas), `/api/kurtarma/havuz?…` 401 (ayakta).
+- **Commit:** `e65aa9a` — feat(order-takip-web): kurtarma havuzunda tarih araligi ve 2. kalite (giyilebilir/giyilemez)
+
 ## Kararlar
+- Kurtarma tarih filtresi yalnız Havuzdaki Siparişler'e; 2.K sütunları aynı aralıkla fiş tarihine göre (tarihsizken order toplamı).
 - Yetki ekranı değişmeyecek (kullanıcı). Commit'siz YetkiController değişikliği diskte duruyor; pakete girmemeli (temiz worktree ile derle).
 - SentezSelvedge order listesi: aramasız pencere 180 gün, üst sınır 3000 (büyürse pencere/limit yeniden bakılmalı).
 - Kalan = kesim − 1.K − 2.K − numune − havuzda kalan kurtarma (96064: 58 → 54).
