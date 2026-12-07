@@ -1,0 +1,98 @@
+# Sentez-Core — 2026-12-07
+
+## Bağlam
+`X:\GitHub\Sentez-Core\ECommerceTransferModule`, aynı sabah (08:36) JetBrains dotPeek ile
+`C:\Users\abdus\OneDrive\Masaüstü\ECommerceTransferModule.dll` (MVID `132F54FE-A6B5-4C06-954A-8F1CD2C824F9`)
+dosyasından "Export to Project" ile çıkarılmıştı. Proje hiç derlenmiyordu. Hedef: derlenir hale getirmek.
+Örnek alınacak modül (kullanıcı talimatı): `FredericModule`.
+
+> Not: `Sentez-Core` ve `ECommerceTransferModule` bir git deposu **değil**. Commit/push yapılamadı.
+
+## Yapılanlar
+
+### 1. csproj: SDK varsayılanlarıyla çakışmalar
+- **Neden:** Decompiler csproj'u 1315 `.cs` + tüm `.xaml` dosyalarını tek tek listeliyor. SDK da bunları otomatik eklediği için
+  NETSDK1022 (Duplicate Compile / Page) hatası veriyordu. Ayrıca dosyanın sonundaki
+  `<Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />` hedefi `.NETFramework v4.0`'a çekiyordu.
+- **Ne yapıldı:** PropertyGroup'a `EnableDefaultCompileItems=false`, `EnableDefaultPageItems=false`,
+  `LangVersion=12.0`, boş `RootNamespace` eklendi. `Microsoft.CSharp.targets` import'u silindi.
+  `AssemblyOriginatorKeyFile` → `..\Dlls\Versions\Live.snk`.
+  `DapperLite\Database`1.cs` girdisi `DapperLite\Database.cs` olarak düzeltildi (diskteki ad bu).
+- **Dokunulan dosyalar:** `ECommerceTransferModule/ECommerceTransferModule.csproj`
+
+### 2. csproj: referanslar (FredericModule şablonu)
+- **Neden:** csproj'da yalnızca framework referansları vardı (`System.*`, `PresentationCore`...) ve bunlar
+  SDK ile çakışıyordu. LiveCore, DevExpress, Newtonsoft gibi DLL'ler hiç yoktu.
+- **Ne yapıldı:** Framework referans ItemGroup'u silindi, yerine `FredericModule.csproj`'daki PackageReference
+  bloğu (EPPlus.Core, Newtonsoft.Json, Prism.DryIoc/Wpf, ExcelDataReader, Microsoft.CSharp,
+  DataSetExtensions, Windows.Compatibility) ve `..\Dlls\x64\` HintPath'li DevExpress + LiveCore +
+  LiveCore.Desktop + Reeb.SqlOM referansları kopyalandı (HRM/V modülleri çıkarıldı).
+  Orijinal DLL'in referanslarına göre eklenenler: OrderModule, InventoryModule, InventoryUIModule,
+  ManufacturingModule, ClosedXML, CoreWCF.Primitives (`Dlls\x64`), RestSharp (`..\Dlls\RestSharp.dll`, x64'te yok),
+  `<FrameworkReference Include="Microsoft.AspNetCore.App" />` (orijinal `Microsoft.NET.Sdk.Web` idi;
+  `CoreWCF/Configuration/WebApplicationExtensions.cs` için gerekli).
+- **Bilgi kaynağı:** `ilspycmd -p` çıktısındaki csproj, orijinalin referans listesini veriyor.
+
+### 3. Decompile edilmiş WPF pencereleri (13 view)
+- **Neden:** dotPeek, `InitializeComponent` / `IComponentConnector.Connect` / `x:Name` alanlarını `.cs`'e gömmüş,
+  XAML kök etiketini sınıfın kendi adı yapmış (`<CategoriesList x:Class=...>`) → MC3074.
+- **Ne yapıldı (script):**
+  - XAML: kök etiket → `live:LiveWindow` (VariantDetails zaten `UserControl`), `<GridControl.View>` →
+    `<live:LiveGridControl.View>`, `FrameworkElement.Name=` → `x:Name=`.
+  - CS: `public class X : LiveWindow, IComponentConnector` → `public partial class X : LiveWindow`;
+    `internal <Kontrol> <Ad>;`, `_contentLoaded`, `InitializeComponent()`, `IComponentConnector.Connect` silindi
+    (artık XAML derleyicisi `.g.cs` üretir). `__nonvirtual (((Window) this).OnClosed(e))` → `base.OnClosed(e)`.
+- **Dokunulan dosyalar:** `views/**/*.xaml` (13), `Sentez/ECommerceTransferModule/Views/**/*.cs` (13)
+
+### 4. dotPeek → ILSpy yeniden decompile
+- **Neden:** dotPeek çıktısında ~7000 sözdizimi hatası: `// ISSUE: reference to a compiler-generated` (lambda/closure),
+  interpolated string handler açılımı (`ref h.\u002Ector(...)`), `__methodptr`, `__nonvirtual`, enum/int karşılaştırmaları.
+  Elle düzeltmek gerçekçi değil.
+- **Ne yapıldı:** Dosya tarihleri hepsi 08:36 (elle değişiklik yok) doğrulandı, sonra:
+  ```bash
+  ilspycmd -p --nested-directories -r X:/GitHub/Sentez-Core/Dlls/x64 -r X:/GitHub/Sentez-Core/Dlls \
+    -o <scratch>/ilspy "C:/Users/abdus/OneDrive/Masaüstü/ECommerceTransferModule.dll"
+  ```
+  Aynı göreli yoldaki 1284 `.cs` ILSpy sürümüyle değiştirildi (Views code-behind ve `AssemblyInfo.cs` hariç).
+  ILSpy'da farklı isimli 10 dosya (`BaseRequest`1.cs`, kısaltılmış ArasCargo adları) dotPeek halinde kaldı (hatasız).
+  `SingleOrArrayConverter`1.cs` içeriği ILSpy'ın `SingleOrArrayConverter.cs`'i ile değiştirildi.
+  `AssemblyInfo.cs`'den `[assembly: Extension]` silindi (CS1112).
+  `N11ProductStockAndPriceTransferPM.cs` ~688: iç scope'taki `stockItem` → `stockItemList` (CS0136).
+- **Sonuç:** 7190 → 21 hata.
+
+### 5. LiveCore sürüm farkı (4 API)
+- **Neden:** Orijinal DLL, `Dlls\x64`'tekinden (2025-03-28) daha yeni bir LiveCore'a karşı derlenmiş. Diskte
+  daha yeni kopya yok (X:\GitHub, D:\Hdd tarandı). Eksik üyeler: `OrderParameters.OrderDateEqualInvDate`,
+  `ISystemService.Messages`, `DbCreator.ScriptProvider`, `DbScripts.LoadModuleUpdateScript(asm,res,provider)`.
+- **Ne yapıldı:** `Helper/LiveCoreCompat.cs` eklendi (reflection: üye varsa kullan, yoksa varsayılan).
+  - `CreateInvoiceExtension`: `GetIntPropertyOrDefault(orderParams, "OrderDateEqualInvDate") == 1`
+  - `TSoftCRUDService`: `GetFirstMessageOrNull(tsoftLoginService) ?? "Hata. Tsoft giriş sorunu"`
+  - `ECommerceTransferModule.ECommerceModuleUpdateScript`: `LoadModuleUpdateScript` reflection ile bulunursa
+    provider'lı çağrılır, yoksa `DbScripts.LoadFromAssembly(asm, res)` (MSSQL script'i).
+- **Dokunulan dosyalar:** `Helper/LiveCoreCompat.cs` (yeni, csproj'a Compile eklendi),
+  `BoExtensions/CreateInvoiceExtension.cs`, `Services/TSoft/TSoftCRUDService.cs`, `ECommerceTransferModule.cs`
+
+### 6. Gömülü kaynak adları
+- **Neden:** Derleme başarılı olduktan sonra kaynaklar `ECommerceTransferModule.Sentez.ECommerceTransferModule.*.xml`
+  adıyla gömülüyordu; kod `Sentez.ECommerceTransferModule.*.xml` arıyor → çalışma anında şema/script bulunamazdı.
+- **Ne yapıldı:** `<RootNamespace></RootNamespace>` (orijinal proje de böyleydi).
+
+## Sonuç / doğrulama
+```bash
+dotnet build ECommerceTransferModule.csproj   # 0 hata
+```
+- Çıktı: `X:\GitHub\Sentez-Core\Outputs\Debug\net6.0-windows\ECommerceTransferModule.dll`
+- `ilspycmd -l cisde` ile tip listesi: orijinal 1471 isimli tip = yeni (+`LiveCoreCompat`, +`RefSafetyRulesAttribute`).
+- Manifest kaynakları (4) ve `g.resources` içindeki 72 XAML/BAML girdisi orijinalle birebir aynı.
+- Uyarılar: MSB3277 (sürüm çakışmaları), SYSLIB0014 (WebRequest obsolete), NU1903 (açığı olan paket). Hata değil.
+- **Commit:** Yok. Repo git altında değil.
+
+## Kararlar
+- dotPeek çıktısını yamalamak yerine ILSpy ile yeniden decompile: daha az risk, derlenebilir C#.
+- Eksik LiveCore API'leri için kodu silmek yerine reflection: yeni LiveCore ile çalışırken orijinal davranış korunur.
+- Yedekler (oturum scratchpad'i, kalıcı değil): orijinal dotPeek dosyaları `bak/dotpeek_all`, `bak/broken`, `bak/Views`, `bak/views`.
+
+## Açık kalanlar / sonraki adım
+- `Sentez-Core` (veya en azından `ECommerceTransferModule`) için git repo + remote kurulmalı; şu an tüm iş yalnızca diskte.
+- Eski LiveCore ile çalıştırılırsa PostgreSQL güncelleme script'i yüklenmez (yalnızca MSSQL fallback'i var).
+- `BaseOutputPath` `..\Outputs`; FredericModule `..\output\Debug\net6.0-windows` kullanıyor. Birleştirilmesi istenebilir.
