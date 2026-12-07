@@ -16,3 +16,17 @@
 - Sekmeler tek tek doldurulacak (İK/PDKS/Selvedge okuma yetkisi o turda, onayla).
 - Ertelenen küçükler: SQL CompanyId filtresi, 500 satırda Cancel, kilitli dosya, negatif eşik, CSV formül, yayın betiği kopyalama hatası, 8 saat çerez.
 - Kılavuz EN/AR çevirisi yok.
+
+### Sentez özel raporları: koli ve seri (yeni repo sentezraporlar)
+- **Neden:** Kullanıcı Sentez içinden 4 rapor istedi: koli yer (koli başına satır), koli renk/beden, parçalı koli, seri son durum.
+- **Kararlar (kullanıcı):** Sentez özel rapor yöntemi (örnek `\10.250.1.1\SentezLive\Raporlar\Sipariş Listesi.xml`, menü `InventoryMenu.xml` > ÖZEL RAPORLAR > Özel Raporlar); yalnız stoktaki koliler (A); yer fiş satırlarından: giriş deposu/yeri +, çıkış deposu/yeri −, fiş 17 ve 200 dahil.
+- **Bulgular:** BoxType URT/PK ayrımını tutmuyor (tür 1 içinde 13.812 rakam kodlu, 1.540 EXP/N20, 367 PK) → Tür koli kodu önekinden. Kolili fiş satırlarında raf hiç yok, fiş 200 hiç yok → Lokasyon şimdilik boş. Paketleme 130 çıkışı PK koli BoxId'siyle → eksi bakiyeler yok sayılır. Seri hareketinde TransactionType = fiş tipi (sayım 16) → ilk giriş = giriş deposu dolu en eski hareket. Rafsız çıkışın rafı kapatması için yer ancak depo toplamı > 0 ise sayılır.
+- **Ne yapıldı:** gitlab modfex-apparel/sentezraporlar: `raporlar/*.xml` (4 rapor, CTE yok, yer tutucular WHERE'den sonra), `menu/ozel-raporlar.xml`, `yayinla.ps1` (her çalıştırmada saniyeli yedek `\10.250.1.1\SentezLive\_yedek\`, idempotent menü ekleme, hata olursa rapor+menü geri, menü .tmp ile yazılır, `-Hedef`/`-YalnizMenu` test parametreleri), `testler/` (pytest, canlı SentezCore salt okunur, bağımsız hesaplarla karşılaştırma + sentetik #ri tablosu).
+- **Komutlar:** `python -m pytest testler -q` (35 geçti, 1 atlandı); `powershell -ExecutionPolicy Bypass -File yayinla.ps1`.
+- **Sonuç:** Canlıda Koli Yer 941 satır, Parçalı 0, Seri 358 (273 sayım, 24 mal kabul, 61 hareketsiz). Rehber Genel.md + Dokuman/rehber/Genel.md (fba889f) güncellendi, Doküman Merkezi yayında.
+- **Olay:** aynı dakikada iki yayın orijinal menü yedeğinin üzerine yazdı; orijinal eklenen 4 blok çıkarılarak geri oluşturuldu (`_yedek\20261207-1607`), betik düzeltildi.
+- **Commit:** sentezraporlar 039d852.
+
+## Açık kalanlar (raporlar)
+- Raporların Sentez'de menüden açılıp filtreyle denenmesi (bu bilgisayarda Sentez yok).
+- Ertelenen küçükler: R1/R2 depo filtresi ana yere bakar; BoxType filtresi yanıltıcı; Depo Kabul ilk giriş; fiş başlığı IsDeleted; küsurlu fark (+0); gerçek filtre testi.
