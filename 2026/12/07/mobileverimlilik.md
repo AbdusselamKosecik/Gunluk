@@ -58,10 +58,37 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
 - **Revize teşhis:** Asıl engel beden eşleşmesi (ERP `23` ↔ verimlilik siparişi `23,5`). Ölü nokta
   gerçek ama tablet okuyucusu diğer bedenlerde onu tolere ediyor; ikincil sorun.
 
+### 4. "23,5" nereden geliyor — kök neden
+- **Neden:** Kullanıcı 23,5'i siliyor ama geri geliyor; kaynağı bulunamıyordu.
+- **Bulgular (hepsi salt okuma):**
+  1. ERP kesim kayıtları (96186) beden olarak `23` gönderiyor → ERP temiz.
+  2. Siparişi merkeze gönderen kod: `techiocontrol/src/TechioControl/Models/BulkOrders.cs` →
+     `POST http://192.168.1.69:81/api/BulkInstall` → `techtsio-core/.../BulkInstallController.cs:379`
+     `SizeId = _sizeCardsDal.Table.FirstOrDefault(x => x.Code == item.Size).Id`
+     (IsDeleted filtresi ve sıralama yok; 6 tane "23" kartı var, rastgele birini seçebilir).
+  3. Varyantın bağlı olduğu kart `9073cd9c-1c19-46ae-8b6f-7af7b888e9ff`: Code/Name = `23,5`,
+     UpdatedAt **2026-12-01 09:28:45**, UpdatedBy = ortak admin (E001). Aynı 10 sn içinde
+     (09:28:40–50) **tüm SizeCards** ~35 ms arayla tek tek güncellenmiş → toplu bir işlem/araç.
+  4. Bu kartı kullanan 400 siparişin 399'u ERP'de `23` (hiçbiri 23,5 değil) → kart aslında "23"
+     kartıydı, kodu `23,5` yapılmış. Eylülden beri ERP ile çelişen 410 varyantın 410'u bu kartta
+     (+ 22,5 kartında 3 tane).
+  5. Merkez (MERKEZANALIZ, yayıncı) da `23,5`. DIKIMANALIZSRV.TechtsioMerkez abone
+     (`MSreplication_subscriptions` → publisher MERKEZANALIZ, publication "Merkez"/"Merkezz";
+     `sp_MSins/upd/del_dboSizeCards` replikasyon procları). Dikim tarafında yapılan silme/düzeltme
+     merkezden gelen güncellemeyle eziliyor → "sildim geri geldi".
+  6. Beden 23 okutmaları: 11-24..11-30 günde 260–836 → 12-01: 145, sonra 12–60. Yani hata 12-01
+     sabahından beri **sistem genelinde** tüm 23 bedenlerini vuruyor.
+- **Bulunamayan:** 12-01 09:28'deki toplu güncellemeyi hangi araç yaptı (kodda SizeCards'ı toplu
+  güncelleyen yer yok; tek Update `SizeCardsManager.cs:137`, UI üzerinden). Merkez `LogTable`
+  sorgusu 500 verdi.
+
 ## Kararlar
 - Uygulamada kod değişikliği yapılmadı; sorun etiketin basılmasında.
 
 ## Açık kalanlar / sonraki adım
+- **Merkezde (MERKEZANALIZ) `9073cd9c` kartının Code/Name değeri `23` yapılmalı** (onay bekliyor; dikimde değil, merkezde).
+- 12-01 09:28 toplu SizeCards güncellemesini yapan aracı bulmak.
+- `BulkInstallController.cs:379` FirstOrDefault → `!IsDeleted` filtresi + deterministik seçim.
 - Etiket yazıcısının kafası temizlenmeli/değiştirilmeli (ölü nokta). Geçici çözüm: QR'ı
   etiket üzerinde kaydırıp ölü noktanın finder'lara denk gelmemesini sağlamak, modül boyunu büyütmek,
   hata düzeltme seviyesini (ECC) M/Q'ya çıkarmak.
