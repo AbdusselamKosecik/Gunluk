@@ -223,3 +223,16 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
   where SpecialCode='Trendyol' and DocumentNo=ECMOrderNo and isnull(CustomerOrderNo,'')<>'';
   ```
 - **Doğrulama:** build 0 hata. Çalışma anında denenmedi.
+
+### 14. ECommerceTransferModule git'e alındı (18:45)
+- **Neden:** Global kural — diskte kalan iş kayıp sayılır; Sentez-Core git deposu değildi.
+- **Ne yapıldı:** Sadece modül klasörü (`X:\GitHub\Sentez-Core\ECommerceTransferModule`) için repo; Sentez-Core tamamı 4.4 GB (binary, rar, 7z) olduğu için alınmadı.
+  `.gitignore`: `bin/ obj/ .vs/ *.user *.suo`. Kaynaklarda gizli anahtar taraması yapıldı (yok).
+- **Komutlar:**
+  ```bash
+  git init -b main && git add .gitignore *.csproj *.sln AssemblyInfo.cs "SingleOrArrayConverter\`1.cs" modulemenu.xml CoreWCF DapperLite Hepsiburada Properties Sentez shipmententegrations views
+  gh repo create AbdusselamKosecik/Sentez-ECommerceTransferModule --private --source . --remote origin --push
+  ```
+- **Remote:** https://github.com/AbdusselamKosecik/Sentez-ECommerceTransferModule (private)
+- **Commit:** `74f0963` — ECommerceTransferModule: derlenebilir kaynak + Shopify/Trendyol/PTT düzeltmeleri
+- **Not:** csproj `..\Dlls\x64` ve `..\Dlls\Versions\Live.snk` referanslarına bağlı; bunlar repoda yok — yeniden kurulumda Sentez-Core\Dlls gerekir.
