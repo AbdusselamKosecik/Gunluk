@@ -21,13 +21,25 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
   - Uygulama kaynaklı değil: telefonun genel okuyucusu da ham görüntüyü çözemiyor.
 - **Uygulama tarafı kontrolü:** `production_service.dart:177` barkodu virgülle ayrılmış 3 alan
   olarak bekliyor. Etiketin altında `?931058062,287` / `122606` yazıyor → manuel girişte
-  muhtemelen `2931058062,287,122606` (ilk hane parmak altında, kesin değil).
+  (sonradan çözüldü: `822931058062,287,122606`, bkz. madde 2).
 - **Dokunulan dosyalar:** yok (sadece teşhis; kod değişmedi)
 - **Komutlar:**
   ```bash
   python dec.py Doc/Okutamiyorlarmis.jpeg   # zxingcpp ile çoklu ön işleme denemesi
   ```
 - **Sonuç / doğrulama:** Hiçbir ön işlemeyle çözülemedi; ölü nokta çizgisi bantlarda net görülüyor.
+
+### 2. QR'ı fotoğraftan elle onarıp çözme
+- **Neden:** Kullanıcı "altındaki yazılarla okutmaya çalış" dedi; içerik doğrulanmak istendi.
+- **Ne yapıldı:** QR v2 (25x25) varsayıldı. Finder köşeleri + hizalama merkezi + sağ alt köşe
+  (14 nokta) fotoğrafta 4x büyütülmüş koordinat ızgarasında elle ölçüldü. Homografi ve kuadratik
+  eşleme kırışıklık yüzünden yarım modül kaydı; **thin-plate spline** ile modül merkezleri
+  örneklendi. Finder/zamanlama/hizalama/dark module standart değerleriyle yeniden yazıldı
+  (ölü noktanın bozduğu yerler bunlar), temiz PNG üretilip zxingcpp ile çözüldü.
+- **Sonuç:** `822931058062,287,122606` — ECC seviyesi M. Veri bölgesi sağlam; okunamamanın sebebi
+  sadece finder'ların bozulması + kırışıklık. Etiket altındaki yazıda baştaki `822` parmak
+  altında kalmıştı (ilk tahmin `2931058062,...` eksikti).
+- Format uygulamanın beklediği 3 alanlı yapıya uyuyor → elle girilirse işlenir.
 
 ## Kararlar
 - Uygulamada kod değişikliği yapılmadı; sorun etiketin basılmasında.
