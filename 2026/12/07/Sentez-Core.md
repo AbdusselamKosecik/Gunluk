@@ -96,3 +96,27 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
 - `Sentez-Core` (veya en azından `ECommerceTransferModule`) için git repo + remote kurulmalı; şu an tüm iş yalnızca diskte.
 - Eski LiveCore ile çalıştırılırsa PostgreSQL güncelleme script'i yüklenmez (yalnızca MSSQL fallback'i var).
 - `BaseOutputPath` `..\Outputs`; FredericModule `..\output\Debug\net6.0-windows` kullanıyor. Birleştirilmesi istenebilir.
+
+---
+
+## Ek (10:20) — Shopify token alınamıyor (mypierrecardintr.myshopify.com)
+
+### 7. Teşhis
+- **Neden:** Sentez Shopify entegrasyonu token alamıyordu.
+- **Kod:** `Models/Shopify/ShopifyApiAuth.cs` → `POST https://<magaza>.myshopify.com/admin/oauth/access_token`,
+  `grant_type=client_credentials&client_id=<Username>&client_secret=<Password>`. Kod Shopify dokümanına uygun.
+- **Test (kodun yaptığı isteğin aynısı, curl ile):**
+  ```bash
+  curl -X POST https://<magaza>.myshopify.com/admin/oauth/access_token \
+    --data-urlencode grant_type=client_credentials --data-urlencode client_id=... --data-urlencode client_secret=shpss_...
+  ```
+  Yanıt: `HTTP 400 {"error":"shop_not_permitted","error_description":"Client credentials cannot be performed on this shop."}`
+- **Sonuç:** Client ID/Secret geçerli (invalid_client değil), fakat Shopify bu mağazada client credentials grant'e izin
+  vermiyor. Bu grant yalnızca uygulama ile mağaza **aynı Shopify organization**'ındaysa çalışır (Partner app → müşteri
+  mağazası çalışmaz). Kod değişikliği yapılmadı.
+
+### Çözüm seçenekleri
+1. Uygulamayı mağaza sahibinin organization'ında (mağaza sahibinin Dev Dashboard'u) oluşturup kurmak, yeni Client ID/Secret'i girmek.
+2. Kalıcı `shpat_` token edinmek (authorization code grant / admin'den custom app) → Sentez'de Username **boş**, Password=`shpat_...`
+   (`ShopifyApiAuth.IsStaticAccessToken` bu yolu zaten destekliyor).
+- Chat'te paylaşılan client secret rotate edilmeli.
