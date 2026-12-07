@@ -28,10 +28,30 @@ Günlükte kaydı yoktu → yapılmamıştı.
   `StartProductionDate` saat taşıyor mu, 95944 `UD_DikimYeri` dolu mu — bakılamadı. Saat yoksa ekran eski "Kayıt no"yu gösterir.
 - **Commit:** `55a4c6e` — feat(order-takip-web): siparis bilgisinde dikim yeri, hareket detayinda saat
 
+### 2. Saat kaynağı düzeltmesi — StartProductionTime
+- **Neden:** Canlı (sunucudan, uygulamanın bağlantısıyla salt okunur): `StartProductionDate` hiç saat taşımıyor
+  (son 30 gün 70013/70013 = 00:00). Saat `StartProductionTime`'da (3221277 → 2026-11-12 09:07:31 = InsertedAt).
+  Uygulama kullanıcısı `sys.columns` göremiyor → `SELECT *` ile datetime alanları listelendi.
+- **Ne yapıldı:** `HareketSql` + `StartProductionTime AS SaatZamani`; `HamHareket.SaatZamani`; `Time = Saat(SaatZamani ?? Tarih)`.
+  Gün gruplaması yine `StartProductionDate`. 1 yeni test → 57/57.
+- **Canlı doğrulama:** Yeni HareketSql sunucuda 95944 için: 58 hareket, 58'i saatli (09:07 …). 95944 `UD_DikimYeri` = Fashion.
+  2026 orderlarında dikim yeri dolu: 2647 / 16646 (çoğu boş → boşsa satır görünmez).
+- **Commit:** `6c36b99` — fix(order-takip-web): hareket saati StartProductionTime'dan
+
+### 3. IIS güncellemesi (192.168.3.228 KALITEWEBSERVER)
+- **Erişim:** WinRM, `UserNamePassword.txt` (çalıştı).
+- **Bulgu:** Sunucudaki `appsettings.json`'larda bağlantı + Jwt DOLU (paketteki boş şablon) → `/XF appsettings.json` şart.
+  web.config / app pool / makine ortam değişkeni yok. SentezSelvedge `Files` = 3257 yüklenmiş dosya, `LatoFont`, `runtimes` sunucuda.
+- **Yöntem (her site):** paket `Copy-Item -ToSession` → `C:\Deploy\<ad>-<sha>`; yedek `robocopy <site> C:\Deploy\<ad>-yedek-20261207-1323 /E /XD Files logs`;
+  `app_offline.htm`; OrderTakipWeb `/MIR /XD logs`, SentezSelvedge `/E` (silme yok) `/XD logs Files files`; ikisi de `/XF appsettings.json appsettings.Development.json app_offline.htm`; app_offline silindi.
+- **Kurulanlar:** OrderTakipWeb (88) önce `55a4c6e`, sonra `6c36b99` (`C:\Deploy\OrderTakipWeb-6c36b99`); SentezSelvedge (91) `149e53d` (İngilizce PDF hata adı/foto başlığı, 12-02 paketi).
+- **Doğrulama:** 88 `/api/ayarlar` 200 {girisGerekli:true, demo:false}, index'te "Dikim yeri"; 91 `/` 200, `/api/hata-katalog` 401 (ayakta);
+  appsettings dolu kaldı, Files 3257, app_offline yok.
+
 ## Kararlar
 - Yıkama yeri: ekran görüntüsünde yok; yıkama adı (`UD_WashName`) zaten rozet olarak gösteriliyor. Ayrı "yıkama yeri" alanı Sentez'de bulunursa eklenecek.
 - `OrderTakipWeb/New folder/` (kullanıcının resimleri) commit'lenmedi.
 
 ## Açık kalanlar / sonraki adım
-- Paket sunucuya (192.168.3.228:88, C:\inetpub\OrderTakipWeb) kurulmadı — kullanıcı onayı bekleniyor.
-- Ağ dönünce: 95944 için `UD_DikimYeri` ve `StartProductionDate` saatlerini canlıda kontrol.
+- Girişli ekranda (Sentez kullanıcısı) 95944 son kontrolü ve SentezSelvedge İngilizce PDF kontrolü kullanıcıda.
+- 192.168.1.22'ye bu makineden doğrudan sqlcmd öğleden sonra zaman aşımı; sunucu (3.228) üzerinden erişildi.
