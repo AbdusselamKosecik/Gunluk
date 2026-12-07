@@ -162,3 +162,14 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
   `orders/{id}/fulfillment_orders.json` → **200**, örnek siparişte `open` durumlu fulfillment order (lokasyon Viumod) geliyor.
   POST `fulfillments.json` gerçek siparişi kapatacağı için test edilmedi; Sentez içinden tek siparişle denenecek.
   Not: verilen scope sayısı gereğinden fazla (temalar, ödeme hesapları vb.), daraltılması önerildi.
+
+### 10. Zaten gönderilmiş siparişlerde takip no (11:35)
+- **Neden:** Sipariş #66047 (`7612172828891`) için Sentez "açık fulfillment order yok. Mevcut durumlar: closed" dedi.
+  GET `orders/{id}/fulfillments.json`: fulfillment `6871465459931`, status `success`, 2026-12-04 16:57, takip no `2791852217469` (PTT).
+  Yani sipariş zaten gönderilmiş; kapalı fulfillment order'a yeni fulfillment oluşturulamaz.
+- **Ne yapıldı (`Services/Shopify/ShopifyCommonService.cs`):**
+  - `GetFulfillmentOrderId`: 0 = açık FO yok (mesaj yok), -1 = hata (mesaj gösterildi).
+  - Yeni `UpdateExistingFulfillmentTracking`: en son `success` fulfillment'ı bulur; takip no aynıysa bilgi mesajı + `true`;
+    farklıysa `POST fulfillments/{id}/update_tracking.json` (`notify_customer=false`) ile günceller.
+  - Debug Send/Return mesajları bu yolda da var.
+- **Doğrulama:** build 0 hata. Mağazada POST denenmedi (gerçek sipariş).
