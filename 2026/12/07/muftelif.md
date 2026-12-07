@@ -48,7 +48,19 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - **Doğrulama:** 88 `/api/ayarlar` 200 {girisGerekli:true, demo:false}, index'te "Dikim yeri"; 91 `/` 200, `/api/hata-katalog` 401 (ayakta);
   appsettings dolu kaldı, Files 3257, app_offline yok.
 
+### 4. Ürün Kurtarma kartı = havuzda kalan
+- **Neden:** Kullanıcı iki ekran görüntüsü bıraktı (`New folder/Normal Olan.jpeg`, `Hesaplama Hatasi.jpeg`; sesli mesajda "LA" diye duyuldu → "normal olan ile hesaplama hatası olan").
+  96064: Tamir/Kurtarma havuzu 10 giriş / 6 çıkış / 4 kalan; Order Takip "Ürün Kurtarma" kartı 10 (yalnız girişler, 11/27 kararı).
+- **Ne yapıldı:** `Program.cs` kartı `KurtarmaHesap.Topla(await kurtarma.OrderAsync(no)).Balance` ile besliyor (Tamir/Kurtarma ekranıyla aynı hesap).
+  `KaliteHesapla(b, kurtarmaKalan)`. Kullanılmayan `IKurtarmaDeposu.GirisToplamAsync` (bellek + SQL) kaldırıldı. K5 kabul testi 10 → 7.
+  Kalan kartı değişmedi (kesim − 1.K − 2.K − numune).
+- **Dokunulan dosyalar:** `api/Program.cs`, `api/Takip/OrderTakip.cs`, `api/Kurtarma/Kurtarma.cs`, `api/Kurtarma/SqlKurtarmaDeposu.cs`, `tests/GenelTakipKabulTests.cs`, `tests/SqlKurtarmaDeposuTests.cs`
+- **Canlı (salt okunur):** `UZM_ORDERTAKIP_KURTARMA` 96064 = 10/6/4; kurtarma kaydı olan 102 orderın 84'ünde çıkış var → kartları yanlıştı.
+- **Sonuç:** 57/57; IIS 88'e kuruldu (`C:\Deploy\OrderTakipWeb-7295958`, aynı yöntem), `/api/ayarlar` 200, appsettings dolu.
+- **Commit:** `7295958` — fix(order-takip-web): Urun Kurtarma karti havuzda kalani gosterir
+
 ## Kararlar
+- Ürün Kurtarma kartı artık havuzda kalanı gösterir (11/27'deki "yalnız girişler" kararı kullanıcı geri bildirimiyle değişti).
 - Yıkama yeri: ekran görüntüsünde yok; yıkama adı (`UD_WashName`) zaten rozet olarak gösteriliyor. Ayrı "yıkama yeri" alanı Sentez'de bulunursa eklenecek.
 - `OrderTakipWeb/New folder/` (kullanıcının resimleri) commit'lenmedi.
 
