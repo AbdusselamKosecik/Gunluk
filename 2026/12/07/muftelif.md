@@ -67,7 +67,23 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - **Sonuç:** 57/57; IIS 88'e kuruldu (`C:\Deploy\OrderTakipWeb-f35b868`), sunucu DLL 14:04:43 = paket, `/api/ayarlar` 200, appsettings dolu.
 - **Commit:** `f35b868` — feat(order-takip-web): Kalan karti havuzda bekleyen kurtarmayi da duser
 
+### 6. SentezSelvedge: geçen ayın orderları listede görünmüyordu
+- **Bildirim:** "Sentez Selvedge'de 1 ay önceki orderlar gözükmüyormuş."
+- **Kök neden (canlı, salt okunur, sunucudan uygulama bağlantısıyla):** `SentezSql.OrderAra` = `TOP 500 … ORDER BY DeliveryDate DESC`.
+  Sentez'de kapatılmamış tip 15 iş emri 18.489 (2000-08-14 … 2027-03-05; `IsClosed` fiilen kullanılmıyor, son 60 günde 514/0 kapalı).
+  500. satırın teslimi 2026-12-04 → aramasız listede yalnız son 3 gün + ileri tarihliler. Firma 10317: tüm 8772, son 180 gün 2588.
+  İstemciler tarih göndermiyor (mobil `list(supplierId)`, arama mobilde istemci tarafı; web `arama/markaId/sezonId`).
+- **Ne yapıldı:** `SentezReader.ListeBaslangici(arama, bas, bugun)`: arama yokken `bas = bugün − 180 gün`; aramada sınır yok. `OrderAra` `TOP 3000`.
+  APK/web değişmedi.
+- **Dokunulan dosyalar:** `SentezSelvedge/api/Sentez/SentezSql.cs`, `api/Sentez/SentezReader.cs`, `tests/SentezSelvedge.Tests/OrderListePenceresiTests.cs`
+- **Doğrulama:** 566/566. Canlıda yeni SQL: tümü 2596 satır / firma 10317 2589, en eski teslim 2026-06-10, 96064 listede, ~0,2 sn.
+- **Kurulum:** temiz worktree (HEAD 49b7b9b; `YetkiController.cs` commit'siz değişikliği hariç) → `Deploy-IIS.ps1 -SkipWebBuild` →
+  `C:\Deploy\SentezSelvedge-49b7b9b` → `robocopy /E /XD logs Files files /XF appsettings*.json app_offline.htm`; `:91/` 200, `/api/sentez/order` 401, appsettings dolu, Files 3257.
+  Not: PowerShell'de `Unicode.GetString(dll) -match` UTF-16 hizası yüzünden yanlış "yok" dedi; python `utf-16-le` bayt araması doğru.
+- **Commit:** `49b7b9b` — fix(sentez-selvedge): order listesinde gecen ayin orderlari gorunmuyordu
+
 ## Kararlar
+- SentezSelvedge order listesi: aramasız pencere 180 gün, üst sınır 3000 (büyürse pencere/limit yeniden bakılmalı).
 - Kalan = kesim − 1.K − 2.K − numune − havuzda kalan kurtarma (96064: 58 → 54).
 - Ürün Kurtarma kartı artık havuzda kalanı gösterir (11/27'deki "yalnız girişler" kararı kullanıcı geri bildirimiyle değişti).
 - Yıkama yeri: ekran görüntüsünde yok; yıkama adı (`UD_WashName`) zaten rozet olarak gösteriliyor. Ayrı "yıkama yeri" alanı Sentez'de bulunursa eklenecek.
