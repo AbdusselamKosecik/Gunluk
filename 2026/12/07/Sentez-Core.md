@@ -187,3 +187,18 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
     Mevcut `WriteLog`'dan farkı: o yalnızca Replication modunda yazıyor, bu her zaman yazar.
 - **Doğrulama:** build 0 hata. Çalışma anında denenmedi.
 - **Fark edilen (dokunulmadı):** PTT hata loglarında "SipNo:" alanına sipariş no yerine `msBarcodeNo` yazılıyor (hata dalında "?").
+
+### 12. Shopify ECMOrderNo regresyonu (12:15)
+- **Belirti:** `Shopify HTTP 404 (takip no güncelleme, sipariş 66492): {"errors":"Not Found"}`.
+- **Kök neden:** 4 Aralık DLL'inde `ShopifyGetOrderService` `ECMOrderNo = order.order_number` yazıyor ve mükerrer kontrolünü numarayla yapıyor.
+  Temmuz DLL'i (`output/Debug/net6.0-windows/ECommerceTransferModule.dll`, ilspycmd ile karşılaştırıldı): `ECMOrderNo = order.id`,
+  kontrol `IsThereOrderReceipt(order.id)`. Shopify API sipariş id'si istediği için numara 404 veriyor. Kullanıcı: "bozmuşlar".
+- **Ne yapıldı:**
+  - `Services/Shopify/ShopifyGetOrderService.cs`: `ECMOrderNo = order.id` (eski davranış). `IsThereOrderReceipt(orderId, orderNumber)`:
+    önce `ECMOrderNo=id` ile arar; yoksa `ECMOrderNo=numara AND CustomerOrderNo=numara` olan bozuk kayıtları bulup
+    `update Erp_OrderReceipt set ECMOrderNo='<id>' where RecId=..` ile düzeltir, sonuç listesine "ECM No X → Y olarak düzeltildi" yazar, mükerrer oluşturmaz.
+  - `Services/Shopify/ShopifyCommonService.cs`: `ResolveOrderId` — orderId < 10 hane ise `GET orders.json?name=<no>&status=any&fields=id`
+    ile id bulunur (canlı testte `66492 → 7621726208219`). Tekrar aktarım yapılmamış kayıtlarda da takip no gönderimi çalışır.
+- **Doğrulama:** build 0 hata; `name` filtresi canlı API'de doğrulandı. Aktarım/SQL güncellemesi çalışma anında denenmedi.
+- **Dikkat:** Tekrar aktarım tarih aralığındaki siparişleri getirir; Shopify parametresinde "IncludeFulfilledOrders" kapalıysa
+  gönderilmiş/kapalı siparişler gelmez → onların ECM no'su aktarımla düzelmez (ResolveOrderId yine de takip no gönderimini çalıştırır).
