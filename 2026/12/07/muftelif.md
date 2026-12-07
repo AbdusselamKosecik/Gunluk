@@ -89,6 +89,11 @@ Günlükte kaydı yoktu → yapılmamıştı.
 - **Ne yapıldı:** `b7e0912` revert → `02e6d67` (push). Dosya `git cat-file -p 8d4c23d` ile kullanıcının orijinal commit'siz hâline geri yazıldı (2+/9−, önceki gibi).
 - **Canlı:** SentezSelvedge DLL 14:35:55 (`49b7b9b`): `SELECT TOP 3000` var, yetki `SELECT TOP 50 u.RecId` duruyor → yeniden kurulum gerekmedi.
 
+### 8. SentezSelvedge paket + IIS (02e6d67)
+- Kullanıcı isteğiyle temiz worktree (HEAD `02e6d67`, yetki eski hâli) → `Deploy-IIS.ps1 -SkipWebBuild` → zip `SentezSelvedge-IIS-192.168.3.228-91-02e6d67.zip` (25 MB).
+- Yedek `C:\Deploy\SentezSelvedge-yedek-20261207-1458`; `C:\Deploy\SentezSelvedge-02e6d67` → `robocopy /E /XD logs Files files /XF appsettings*.json app_offline.htm`.
+- Doğrulama: DLL 14:52:24; pakette `SELECT TOP 3000` var, yetki `SELECT TOP 50 u.RecId` duruyor; `:91/` 200, `/api/sentez/order` 401; appsettings dolu; Files 3257.
+
 ## Kararlar
 - Yetki ekranı değişmeyecek (kullanıcı). Commit'siz YetkiController değişikliği diskte duruyor; pakete girmemeli (temiz worktree ile derle).
 - SentezSelvedge order listesi: aramasız pencere 180 gün, üst sınır 3000 (büyürse pencere/limit yeniden bakılmalı).
