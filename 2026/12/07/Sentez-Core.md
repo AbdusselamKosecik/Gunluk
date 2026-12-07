@@ -173,3 +173,17 @@ dotnet build ECommerceTransferModule.csproj   # 0 hata
     farklıysa `POST fulfillments/{id}/update_tracking.json` (`notify_customer=false`) ile günceller.
   - Debug Send/Return mesajları bu yolda da var.
 - **Doğrulama:** build 0 hata. Mağazada POST denenmedi (gerçek sipariş).
+
+### 11. Debug mesajları sadece hatada + PTT kod logu (11:55)
+- **Neden:** Kullanıcı isteği: başarılı işlemlerde mesaj kutusu çıkmasın; PTT'den alınan kodlar `siparişno<TAB>pttkod` olarak text'e yazılsın.
+- **Ne yapıldı:**
+  - `Services/Shopify/ShopifyCommonService.cs` yeniden yazıldı: başarıda hiçbir mesaj yok (MessageBox ve Send/Return bilgi mesajları
+    ve "zaten gönderilmiş" bilgisi kaldırıldı). Hatada `ShowError(mesaj, sent, returned)` ile açıklama + gönderilen JSON + Shopify yanıtı
+    tek uyarıda gösterilir. Ortak `PostExpectingFulfillment` (yanıtta `fulfillment` yoksa da hata gösterir).
+    `System.Windows.Forms` using'i kaldırıldı.
+  - `Services/PttCargo/PttCargoService.cs`: `kabulEkle2` başarılı (`hataKodu == 1`) olduğunda
+    `WritePttCodeLog(item["CustomerOrderNo"], barkod)` → `<Sentez çalışma klasörü>\PttKargoKodlari.txt` dosyasına
+    `File.AppendAllText(orderNo + "\t" + pttCode + "\r\n", UTF8)`. Hata yutulur (kargo akışını bozmaz).
+    Mevcut `WriteLog`'dan farkı: o yalnızca Replication modunda yazıyor, bu her zaman yazar.
+- **Doğrulama:** build 0 hata. Çalışma anında denenmedi.
+- **Fark edilen (dokunulmadı):** PTT hata loglarında "SipNo:" alanına sipariş no yerine `msBarcodeNo` yazılıyor (hata dalında "?").
