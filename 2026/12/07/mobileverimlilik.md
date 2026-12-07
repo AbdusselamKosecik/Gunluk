@@ -18,7 +18,7 @@ Hedef: Sorunun uygulamada mı, etikette mi olduğunu bulmak.
      geçiyor; okuyucunun kodu bulmak için aradığı 1:1:3:1:1 oranı bozuluyor.
   2. Kod yıkamadan geçmiş saten etikette: kırışık, alt satırları dikey yönde esnemiş/kaymış
      (sol alt finder uzamış görünüyor), sol tarafta sessiz bölge (boş kenar) dar.
-  - Uygulama kaynaklı değil: telefonun genel okuyucusu da ham görüntüyü çözemiyor.
+  - Uygulama kaynaklı değil: bağımsız bir okuyucu (zxing-cpp) da ham fotoğrafı çözemiyor.
 - **Uygulama tarafı kontrolü:** `production_service.dart:177` barkodu virgülle ayrılmış 3 alan
   olarak bekliyor. Etiketin altında `?931058062,287` / `122606` yazıyor → manuel girişte
   (sonradan çözüldü: `822931058062,287,122606`, bkz. madde 2).
