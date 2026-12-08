@@ -114,3 +114,19 @@ Kullanıcıdan 3 madde: (1) Senteze etüt gönderilince SMV 2 haneye yuvarlanıy
   aç (App_Data hariç, sunucudaki appsettings.Production.json korunur) → havuz başlat → `/Auth/Login` 200 testi.
 - **Çalıştırma (kullanıcı, yönetici PowerShell):** `powershell -ExecutionPolicy Bypass -File X:\Gitlab\fredericTr\Deploy-TimeCraft.ps1`
 - **Commit:** betik repo'ya `tools/` altında eklendi.
+
+### 7. Canlı IIS güncellendi (01:44–01:55)
+- **Sunucu:** KALITEWEBSERVER (192.168.3.228), site `timeCraft`, klasör `C:\inetpub\verimlilik`, havuz `timeCraft`, port 81. Self-contained kurulum.
+- **Erişim:** WinRM 5985, hesap `fredericturkey\administrator` (alan `fredericturkey.local`, DC `dc03` 192.168.8.223). Şifre kullanıcıdan alındı, hiçbir yere yazılmadı.
+  İlk verilen şifre yanlıştı (3 hatalı deneme); ikinci şifre önce `PrincipalContext.ValidateCredentials` ile DC'de tek seferde doğrulandı, sonra kullanıldı.
+- **Kontroller:** sunucudaki `appsettings.Production.json` paketteki ile SHA aynı (JwtKey); `appsettings.json` yalnız anahtar sırası farklı → ikisi de korundu.
+- **Adımlar:** zip `Copy-Item -ToSession` (172 MB, 416 sn, SHA eşleşti) → önce `C:\Windows\Temp`'e açıldı → app_offline + havuz durdur →
+  yedek `C:\inetpub\verimlilik_yedek_20261209-0152` (App_Data hariç, 5886 dosya) → robocopy (App_Data, appsettings*.json, app_offline hariç) →
+  ayarlar geri yazıldı, appsettings.Development.json kaldırıldı → havuz başlat → app_offline sil. Kesinti ~1 dk.
+- **Doğrulama:** `/Auth/Login` 200, tokensız API 401. Sunucu JwtKey'iyle 5 dk'lık test JWT'si (sub=78) üretilip salt-okunur:
+  `auth/me` 78 Uzman Adres; `studies` 234; `studies/276` detay (ClientId'li sorgu) OK; operations 430; machines 14. App_Data 494 dosya yerinde.
+- **Geri dönüş:** yedek klasörü `C:\inetpub\verimlilik`'e kopyala (App_Data'ya dokunma), havuzu yeniden başlat.
+
+## Açık kalanlar (güncel)
+- APK (`X:\Gitlab\fredericTr\EtutVision-debug-20261209.apk`) tabletlere kurulmalı; gerçek tablette internetsiz kayıt → otomatik gönderim denenmeli.
+- Kullanıcıya: administrator şifresi sohbette paylaşıldı → değiştirilmesi önerildi.
