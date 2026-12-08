@@ -109,3 +109,48 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
   - A4 baskıya uygun.
 - **Sayılar:** aynı günkü canlı veritabanı analizinden.
 - **Doğrulama:** Chrome'da üç dil ve Arapça mod ekran görüntüsüyle kontrol edildi.
+
+### Puantaj: ×1,35 / ×1,70 / ×2 ve telafi (zaman bankası) (16:12–16:20)
+- **Kullanıcı:** "Puantajda 1,35, 1,70, 2 ve −telafi +telafi şeklinde yapar mısın; ayrıca aktif telafi izni sayısı, aktif ödenen mesai ve bunların geçmişi lazım."
+- **Karar (soru sormadan):**
+  - Sütunlar, şirket usulü bordronun ödeme kovalarıyla aynı:
+    - ×1,35 = gündüz mesaisi + Cumartesi
+    - ×1,70 = gece mesaisi
+    - ×2 = Cuma (hafta tatili) + resmi tatil
+  - Telafi bir dakika bankası, 1 dakika mesai 1 dakika bakiye eder:
+    - "+" ile o günün mesaisi ödenmez, bakiyeye yazılır.
+    - "−" ile geç kalma ya da erken çıkma bakiyeden karşılanır ve kesilmez.
+    - "telafi" türündeki izin günü bakiyeden vardiyanın net süresi kadar düşer.
+    - "devir" ile açılış bakiyesi ya da düzeltme girilir; bunu yalnız yönetici yapar.
+  - Hiçbir kayıt silinmez, yalnız iptal edilir; iptal eden, zamanı ve nedeni saklanır.
+- **Ne yapıldı:**
+  - `db/tablolar/014_telafi.sql` ile `TelafiHareket` tablosu eklendi.
+  - `Hesap/Telafi.cs` içindeki `Uygula` iki kural uyguluyor:
+    - Bankaya yazılan dakika önce tatil çalışmasından, sonra gündüz, en son gece mesaisinden düşer.
+    - Karşılanan dakika önce erken çıkmadan, sonra geç gelmeden düşer.
+    - Testler: `TelafiTests`, 5 tane.
+  - `Is/TelafiIsi.cs`:
+    - Bakiye kayıtlı dakikadan değil, fiilen uygulanabilen dakikadan hesaplanır; gün yeniden hesaplanırsa bakiye kendini düzeltir.
+    - Geçmiş: yürüyen bakiyeli defter ve aylık ödenen mesai ile telafi özeti.
+  - `PuantajOzeti` yeni alanlar aldı: `Fm135Dk`, `Fm170Dk`, `Fm2Dk`, `Telafi*`. `PuantajIsi.OzetlerAsync` telafiyi uyguluyor, bordro bunu kullanıyor.
+  - API:
+    - `GET /api/puantaj/{donem}` artık ay özeti, günlük telafi ve bakiyeyi de döndürüyor.
+    - `GET`, `POST /api/puantaj/telafi`
+    - `POST /api/puantaj/telafi/{id}/iptal` (yönetici)
+  - Ekran:
+    - Puantaj ızgarasında ×1,35, ×1,70, ×2, −T, +T ve Bakiye sütunları var.
+    - Üstte özet: ödenen mesai, bu ayın telafisi, aktif telafi bakiyesi olan kişi sayısı ve toplam saat.
+    - Kişinin yanındaki ⏱ düğmesi geçmiş penceresini açıyor.
+    - Gün düzeltme penceresine "+ telafiye yaz" ve "− telafiden karşıla" düğmeleri eklendi.
+    - Personel kartına "Mesai ve telafi" sekmesi eklendi.
+    - Puantaj Excel'ine yeni sütunlar eklendi.
+- **Doğrulama:**
+  - Canlı veritabanında 9370 numaralı kişi, 03.12 günü (150 dk mesai, bunun 70 dk'sı gece) ile denendi:
+    - 200 dk bankaya yazma denemesi reddedildi; mesaj "150 dk" diyor.
+    - 120 dk bankaya yazıldı: ×1,70 sütununda 30 dk kaldı.
+    - Devir −30 dk girildi, bakiye 90 dk oldu.
+    - İptal edilen hareketin etkisi 0 oldu.
+  - Deneme kayıtları ve onların denetim satırları silindi; tabloda 0 satır kaldı.
+  - 107 test geçti.
+- **Yayın:** canlıya yüklendi, önceki sürümün yedeği `IKManager-20261208-1620`.
+- **Commit:** `741468a`
