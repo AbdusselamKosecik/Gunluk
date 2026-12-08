@@ -76,3 +76,33 @@ Kullanıcıdan 3 madde: (1) Senteze etüt gönderilince SMV 2 haneye yuvarlanıy
 - DB kolonu geldikten sonra yerel backend + emülatörle uçtan uca gönderim testi (offline kaydet → interneti aç → otomatik gidiş, mükerrer yok).
 - Sentez SMV 8 hane: canlıda bir onayla kontrol.
 - Release keystore yok; debug APK.
+
+## Ek (01:16–01:20): SQL canlıya, IIS paketi, APK
+
+### 4. `ClientId` şeması canlı DB'ye uygulandı
+- **Ne yapıldı:** `doc/sql/etut_schema.sql` içindeki yalnız "Tablet çevrimdışı arşivi" bölümü (awk ile ayrıldı) SentezLive'a uygulandı:
+  `UZM_ETUT_Study.ClientId`, `UZM_ETUT_Media.ClientId` (UNIQUEIDENTIFIER NULL) + filtreli tekil indeksler. ERP tablolarına dokunulmadı.
+- **Komut:**
+  ```bash
+  awk '/Tablet çevrimdışı arşivi/{f=1} /IF OBJECT_ID\(.dbo.UZM_ETUT_Annotation.\) IS NULL/{f=0} f' doc/sql/etut_schema.sql > clientid.sql
+  cd <scratchpad> && sqlcmd -S 192.168.1.22 -d SentezLive -U sa -P *** -C -I -b -i clientid.sql
+  ```
+- **Tuzaklar:** (1) `-i C:/...` mutlak yolda sqlcmd "file C: Access is denied" verdi → dosyanın klasörüne geçip göreli yol. (2) Filtreli indeks için `-I` (QUOTED_IDENTIFIER ON) şart.
+- **Doğrulama:** COL_LENGTH 16/16, indeksler `([ClientId] IS NOT NULL)` filtreli; etüt sayısı 276 (değişmedi). Eski canlı kod yeni kolonları okumadığı için etkilenmez.
+
+### 5. IIS paketi + APK
+- **Komutlar:**
+  ```bash
+  cp timecraft-publish/appsettings.Production.json timecraft-publish-prod.json.bak   # JwtKey yedeği
+  dotnet publish TimeCraft.csproj -c Release -r win-x64 --self-contained true -o X:/Gitlab/fredericTr/timecraft-publish
+  rm timecraft-publish/appsettings.Development.json
+  # zip: App_Data HARİÇ (canlıdaki etut-media klasörüne dokunmasın)
+  ```
+- **Smoke test:** paket `ASPNETCORE_ENVIRONMENT=Production --urls http://localhost:5099` → `/Auth/Login` 200, tokensız API 401.
+- **Uçtan uca gönderim denenemedi:** emülatördeki eski token yeni JwtKey ile 401 aldı → giriş ekranı; UZM şifresi yok. 401'de arşiv kaydı + video tablette korundu (doğrulandı). DB'ye yazım olmadı (ClientId'li etüt 0).
+- **Çıktılar:** `X:\Gitlab\fredericTr\TimeCraft-iis-20261209.zip` (172 MB, 5913 dosya, appsettings.Production.json + web.config içinde),
+  `X:\Gitlab\fredericTr\EtutVision-debug-20261209.apk` (19,6 MB, commit `19aa8ff` kodu). **IIS'e kopyalanmadı** (erişim yok).
+
+## Açık kalanlar (güncel)
+- Zip IIS'e kurulmalı: site durdur / app_offline.htm → klasör yedeği → zip üzerine aç (App_Data'ya dokunma) → başlat.
+- APK tabletlere kurulmalı; sonra gerçek tablette internetsiz kayıt → internet açılınca otomatik gönderim denenmeli.
