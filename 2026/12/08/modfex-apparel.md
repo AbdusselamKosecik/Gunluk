@@ -55,3 +55,31 @@ Kullanıcı soru istemedi ("devam et").
 - Kurulum: `satinalma-masaustu-2026-12-08.zip` ilgili PC'lere (depo müdürü / satın alma) + Mal Kabul PC'lerine yeni malkabul zip'i.
 - TedarikHesabi DB testinin canlı veri ön koşulu (test kendi tahsisini kurmalı) düzeltilmeli.
 - Kılavuz EN/AR çevirisi.
+
+---
+
+## Ek tur — "Dokümanı da günceller misin" (08:40–08:50)
+
+### 3. Satın Alma kılavuzu + EN/AR çeviriler
+- **Neden:** İlk turda yalnız TR'de yer adları değişmişti; Otomatik Tahsis / Toplu Tedarik hiç anlatılmamıştı, EN/AR eskiydi.
+- **Ne yapıldı:**
+  - Yeni `kilavuz/depo/06-satin-alma-masaustu.md`: 1 ne işe yarar, 2 kurulum/giriş/menü (SatinAlma.exe, Mal Kabul ayarını devralır),
+    3 Karantina onayı ve 4 Tahsis (Mal Kabul kılavuzunun eski §5/§6'sı aynen taşındı), 5 Otomatik Tahsis (tablo sütunları, renkler,
+    filtre sözdizimi `>0`, `10-20`…, Seri ata, Fiş oluştur — aynı stok+renk tek satır, termin sırasıyla dağıtım, fiyat 0, WI01 —,
+    Toplu tedarik hesaplama — önizleme, Uygula'da stok tahsisleri temizlenir, alım siparişi bağları ve 129/29 kalır), 6 SSS.
+  - `01-mal-kabul-masaustu.md`: §5/§6 yerine yönlendirme bölümü, 7–12 → 6–11 yeniden numara, "Bölüm 12/9" atıfları 11/8, 3 SSS maddesi taşındı.
+  - `00-genel-akis.md` (uygulama tablosu, akış 3/4, fiş 17/122), README satır 6, inspection kılavuzuna bağlantı, `site/olustur.py` KILAVUZ'a 06.
+  - Rehber: kök `X:\Gitlab\modfex-apparel\Genel.md` (git dışı; yedek scratchpad'de) 4 cümle → `rehber/birlestir.py` ile `rehber/Genel.md`;
+    `ceviri-parca1/2.{tr,en,ar}.md` aynı cümleler.
+  - EN/AR: `site/veri/ceviri/{en,ar}/…` 5 dosya güncellendi + 06 oluşturuldu (iki paralel ajan; karantina/tahsis kısımları eski
+    çeviriden aynen alındı, etiketler UygulamaMetinleri.cs'den).
+  - Karantina "Dikkat" maddesi netleşti: "Onayla gelen kendiliğinden tahsiste…" (yeni Otomatik Tahsis ekranıyla karışmasın).
+- **Resimler:** `malkabul/MalKabul.Tests/EkranGoruntusuTestleri.cs`'e örnek veriyle Otomatik Tahsis tablo / seri ata / fiş oluştur;
+  `MODFEX_TEST_CIKTI=<klasör> dotnet test --filter EkranGoruntusu` → `kilavuz/depo/img/satinalma-4/5/6-*.png`.
+- **Yayın:** `PYTHONIOENCODING=utf-8 python site/olustur.py` (51 sayfa) → yerel 270 / sunucu 266 dosya kontrolü → `site\yayinla.ps1`;
+  `u-depo-06.json` TR/EN/AR içeriği sunucuda doğrulandı, :8095 200.
+- **Commit:** malkabul `a316ade` (ekran görüntüleri), Dokuman `111a009`.
+
+### Notlar
+- `rehber/birlestir.py` print'i Windows konsolunda UnicodeEncodeError verir (dosya yine yazılır); `PYTHONIOENCODING=utf-8` ile çalıştır.
+- EN/AR'da uygulama adı yazımı dosyadan dosyaya farklı (her dosyanın mevcut kalıbı korundu).
