@@ -30,6 +30,20 @@ Hedef: GitLab'daki `techtsio-core` / `techtsio-ui` ile farkı görmek ve işi ye
 - **Sonuç / doğrulama:** 2092 dosya, pack 16 MB. `git ls-remote origin main` = `f05881e`. https://gitlab.com/fredericTr/techioMES
 - **Commit:** `f05881e` — techioMES: Techio backend (.NET 10) + UI (Vue 3) tek repoda ilk kayit
 
+### 3. Eski repoların diğer dalları techioMES ile karşılaştırıldı
+- **Neden:** techioMES sadece FiredEric/FiredEric2 hattından geliyor; diğer dallarda kayıp iş var mı?
+- **Ne yapıldı:** `git fetch --all`, her dal için `rev-list --count origin/<ana>..origin/<dal>`, ardından "dalda olup ana dalda ve techioMES'te olmayan dosya" listesi
+  (log/bin/obj/fonts/scannerwork gürültüsü elendi; UI'da `reports/Frederic/` altına taşınmış 22 dosya eşleştirildi).
+- **Sonuç:**
+  - FiredEric / FiredEric2 → techioMES'te tam; kayıp yok. GitLab'da yeni push yok.
+  - core `master` (2024-11-30): sadece log + boş `Techtsio.Core` iskeleti. ui `master`: boş Vue şablonu. Önemsiz.
+  - ui `FiredEric` (2022) ve `Son` (2021): eski hat; `Son` zaten FiredEric2 içinde.
+  - **core `dev`** (17d7aab 2023-01-16'da FiredEric'ten ayrılmış, 3 commit, son 2024-01-26) ve **ui `dev`** (2021-12'de ayrılmış):
+    ayrı bir ürün hattı, techioMES'te OLMAYAN özellikler: SupplyParts / RepairSupplyPart (yedek parça), Model & ModelGroup kalite kontrol,
+    MachineFailureReport, HourlyProductivityChart, BasicAuthenticationHandler; UI'da Kendo/Vuetify Grid bileşenleri, quality-control tanım
+    ekranı, socket'li P-L kontrol ekranları, adet/günlük adet/saatlik/personel günlük adet raporları (+pivot), inline QC raporu.
+- **Karar bekleyen:** dev hattındaki özelliklerin techioMES'e taşınıp taşınmayacağı (kullanıcıda). Kod GitLab'da güvende, kayıp riski yok.
+
 ## Kararlar
 - Tek repo (monorepo): backend + ui + docs + sql birlikte.
 - techtsio-core (FiredEric) / techtsio-ui (FiredEric2) dokunulmadan net7/Vue2 referans olarak kaldı.
