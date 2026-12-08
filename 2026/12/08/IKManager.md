@@ -198,3 +198,10 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
   - Departman ve Pozisyon tablolarında İngilizce ad sütunu yok; departman adları zaten İngilizce.
   - Kullanıcının girdiği veriler (açıklama, görev, not) çevrilmez.
   - Şoför uygulaması çerez göndermiyor; Accept-Language göndermiyorsa hata mesajları Türkçe gelir.
+
+### Pano: görev (job) dağılımı
+- **Neden:** Kullanıcı ana ekranda departman dağılımı gibi görev (job) dağılımını da yatay çubuklu istedi.
+- **Ne yapıldı:** `GET /api/rapor/pano` yanıtına `Gorev` eklendi: aktif personel, `Personel.Gorev` alanına göre gruplanıyor. Görev serbest metin olduğundan baştaki ve sondaki boşluklar kırpılıyor, boş olanlar "-" sayılıyor. pano.js'te ortak `dagilim(baslik, satirlar, adi)` bileşeni yazıldı. Departman kartı da bu bileşene geçti. Kartlar başlıkta toplam grup sayısını gösteriyor, liste 460 px'den uzunsa kartın içinde kayıyor. Görev adları verideki gibi İngilizce gösteriliyor, çevrilmiyor.
+- **Dokunulan dosyalar:** `src/IKManager/Api/RaporUclari.cs`, `src/IKManager/wwwroot/js/pano.js`
+- **Sonuç:** Canlıda 53 farklı görev var; en kalabalıkları Machine Operator 59, Helper 49 ve Machine Singer 44. Yerelde ekran görüntüsüyle kontrol edildi. Canlıya yüklendi; önceki sürüm `IKManager-20261208-1815` adıyla yedeklendi.
+- **Commit:** `1efc2c4`: Pano: görev (job) dağılımı kartı
