@@ -23,3 +23,17 @@ Mısır ağında Ercihan Bey'in telefonu (10.250.10.130) internete çıkamıyord
 
 ## Kararlar / not
 - iPhone ve Android'lerde Wi-Fi ayarındaki özel/rastgele MAC değişince internet kesiliyor. Şirket Wi-Fi'sinde bu özellik "Kapalı" ya da "Sabit" olmalı.
+
+### 2. Telefon policy 2'ye uyuyor ama internet yok (18:08)
+- **Belirti:** Oturumlar TurkeyMAC (policy 2) ile eşleşiyordu ama lan2 (WAN2) üzerinden çıkıyordu. Diğer Wan1-Izinli cihazları wan'dan çıkıyor.
+- **Neden:**
+  - SD-WAN kuralı 1 "Oncelik" (kaynak: Wan1-Izinli → wan) bu telefonu tanımıyordu.
+  - Firewall politikası, adres nesnesindeki iki MAC'i de eşleştiriyor. SD-WAN kuralı ise pratikte yalnızca ilk MAC'i (eski 5e:50…) kullanıyor gibi davrandı.
+  - Kanıt: kural yeniden kaydedilip oturumlar kapatıldıktan sonra da trafik lan2'den çıkmaya devam etti.
+- **Ne yapıldı:**
+  - Yeni adres nesnesi oluşturuldu: `Ercihan-bey-tel_24d6` (type mac, 68:30:36:3f:24:d6). `Wan1-Izinli` grubuna eklendi (41 üye).
+  - `Ercihan-bey-tel_93e7` tekrar tek MAC'e döndü (5e:50:c4:c2:93:e7).
+  - SD-WAN kuralı 1 aynı kaynakla yeniden kaydedildi (PUT, değişiklik yok).
+  - Telefonun oturumları API ile kapatıldı (`monitor/firewall/session/close`).
+- **Sonuç:** Yeni oturumlar policy 2 → wan üzerinden çıkıyor.
+- **Ders:** MAC tipi adres nesnesine birden fazla MAC yazılmamalı; her MAC için ayrı nesne açılmalı.
