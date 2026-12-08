@@ -63,3 +63,36 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
   - İşten çıkışta son hesap / ibraname.
   - Otomatik veritabanı yedeği.
 - **Sonuç:** Kullanıcıya İK'ya sorulacak karar listesi ve veri tamamlama listesi verildi. Kod değişikliği yok.
+
+### Personel kimlik kartı (100 × 67 mm, resimli) ve fotoğraf yükleme (15:22–15:25)
+- **Kullanıcı:** "Personel kimlik kartı çıkartır mısın resimli, 100 mm'e 67 mm; resim yüklendiyse resminden, yüklenmediyse biometrikten."
+- **Ne yapıldı:**
+  - Fotoğraf İK'dan yüklenebiliyor:
+    - `db/tablolar/013_foto.sql`: `CK_Dosya_K` kısıtına 'foto' kategorisi eklendi.
+    - `ArsivUclari`: 'foto' kategorisi yalnız JPEG, PNG ya da WEBP kabul ediyor.
+  - `GET /api/personel/{id}/foto` kaynak sırası:
+    1. İK'ya yüklenen en son silinmemiş fotoğraf.
+    2. Yoksa PDKS profil fotoğrafı (`photo`).
+    3. O da yoksa biyometrik yüz (`biophoto`).
+    - Önbellek süresi 1 saatten 5 dakikaya indirildi, yeni yüklenen fotoğraf hemen görünsün diye.
+  - Kişi kartı (`personel.js`, `ik.css`):
+    - Avatar 56 px oldu; üzerine gelince 📷 ile fotoğraf yükleniyor.
+    - Fotoğraf tarayıcıda en çok 900 px JPEG'e küçültülüp `dosyaYukle(..., {kategori:"foto"})` ile gönderiliyor.
+    - Liste ve kart artık `pdksId` şartı olmadan fotoğraf istiyor.
+  - `yazdir.js` `kimlikKartlari` + `yazdir.html` `.kk-*`:
+    - Kart 100 × 67 mm, yatay.
+    - Üst bant: şirket adı İngilizce ve Arapça, "EMPLOYEE ID CARD" yazısı.
+    - Fotoğraf 26 × 32,5 mm, altında sicil numarası.
+    - Ad İngilizce ve Arapça; görev, departman ve işe giriş tarihi.
+    - Alt bant: iade notu.
+    - Renk yakaya göre.
+    - Baskı: A4'e 8 kart (2 × 4, 5 mm kenar), ya da `kagit=kart` ile `@page 100mm 67mm`.
+  - Listede ve kişi kartında "🆔 Kimlik kartı" düğmesi.
+- **Doğrulama:**
+  - Yerelde canlı veritabanıyla 8 kartlık sayfa çizildi; fotoğraflar 300 px biyometrik görüntüden geldi.
+  - Yükleme canlı veritabanına kalıcı kayıt yazacağı için denenmedi.
+  - 102 test geçti.
+  - Canlı: foto ucu oturumsuz 401 dönüyor, `yazdir.js` içinde `kimlikKartlari` var.
+- **Yayın:** canlıya yüklendi, önceki sürümün yedeği `IKManager-20261208-1524`.
+- **Commit:** `7519213`
+- **Karar:** Milli kimlik numarası karta konmadı (kişisel veri; kaybolan kartta açık kalmasın).
