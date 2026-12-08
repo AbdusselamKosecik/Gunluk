@@ -63,12 +63,34 @@ Not: 1. maddenin bir kısmı 2026-10-30'da yapılmıştı (bkz. 2026/10/30/mufte
   - Deploy-IIS.ps1 `*>` ile çalıştırılınca NuGet uyarıları `$?`'yi false yapıyor; zip ayrıca alındı.
 - **Commit:** `487dcf3` — feat(sentez-planing/yikama): PACA OVERLOK -> Overlock Hem; Excel Order Detay'a butun operasyon satirlari
 
+### 4. IIS güncellemesi — 192.168.3.228:90 (site `planing`)
+- **Neden:** Kullanıcı "Güncellermisin" dedi.
+- **Erişim:** WinRM. Kimlik bilgisi `UserNamePassword.txt` (1. satır kullanıcı, 2. satır parola).
+- **Site:** `planing` → `C:\inetpub\Planing`, havuz `planing`. Önceki kurulum 2026-11-20 tarihli DLL'di.
+- **Kurulum adımları:**
+  1. Zip `Copy-Item -ToSession` ile `C:\Deploy\SentezPlaning-487dcf3.zip`'e kopyalandı ve açıldı.
+  2. `Stop-WebAppPool planing`.
+  3. Yedek: `robocopy C:\inetpub\Planing C:\Deploy\SentezPlaning-yedek-20261209-0105 /E /XD logs`. `data\sentez-planing.db` (630784 bayt) da yedekte.
+  4. `robocopy <paket> C:\inetpub\Planing /MIR /XD data logs /XF appsettings.json appsettings.Development.json appsettings.Production.json app_offline.htm`.
+  5. `Start-WebAppPool planing`.
+- **Doğrulama:**
+  - DLL 2026-12-09 00:54:54 (paketle aynı). DB yerinde, appsettings bağlantısı dolu.
+  - `/` 200; `/api/...` tokensiz 401.
+  - Sunucu tarafında, sunucunun Jwt anahtarıyla dev token üretildi (anahtar makineden çıkmadı). Dikkat: PS 5.1'de `Get-Date -UFormat %s` yerel saati verip `nbf`'yi ileri atıyor ve 401 dönüyor; `[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()` kullanılmalı.
+  - Sunucu listesi 409 order, haftalar 2026-49 … 2027-06. Yıkama özeti:
+    - ATTACH FRONT 95,8 saat (5100-1/2/3/5/6/7)
+    - ATTACH BUTTON 30,3 saat (5402-1, 4 kart)
+    - Cut of Hem with O/L MC 34 saat (5102, 2 kart)
+    - Overlock Hem "yok" (5401-1 hiçbir etütte yok)
+  - `/export` 200 (79 KB).
+- **Not:** Bu kurulumla 11-20 sonrası main'deki Yükleme Kontrol commit'leri de (b243f3d … 690344d) sunucuya gitti.
+
 ## Kararlar
 - Satır etiketi "WSH-Overlock Hem with SHORT" korundu; kullanıcının yazdığı "WSH OVERLOCK HEM" bu satıra karşılık geliyor.
 - Order kolonları dakika (adet × dk) birimiyle yazılıyor, mevcut bölüm kolonlarıyla aynı birim.
 - Yük almayan şablon satırı Order Detay'da kolon olmuyor.
 
 ## Açık kalanlar / sonraki adım
-- Paket sunucuya (SentezPlaning IIS) kurulmalı. Kurulumdan sonra ATTACH FRONT ve ATTACH BUTTON'da "Kaynak yok" kalkmalı.
+- ~~Paket sunucuya kurulmalı~~ → kuruldu (bkz. 4). Planlamadan ekranda Ctrl+F5 ile kontrol istenebilir.
 - 5401-1 PAÇA OVERLOK hiçbir etütte yok. 5102 de güncel 258 order'lık listede yok. Bu iki satır, etüde girilene veya ilgili order plana gelene kadar "Kaynak yok" görünmeye devam edecek; bu bir veri durumu, kod hatası değil.
 - 5123 TOP ÇEVİRME hiçbir satıra eşlenmiyor ve eşlenmeyenler satırında 447 saat tutuyor. Planlamaya sorulabilir.
