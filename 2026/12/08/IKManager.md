@@ -154,3 +154,47 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
   - 107 test geçti.
 - **Yayın:** canlıya yüklendi, önceki sürümün yedeği `IKManager-20261208-1620`.
 - **Commit:** `741468a`
+
+### Tüm kullanıcı metinleri üç dilde (TR / EN / AR) (16:20–16:32)
+- **Kullanıcı:** "Tüm kodları İngilizce, Arapça ve Türkçeye çevirelim, Türkçe bir şey kalmasın."
+- **Yorum:** Kullanıcıya görünen her metin çevrildi. Değişken adları ve yorumlar çevrilmedi; çevirmenin kullanıcıya faydası yok, hata riski büyük.
+- **Altyapı (ben):**
+  - `Kimlik/Dil.cs`: metinler "TR|EN|AR" biçiminde, sunucu `Dil.Sec` ile seçiyor. Dil `dil` çerezinden okunuyor, çerez yoksa Accept-Language'den.
+  - `HataYakalayici` hata mesajlarını seçili dilde döndürüyor.
+  - `ortak.js`:
+    - Dil seçimini çereze yazıyor.
+    - Sunucudan gelen hata ve uyarılar `L()` ile gösteriliyor.
+    - `adAr`, İngilizce seçilince `ingilizceAd` alanını kullanıyor.
+  - `015_ingilizce_ad.sql`: 6 tanım tablosuna `IngilizceAd` sütunu eklendi.
+- **Paralel 5 ajan, dosyaları ayrı:**
+  1. Api, Veri, Kimlik: yaklaşık 165 mesaj ve 120 Excel etiketi; `/api/meta` ve TanimUclari'ya `IngilizceAd`.
+  2. Hesap, Is ve testler: yaklaşık 175 metin.
+     - Bordro satır adları, açıklamalar ve uyarılar üç dilli oldu.
+     - İç içe üç dilli metinler için `Hesap/DilMetin.cs` eklendi.
+     - KalemTuru ve IzinTuru adları bordroya "Ad|IngilizceAd|ArapcaAd" olarak giriyor.
+     - Telegram bildirimi üç dili yan yana yazıyor.
+  3. 015 çevirileri:
+     - KalemTuru 27, IzinTuru 11, BelgeTuru 14, CezaTanimi 23, Tatil 16 ad, Vardiya 4.
+     - Tanımlar ekranına İngilizce ad (Vardiya'ya ayrıca Arapça ad) alanları eklendi.
+  4. personel, arsiv, hareket, guvenlik, baslat, index ve giris dosyaları.
+  5. yazdir, bordro, pano ve puantaj dosyaları.
+     - Ayrıca eski bir hata düzeltildi: pusuladaki "gün" ve "saat" düzenli ifadelerinde `\b` yerine backspace karakteri vardı.
+- **Benim ek düzeltmelerim:**
+  - Sekme başlığındaki "IK" eki çevrildi.
+  - Denetim kaydı ekranında İşlem sütunu `L()` ile gösteriliyor.
+  - Doğum yeri, kimlik numarasından okunan ilin yalnız Türkçe kısmıyla kaydediliyor.
+- **Doğrulama:**
+  - Derleme temiz, 109 test geçti.
+  - 015 canlı veritabanına uygulandı.
+  - Hata mesajı İngilizcede "Invalid minutes.", Arapçada "عدد الدقائق غير صالح." olarak döndü.
+  - `/api/meta` İngilizce ve Arapça adları döndürüyor.
+  - 10 sayfa İngilizce açıldı; Türkçe kalan yalnız kişi adları ve veriler.
+  - Puantaj Arapça modda ekran görüntüsüyle kontrol edildi.
+  - Üç Excel çıktısı 200 döndü.
+- **Yayın:** canlıya yüklendi, önceki sürümün yedeği `IKManager-20261208-1632`.
+- **Commit:** `52db867`
+- **Açık kalanlar:**
+  - Daha önce hesaplanmış bordroların satır adları Türkçe; yeniden "Hesapla" yapılınca üç dilli oluyor.
+  - Departman ve Pozisyon tablolarında İngilizce ad sütunu yok; departman adları zaten İngilizce.
+  - Kullanıcının girdiği veriler (açıklama, görev, not) çevrilmez.
+  - Şoför uygulaması çerez göndermiyor; Accept-Language göndermiyorsa hata mesajları Türkçe gelir.
