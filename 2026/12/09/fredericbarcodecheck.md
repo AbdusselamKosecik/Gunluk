@@ -48,3 +48,19 @@ seçili personele yazılıyordu. Talep:
 - Sahada test: tamir → personel isteme → bekleyen barkodun kaydı; normal okutmada seçimin temizlenmesi.
 - `BarcodeHistory` UserId=0 kayıtları "Bilinmiyor" gösteriyor; istenirse "(Personelsiz)" yapılabilir.
 - `BarcodeHistory` barkod aramasında SQL string birleştirme var (injection) — parametreye çevrilmeli.
+
+### 2. Paketleme (Release publish + zip)
+- **Neden:** Yeni ekranın sahadaki makinelere dağıtımı.
+- **Ne yapıldı:** Mevcut `Properties/PublishProfiles/FolderProfile.pubxml` kullanıldı (Release, win-x64,
+  framework-dependent: hedefte **.NET 9 Desktop Runtime** gerekli, single-file değil). Çıktı zip'lendi.
+- **Komutlar:**
+  ```bash
+  cd fredericbarcodecheck
+  rm -rf bin/Release/net9.0-windows/publish/win-x64
+  dotnet publish -p:PublishProfile=FolderProfile
+  ```
+  ```powershell
+  Compress-Archive -Path bin\Release\net9.0-windows\publish\win-x64\* -DestinationPath bin\Release\fredericbarcodecheck-2026-12-09-win-x64.zip -Force
+  ```
+- **Sonuç:** `bin\Release\fredericbarcodecheck-2026-12-09-win-x64.zip` (~827 KB; exe, dll, sni.dll, Newtonsoft, SqlClient).
+  Zip git'te değil (bin ignore). Bağlantı ayarı hedefte `Belgeler\Frederic\parameter.json`'dan okunur, pakette yok.
