@@ -96,3 +96,16 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
 - **Yayın:** canlıya yüklendi, önceki sürümün yedeği `IKManager-20261208-1524`.
 - **Commit:** `7519213`
 - **Karar:** Milli kimlik numarası karta konmadı (kişisel veri; kaybolan kartta açık kalmasın).
+
+### İK soru formu, üç dilli (15:30–15:40)
+- **Kullanıcı:** "İK'ya sorulacak soruları Türkçe, İngilizce ve Arapça hazırlar mısın, HTML."
+- **Ne yapıldı:** `docs/ik-sorulari.html` tek dosya, dışa bağımlılığı yok. Üç bölüm:
+  - A: 11 karar sorusu. Mesai saati ve tolerans, Cumartesi çarpanı, yemek ve kâr payı vergisi, sigorta ücreti, pusula notu, yaka listesi, 000173 muafiyeti, departman birleştirme, ceza ve avans, kullanıcı ve yetkiler, biten 56 sözleşme.
+  - B: Aralık bordrosundan önce yapılacaklar. İzinler, 14 çıkış, Kasım kilidi.
+  - C: Eksik personel verileri, 15. madde ile 21. madde arası, sayılarla.
+- **Biçim:**
+  - Her soruda işaretlenecek kutucuklar ve cevap çizgisi var, sonda imza alanları.
+  - Dil düğmeleri: TR+EN+AR, yalnız TR, yalnız EN, yalnız AR. Arapça modda sayfa sağdan sola dönüyor.
+  - A4 baskıya uygun.
+- **Sayılar:** aynı günkü canlı veritabanı analizinden.
+- **Doğrulama:** Chrome'da üç dil ve Arapça mod ekran görüntüsüyle kontrol edildi.
