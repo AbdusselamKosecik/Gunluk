@@ -38,3 +38,12 @@ Hedef: TV panosu bant hedefini bu sütundan okusun, tabletten girilebilsin. Baş
 ## Açık kalanlar / sonraki adım
 - Tablette canlı deneme (kullanıcı): Hedef → giriş → bant 2'ye 80 → Kaydet → kartta anlık hedef.
 - Yeni APK / Desktop yayını.
+
+### 2. Review düzeltmeleri
+- **Neden:** Görev incelemesi: açık form süresiz kalıyordu; 0,001 gibi girdiler sunucuda 0,00'a yuvarlanabiliyordu.
+- **Ne yapıldı:**
+  - `HedefGirisViewModel.Kaydet` başında `HedefGirisOturumu.Gecerli(now)`: süre dolmuşsa yazmaz, giriş panelini geri açar (girilen değerler korunur), `HedefGirisSuresiDoldu` uyarısı (TR/EN/AR).
+  - `TvHesap.HedefGirdisi`: 2'den fazla ondalık geçersiz.
+  - Canlı salt-okuma: `UZM_Ayar`'da `BantSaatlikHedef%` satırı **yok** → "boş = hedef silinir" ipucu doğru, değiştirilmedi.
+- **Komut:** `MODFEX_DB_TEST=1 dotnet test BantDurumEkrani.Tests` → 20/20.
+- **Commit:** `66433e8` — Hedef girişi: açık formda giriş süresi dolunca yeniden giriş; 2'den fazla ondalık reddedilir
