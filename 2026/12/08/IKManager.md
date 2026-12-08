@@ -45,3 +45,21 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
 - Canlıda fotoğrafın geldiği kullanıcı girişiyle görülmeli (sunucuda 127.0.0.1:8088 erişimi 11-17'de doğrulanmıştı).
 - Beyaz yaka listesi İK'ya gösterilip düzeltilmeli (özellikle Supervisor / Responsible / Senior / Training).
 - Kartın arka yüzü (iade metni, acil telefon) istenirse eklenebilir. Fotoğrafsız aktif ~11 kişi (PDKS'de eşleşmesi/yüzü yok).
+
+### Tam kullanıma geçiş için eksik analizi (15:20)
+- **Kullanıcı:** "Bu aydan itibaren tam hizmetli kullanmak istiyorum, neler eksik, İK'ya ne sormak lazım?"
+- **Canlı veritabanında (yalnız okuma) bulunanlar, 378 aktif kart:**
+  - İzin 0, tutanak 0, borç/avans 0, taranmış evrak 0.
+  - Ayrılan 0: 14 ayrıldığı bilinen kişiye çıkış tarihi girilmemiş.
+  - Acil kişi telefonu 378'de de boş, adres 19 kişide boş, medeni hal 19 kişide boş.
+  - Sigorta: 53 kişi "yok", 2 aktif kişinin sigorta numarası boş.
+  - Ödeme: 87 kişi nakit ödeniyor.
+  - Sözleşme: 56 kişinin sözleşmesi 60 gün içinde bitiyor.
+  - Engelli 5 (gereken 19).
+  - Vardiya ataması 0.
+  - Kasım ve Aralık bordroları hâlâ taslak (kilitli değil).
+  - Kullanım: denetim kayıtlarında İK'dan yalnız "Sentez" (33 kayıt) var.
+- **Kodda olmayanlar:**
+  - İşten çıkışta son hesap / ibraname.
+  - Otomatik veritabanı yedeği.
+- **Sonuç:** Kullanıcıya İK'ya sorulacak karar listesi ve veri tamamlama listesi verildi. Kod değişikliği yok.
