@@ -1,40 +1,74 @@
 # muftelif — 2026-12-09
 
 ## Bağlam
-OrderTakipWeb (IIS 192.168.3.228:88, son kurulum 53cbcc2). Kullanıcı isteği:
-"2. kaliteye ürün eklendiğinde Ürün Kurtarma'dan düşecek."
+SentezPlaning yıkama planı için planlamadan iki talep geldi:
+1. "Kaynak yok" görünen operasyonların kaynağı etütte. Eşleme listesi:
+   - 5100-1 ÖN TUTTURMA → WSH-ATTACH FRONT
+   - 5401-1 PAÇA OVERLOK → WSH OVERLOCK HEM
+   - 5402-1 DÜĞME DİKME → yeni satır WSH-ATTACH BUTTON
+   - 5102 PAÇA KESME OVERLOK → WSH-CUT OF HEM WITH O/L MC
+2. Excel'e aktarımda orderların hesaba giren bütün operasyonları gelsin. O güne kadar yalnız 8 bölüm kolonu vardı: PP / Lazer / Islak önce / Islak sonra / Islak toplam / Zımpara / Kılçık / Yıpratma.
+
+Not: 1. maddenin bir kısmı 2026-10-30'da yapılmıştı (bkz. 2026/10/30/muftelif.md): 5100-x → ATTACH FRONT ve a48c810 ile ATTACH BUTTON.
 
 ## Yapılanlar
 
-### 1. 2. kaliteye geçen ürün Ürün Kurtarma'dan düşer
-- **Neden:** Kurtarma havuzundaki ürün 2. kaliteye (Sentez depo 23 Giyilebilir / 24 Giyilemez, ReceiptType 10)
-  girince hem 2. Kalite kartında hem Ürün Kurtarma kartında sayılıyor, Kalan'dan iki kez düşüyordu.
-- **Kural:** `Ürün Kurtarma = max(0, havuz bakiyesi (giriş − çıkış) − orderın TÜM 2. kalitesi)`.
-  Kalan = kesim − 1.K − 2.K − numune − Ürün Kurtarma (yeni değer).
+### 1. Canlı DB teşhisi
+- **Neden:** "Kaynak yok" ekranda yük olmadığını gösteriyor. Sorunun veride mi kodda mı olduğunu ayırmak gerekiyordu.
 - **Ne yapıldı:**
-  - `KurtarmaHesap.IkinciKaliteDus(havuz, ikinci)` ve `KalandanIkinciDus(satirlar, tumIkinci, aralik)` (Kurtarma.cs).
-  - `OrderTakip.KaliteHesapla` kurtarmayı bu kuralla hesaplar.
-  - `/api/kurtarma/havuz`: 2.K sütunları seçili tarih aralığından; Kalan'dan düşülen 2.K tarihten bağımsız TÜMÜ
-    (tarih seçiliyse Sentez'e ikinci sorgu `IkinciKaliteAsync(nolar, null, null)`). Tarih yokken düşümden sonra 0 kalan order listeden çıkar.
-  - `/api/kurtarma/order/{no}`: yanıta `second` ve `remaining` eklendi; ekranda "Havuzda kalan" = remaining,
-    2.K > 0 ise "2. kaliteye geçen N adet havuzdan düşüldü" notu (.hint). İstemci çıkış kontrolü remaining'e göre.
-  - Sunucu tarafı çıkış kontrolü (depo kilidi) ham bakiyeyle kaldı.
-- **Dokunulan dosyalar:** `OrderTakipWeb/api/Kurtarma/Kurtarma.cs`, `api/Takip/OrderTakip.cs`, `api/Program.cs`,
-  `api/wwwroot/index.html`, `README.md`, `tests/GenelTakipKabulTests.cs`, `tests/KurtarmaTarihTests.cs`
-- **Testler:** 67/67 (K5: 95360 havuz 7 − 2K 1 → kurtarma 6, kalan −6; yeni teori + liste testleri).
-- **Kurulum:**
-  ```powershell
-  .\Deploy-IIS.ps1 -Paket   # OrderTakipWeb-IIS-192.168.3.228-88
-  # WinRM: $cred = UserNamePassword.txt'ten (Negotiate kimliksiz hata veriyor: 0x8009030e)
-  # yedek C:\Deploy\OrderTakipWeb-yedek-<ts>, app_offline, robocopy /MIR /XD logs /XF appsettings.json appsettings.Development.json app_offline.htm
+  - DB 192.168.1.22/SentezLive bu sefer erişilebilirdi; sqlcmd ile Erp_Process, Erp_InventoryWorkStudy ve Erp_RouteItem sayıldı.
+  - Sonuç: dört kodun da üst işlemi 50 WASHING.
+    | Kod | Etüt (SMV dolu) | Rota |
+    |---|---|---|
+    | 5100-1 | 46 | 0 |
+    | 5402-1 | 20 | 0 |
+    | 5102 | 2 | 56 |
+    | 5401-1 | 0 | 0 |
+  - 5401-1 hiçbir kartın etüdünde ya da rotasında yok.
+  - API yerelde çalıştırıldı (`dotnet run --launch-profile http`, port 5299). appsettings Jwt anahtarıyla scratchpad'de HS256 dev token üretildi. `GET /api/sentez/planning/yikama-ozet` çağrıldı; liste yüklüydü, 258 order.
+  - Güncel kodda yük var: ATTACH FRONT 57,2 saat (5100-1, 28 kart; 5100-5, 1 kart), ATTACH BUTTON 26,2 saat (5402-1, 7 kart).
+  - Overlock Hem ve Cut of Hem O/L MC "yok" çıktı: plandaki hiçbir order'da 5102 ya da 5401-1 yok.
+- **Sonuç:** Müşteride ATTACH FRONT/BUTTON için "Kaynak yok" görünüyorsa sunucuda eski paket kurulu demektir. Kodda kalan tek hata 5401-1'in eşlemesiydi.
+
+### 2. PAÇA OVERLOK eşlemesi
+- **Neden:** `Esle` OVERLOK içeren adlarda yalnız "SORT"a bakıyordu. Bu yüzden "PAÇA OVERLOK" (5401-1) Cut of Hem with O/L MC'ye gidiyordu. Test de bu yanlış beklentiyi sabitlemişti.
+- **Ne yapıldı:** OVERLOK + (KESME | KESIM) → `WSH-Cut of Hem with O/L MC`; geri kalan OVERLOK → `WSH-Overlock Hem with SHORT`. Şablon etiketi değiştirilmedi.
+- **Dokunulan dosyalar:** `SentezPlaning/api/Sentez/Planning/YikamaOzetEsleme.cs`, `SentezPlaning/tests/SentezPlaning.Tests/YikamaSablonGuncellemeTests.cs`
+
+### 3. Excel Order Detay'a bütün operasyon satırları
+- **Neden:** İstek 2.
+- **Ne yapıldı:**
+  - `GetYikamaOzetAsync` döngüsü order × rapor satırı dakikasını (adet × satır dakikası) biriktiriyor.
+  - Sonuç `YikamaOzetDto.OrderSatirDakika` içinde tutuluyor. `[JsonIgnore]` olduğu için ekrana gitmiyor. Anahtar `OrderAnahtar(WorkOrderNo, InventoryCode)`, büyük harfe çevrilmiş.
+  - `PlanningExport.OrderSayfasi`, "Order Detay" ve "Suresi Yok" sayfalarına yük alan her WSH-* satırı için bir kolon ekliyor. Kolonlar şablon sırasında, mevcut 21 kolonun sağında (harfler kaymıyor), başlıkları açık camgöbeği. TOPLAM satırında SUM formülü var.
+  - Yük almayan satır kolon olmuyor.
+  - `ArayuzSozlukTests` sözleşme testi JsonIgnore alanları atlayacak şekilde daraltıldı.
+- **Dokunulan dosyalar:** `SentezPlaning/api/Sentez/Planning/PlanningModels.cs`, `PlanningService.cs`, `PlanningExport.cs`, `SentezPlaning/tests/SentezPlaning.Tests/PlanningExportOperasyonTests.cs` (yeni), `ArayuzSozlukTests.cs`
+- **Komutlar:**
+  ```bash
+  dotnet test SentezPlaning/tests/SentezPlaning.Tests
+  curl -H "Authorization: Bearer <dev token>" http://localhost:5299/api/sentez/planning/export -o export.xlsx
   ```
-- **Sonuç / doğrulama:** DLL 2026-12-09 00:50:58, sayfa 200 ve yeni not metni var.
-  Canlı: havuzda 103 order, 42'sinin 2. kalitesi var; toplam havuz kalanı 679 → 406, 31 order 0'a iner
-  (örn. 95384 4−4=0, 95389 5−4=1, 95402 6−8=0).
-- **Commit:** `889e4ed` — feat(order-takip-web): 2. kaliteye gecen urun Urun Kurtarma'dan duser
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\Deploy-IIS.ps1
+  Compress-Archive -Path .\publish\* -DestinationPath X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-09-487dcf3.zip -Force
+  ```
+- **Sonuç / doğrulama:**
+  - 369/369 test geçti.
+  - Canlı export: Order Detay 39 kolon, 258 order. Toplamlar Yıkama Özet sayfasıyla tutuyor:
+    - ATTACH FRONT: 3427 dk ≈ 57,1 saat (özet 57,2)
+    - ATTACH BUTTON: 1577 dk ≈ 26,3 saat (özet 26,2)
+    - PP SPRAY: 5130,2 saat (özet 5130,3)
+  - Paket: `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-09-487dcf3.zip` (8,6 MB).
+  - Deploy-IIS.ps1 `*>` ile çalıştırılınca NuGet uyarıları `$?`'yi false yapıyor; zip ayrıca alındı.
+- **Commit:** `487dcf3` — feat(sentez-planing/yikama): PACA OVERLOK -> Overlock Hem; Excel Order Detay'a butun operasyon satirlari
 
 ## Kararlar
-- Orderın tüm 2. kalitesi düşülür (kurtarmadan mı geldiği Sentez'de ayırt edilemiyor); negatif olmaz.
+- Satır etiketi "WSH-Overlock Hem with SHORT" korundu; kullanıcının yazdığı "WSH OVERLOCK HEM" bu satıra karşılık geliyor.
+- Order kolonları dakika (adet × dk) birimiyle yazılıyor, mevcut bölüm kolonlarıyla aynı birim.
+- Yük almayan şablon satırı Order Detay'da kolon olmuyor.
 
 ## Açık kalanlar / sonraki adım
-- Kullanıcı ekranda doğrulamalı; 2. kalite kurtarmadan bağımsız da girilebiliyorsa kural yeniden konuşulmalı.
+- Paket sunucuya (SentezPlaning IIS) kurulmalı. Kurulumdan sonra ATTACH FRONT ve ATTACH BUTTON'da "Kaynak yok" kalkmalı.
+- 5401-1 PAÇA OVERLOK hiçbir etütte yok. 5102 de güncel 258 order'lık listede yok. Bu iki satır, etüde girilene veya ilgili order plana gelene kadar "Kaynak yok" görünmeye devam edecek; bu bir veri durumu, kod hatası değil.
+- 5123 TOP ÇEVİRME hiçbir satıra eşlenmiyor ve eşlenmeyenler satırında 447 saat tutuyor. Planlamaya sorulabilir.
