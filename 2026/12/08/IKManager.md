@@ -205,3 +205,29 @@ Kullanıcı "yaka kartı eklenmiş bakar mısın" dedi; kodda, IK DB'de, BioTime
 - **Dokunulan dosyalar:** `src/IKManager/Api/RaporUclari.cs`, `src/IKManager/wwwroot/js/pano.js`
 - **Sonuç:** Canlıda 53 farklı görev var; en kalabalıkları Machine Operator 59, Helper 49 ve Machine Singer 44. Yerelde ekran görüntüsüyle kontrol edildi. Canlıya yüklendi; önceki sürüm `IKManager-20261208-1815` adıyla yedeklendi.
 - **Commit:** `1efc2c4`: Pano: görev (job) dağılımı kartı
+
+### Personel: "PDKS'ye gönder" (IK → ZKBioTime)
+- **Neden:** Kullanıcı IK'daki kişi bilgileri, görevler ve departmanlardaki değişiklikleri bir düğmeyle PDKS'ye göndermek istedi.
+- **Karar:** BioTime veritabanına doğrudan yazılmıyor; BioTime'ın kendi REST API'si kullanılıyor. Sebepleri:
+  - cihazlara dağıtım ve BioTime'ın kendi denetim kaydı API'de;
+  - üretimdeki bağlantı `ApplicationIntent=ReadOnly`, yani okuma için tasarlandı.
+  - Mevcut durum yine veritabanından okunuyor. Giriş önce `/jwt-api-token-auth/` (başlık `JWT <token>`), o yoksa `/api-token-auth/` (başlık `Token`).
+- **Ne yapıldı:** `Veri/PdksGonderim.cs` yazıldı. `FarklarAsync` hiçbir şey yazmaz, yalnız farkları beş türde çıkarır:
+  - **departman:** `dept_code` = IK `Departman.Kod` ile eşleşir; yalnız aktif personeli olan departmanlar eklenir ya da adı düzeltilir.
+  - **gorev:** `personnel_position`, ada göre eşleşir; eksik olanlar eklenir.
+  - **personel:** ad (`first_name` = IK Ad, `last_name` boş), departman, görev, cinsiyet (E/K → M/F), doğum, işe giriş, cep. IK'da boş olan alan PDKS'deki değeri silmez.
+  - **yeni:** IK'da aktif ama PDKS'de yok. `emp_code` = PACS no; en çok kullanılan bölgeye (area) eklenir; ardından `EslestirAsync` çalışır.
+  - **ayrilan:** IK'da çıkış tarihi var, PDKS'de hâlâ aktif. `POST /personnel/api/resigns/` ile `resign_type=1` ve `disableatt=true` gönderilir.
+- **Gönderim:** `GonderAsync` yalnız seçilen türleri gönderir. Her kayıt ayrı istektir; hata veren kayıt listelenir, diğerleri devam eder. Sonuç Denetim'e yazılır.
+- **Uçlar:** `GET` ve `POST /api/personel/pdks-gonder`, yalnız Yonetici rolü.
+- **Arayüz:** `personel.js` içinde `pdksGonderPencere`. Türlere göre katlanır bölümler, her türde onay kutusu, eski değerin üstü çizili → yeni değer, sonra onay sorusu.
+- **Ayar:** `Ayarlar.BioTimeApiKullanici` ve `BioTimeApiSifre` gizli bilgiler; yalnız sunucu ayarına girilir. Henüz tanımlı değil, bu yüzden pencere "gönderilemez" uyarısı gösteriyor.
+- **Dokunulan dosyalar:** `src/IKManager/Veri/PdksGonderim.cs`, `Ayarlar.cs`, `Program.cs`, `Api/PersonelUclari.cs`, `wwwroot/js/personel.js`, `deploy/appsettings.Production.ornek.json`
+- **Sonuç:** Canlı veriyle önizleme alındı: 1 departman, 36 görev, 367 kişi kartı (adların hepsi, 328 departman, 264 görev, 205 cep farkı), 3 yeni personel, 0 ayrılan. API'ye yazma, kullanıcı bilgisi olmadığı için denenmedi. Canlıya yüklendi; önceki sürüm `IKManager-20261208-1827` adıyla yedeklendi.
+- **Commit:** `eacf917`
+
+### Form 1 (sigorta işe giriş bildirimi) incelemesi
+- Panodaki 51 gecikmenin 48'inde sigorta no, 38'inde sigorta başlangıç tarihi dolu. Büyük kısmı büyük olasılıkla durum alanı yanlış girilmiş kayıtlar ("yok" kalmış). Toplu düzeltme yapılmadı; İK Form 1 makbuzlarıyla teyit edecek.
+
+## Açık kalanlar
+- Sunucu ayarına BioTime API kullanıcısı ve şifresi girilecek; ilk gönderim küçük bir türle (departman) denenecek.
