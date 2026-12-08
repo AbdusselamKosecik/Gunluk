@@ -106,3 +106,11 @@ Kullanıcıdan 3 madde: (1) Senteze etüt gönderilince SMV 2 haneye yuvarlanıy
 ## Açık kalanlar (güncel)
 - Zip IIS'e kurulmalı: site durdur / app_offline.htm → klasör yedeği → zip üzerine aç (App_Data'ya dokunma) → başlat.
 - APK tabletlere kurulmalı; sonra gerçek tablette internetsiz kayıt → internet açılınca otomatik gönderim denenmeli.
+
+### 6. IIS'e kurulum betiği (01:21)
+- **Durum:** 192.168.3.228'de 445 ve 8172 kapalı; yalnız 5985 (WinRM) ve 3389 (RDP) açık. Kayıtlı kimlik bilgisi yok → kurulum yapılamadı.
+- **Ne yapıldı:** `tools/Deploy-TimeCraft.ps1` (ve kopyası `X:\Gitlab\fredericTr\Deploy-TimeCraft.ps1`): TrustedHosts ekler, `Get-Credential` ile şifre sorar,
+  port 81'deki siteyi bulup onay ister, zip'i WinRM ile kopyalar, app_offline → havuz durdur → `<klasör>_yedek_<tarih>` (App_Data hariç) →
+  aç (App_Data hariç, sunucudaki appsettings.Production.json korunur) → havuz başlat → `/Auth/Login` 200 testi.
+- **Çalıştırma (kullanıcı, yönetici PowerShell):** `powershell -ExecutionPolicy Bypass -File X:\Gitlab\fredericTr\Deploy-TimeCraft.ps1`
+- **Commit:** betik repo'ya `tools/` altında eklendi.
