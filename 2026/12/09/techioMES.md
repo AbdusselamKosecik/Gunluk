@@ -113,3 +113,22 @@ Başlangıç: `main` = `f05881e` (techioMES ilk kayıt). Repo: https://gitlab.co
 - Excel yan bulgular: quality-control-report yanlış endpoint (DailyProductivity), HataDurum Excel endpoint'i yorumda (404),
   failure-pivot `toExcell` tanımsız. Tüm `GetExcel` endpoint'leri `[AllowAnonymous]` (güvenlik).
 - `BulkInstallController.cs:126` ham payload'ı logluyor; varyant değişimleri için tarihçe tablosu yok.
+
+## Paket (01:20)
+- **Neden:** Kullanıcı "paket çıkartır mısın" dedi.
+- **Tarif (2026/11/12 §1 ile aynı):**
+  ```bash
+  cd X:/Gitlab/fredericTr/techioMES/ui && npm run build
+  cd ../backend && dotnet publish Techtsio.Presentation/Techtsio.Presentation.csproj \
+      -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o <staging>/api
+  rm -rf <staging>/api/wwwroot <staging>/api/*.pdb <staging>/api/appsettings.Development.json
+  cp -r ui/dist <staging>/api/wwwroot
+  cp sql/2026-12-09-techioMES/*.sql <staging>/api/sql/   # + OKU.txt
+  tar.exe -a -c -f X:\Techio\Techio-paket-2026-12-09.zip -C <staging>\api *
+  ```
+- **Doğrulama:** staging'den `Techtsio.Presentation.exe console` (port 44307): `GET /` 200, `/api/Shifts` 401,
+  `/api/TransectionsFrederic/OrderVariants/...` ve `BulkChange` 401 (yeni endpoint'ler ayakta, yetkili).
+  wwwroot'taki `productivity-entries.*.js` içinde `BulkChange` var (yeni UI gömülü).
+- **Çıktı:** `X:\Techio\Techio-paket-2026-12-09.zip` — 58.2 MB, SHA256 `332C7F8F…6525`. Kaynak commit `c46e1dc`.
+- **Dikkat:** paketteki `appsettings.json` TEST DB (192.168.1.69) → sahadaki mevcut dosya korunmalı.
+  `sql/05_*`, `sql/08_*` canlıya ayrıca uygulanmalı (geri alma script'leri yanında).
