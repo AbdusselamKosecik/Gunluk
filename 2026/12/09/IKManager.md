@@ -201,3 +201,26 @@
   - Test eklendi; toplam 130 test geçti.
 - **Sonuç:** Liste 7 kişiden 1'e indi. Kalan 000112: `GUNDUZ` vardiyası, hem 04.12 Cuma (7:30) hem 05.12 Cumartesi (7:20) çalışmış.
 - **Commit:** `cff2b01`. Canlıya yüklendi; önceki sürüm `IKManager-20261209-1215` adıyla yedeklendi.
+
+### PDKS (ZKBioTime) yedeği
+- **Neden:** Kullanıcı PDKS'nin yedeğini istedi.
+- **Ne yapıldı:**
+  - Veritabanı yedeği:
+    - Sunucu `modfexsrv`, veritabanı `zkbiotime` (3 GB, SQL Server Developer).
+    - Önceki yedeklerle aynı klasöre, `C:\Yedek\` altına alındı.
+    - `COPY_ONLY` kullanıldı, böylece var olan yedek zinciri bozulmadı. Yedek sıkıştırılmış ve sağlama toplamlı alındı.
+    - Komut:
+      ```sql
+      BACKUP DATABASE zkbiotime TO DISK = N'C:\Yedek\zkbiotime_20261209_1230.bak'
+        WITH COPY_ONLY, COMPRESSION, CHECKSUM, INIT;
+      RESTORE VERIFYONLY FROM DISK = N'C:\Yedek\zkbiotime_20261209_1230.bak' WITH CHECKSUM;
+      ```
+    - Sonuç: 2.003 MB veri, sıkıştırılmış dosya 449 MB, süre 6 sn. Doğrulama: "The backup set on file 1 is valid".
+  - Dosya yedeği:
+    - Fotoğraflar, lisans ve sertifika veritabanında değil diskte duruyor.
+    - `C:\ZKBioTime\files` klasörü (fotoğraf, biophoto, lisans, sertifika; 130 MB, 153 dosya, 25 klasör) robocopy ile `C:\Yedek\zkbiotime_dosyalar_20261209_1230\files` altına kopyalandı.
+    - Yanına `conf.ini`, `attsite.ini` ve `iclockservice.ini` da kopyalandı.
+    - Doğrulama: robocopy `/L` ile 0 fark, 0 hata.
+- **Not:**
+  - Yedek, PDKS ile aynı sunucunun aynı diskinde duruyor. Disk arızasına karşı başka bir yere (NAS ya da harici disk) kopyalanması önerildi.
+  - Kodda değişiklik yok, commit yok.
