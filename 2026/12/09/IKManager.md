@@ -181,3 +181,13 @@
 ## Açık kalanlar
 - Hafta tatili çalışması için md. 121'deki 7 gün içinde idari makama bildirim yükümlülüğü henüz takip edilmiyor.
 - "Telafi izni" türünün açıklamasında da md. 121 yazıyor; telafi zaman bankası, ikame ayrı bir hak. Açıklamanın Tanımlar'dan düzeltilmesi önerildi.
+
+### Sentez HR rolüne tam İK yetkisi
+- **Neden:** Kullanıcı HR rolündekilerin de tam yetkiyle girebilmesini istedi.
+- **Bulgu:** Sentez'de `Meta_User` rolleri: 01 Yonetici (1 kişi), 02 Kullanici (0), **HR "Humman Resource" (1)**, OnlySql (10). Canlı ayarda `GirisKodlari` boş olduğu için Sentez kullanıcısı olan herkes girebiliyordu. Ancak yalnız 01 rolü ve `YoneticiKodlari` (Sentez, ADM-01/02/03) yönetici sayılıyordu; HR rolü kısıtlı "ik" rolü alıyordu (ücret, bordro, prim, avans, tanımlar ve hakediş çalıştırma yok).
+- **Ne yapıldı:**
+  - `SentezGirisi` artık rol kodunu (`r.UserCode`) okuyor.
+  - Yeni ayar `Ayarlar.YoneticiRolleri` (varsayılan `["01", "HR"]`). Rol kodu bu listede olan kullanıcı yönetici sayılıyor.
+  - Test: `Sentez_HR_rolu_yonetici_yetkisi_alir`. 129 test geçti.
+- **Not:** HR kullanıcısının yeni yetkiyi alması için bir kez çıkış yapıp yeniden girmesi gerekiyor (oturum çerezi).
+- Canlıya yüklendi.
