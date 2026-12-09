@@ -231,3 +231,15 @@
 - **Dokunulan dosyalar:** `src/IKManager/Api/TanimUclari.cs`, `src/IKManager/Hesap/VardiyaDonemDenetimi.cs`, `src/IKManager/wwwroot/js/tanimlar.js`, `tests/IKManager.Tests/HesapTests.cs`
 - **Doğrulama:** `dotnet test tests/IKManager.Tests` 148/148; `node --check` tamam. Uygulama yerelde açılmadı (canlı DB). Yayın (Adım 6) onay bekliyor.
 - **Commit:** `eb77ef7` — Vardiya dönemleri: API, denetim ve ekran
+
+### Tarihli vardiya dönemleri ve molalar (Görev 1–3) + canlıya yayın
+- **Neden:** Kullanıcı kararı: puantajda yalnız **çalışılan süre** değişsin (geç/erken/mesai kuralları aynı). Vardiya saatleri ve molalar tarihli dönem olarak tutulsun ki geçmiş aylar eski düzenle, yeniler yeni düzenle hesaplansın. Aynı dönem Bant Durum ekranı ve Kontrol Panosu'nda anlık bant hedefi için kullanılıyor.
+- **Ne yapıldı:**
+  - `db/tablolar/020_vardiya_donem.sql`: `dbo.VardiyaDonem` (Id, VardiyaId, GecerliBaslangic date, Baslangic/Bitis time, Giren, Zaman; benzersiz VardiyaId+GecerliBaslangic) ve `dbo.VardiyaDonemMola` (DonemId, Baslangic, Bitis; IX_VardiyaDonemMola_Donem). Tohum: GUNDUZ dönemi 2000-01-01 ("başlangıçtan beri"), 07:30–16:40, molalar 10:00–10:15 ve 13:00–13:30, Giren 'sistem'. İdempotent (her açılışta yeniden çalışır).
+  - `PuantajMotoru`: `record Mola(TimeOnly Baslangic, TimeOnly Bitis)` (gece yarısını aşan Dk), `VardiyaKurali(..., Molalar)`, `NetDk`, `MolaCakismaDk` — fiili çalışmadan yalnız molayla çakışan dakika düşülür; molasız kural eski `SureDk − MolaDk` davranışı. `IzinGunuDk = Max(0, NetDk)`.
+  - `Is/VardiyaDonemleri.cs`: `YukleAsync` + `Uygula` — günün kuralı o güne geçerli en son dönemden; PuantajIsi, TelafiIsi (Ozetler/Gecmis/Hareketler) bunu kullanır.
+- **Test değerleri:** 505 dk tam gün; 255 / 315 / 355 (Gec 155); tatil 240; gece vardiyası 450; NetDk 505/490. `dotnet test` 137 → 140 → 148.
+- **Yayın (kullanıcı onayıyla, 09.12 23:12):** `powershell -ExecutionPolicy Bypass -File deploy\guncelle.ps1` (WinRM açılmadı → paylaşım + sc.exe yolu). Önceki sürüm `C:\Server\_yedek\IKManager-20261209-2312`. Sağlık 200; canlıda `VardiyaDonem` GUNDUZ 07:30–16:40 + 2 mola okundu (sqlcmd, uzman).
+- **Commit:** `fc98989` Göç 020, `ccf219d` Puantaj mola çakışması, `6a4f577` dönemden günün kuralı, `eb77ef7` API/ekran.
+- **İnceleme notları (küçük, açık):** olmayan VardiyaId → FK hatası 500; bordro kilidi yalnız GecerliBaslangic ayı için; denetim metninde molalar yok; Baslangic=Bitis 24 saat sayılıyor.
+- **Not:** Yeni dönem eklenince geçmiş aylar için puantaj yeniden hesaplanmalı (ekranda hatırlatma var).
