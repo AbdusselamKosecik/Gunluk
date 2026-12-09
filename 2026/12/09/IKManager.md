@@ -120,3 +120,21 @@
 ## Kararlar
 - Hakediş, biten ay için ayın 1'inde yazılıyor (çalışılmış ay).
 - Ücretsiz izin ve devamsızlık hakedişi azaltmıyor (henüz kural yok).
+
+### Yıllık izin md. 124'e göre düzeltme
+- **Neden:** Kullanıcı 14/2025 sayılı kanunun 124. maddesinin tam metnini istedi; metne göre sistemin düzeltilmesini de istedi. Metin Andersen Egypt'in İngilizce çevirisinin 49. sayfasından okundu. Maddenin kuralları:
+  - 15 gün (ilk yıl) ve 21 gün (2. yıldan itibaren) bu işverendeki süreye göre.
+  - 30 gün: "bir ya da birden çok işverende" tam 10 yıl ya da 50 yaş üstü.
+  - Bir yıldan az çalışanda izin süre oranında; şart, işverenin yanında en az 6 ay çalışmış olmak.
+- **Ne yapıldı:**
+  - `IzinHakki.Yillik(..., ilkIseGiris)`: 10 yıl `Personel.IlkIseGiris`'ten (hayattaki ilk iş) sayılıyor. 6 ay şartı ve 15/21 gün `IseGiris`'e göre.
+  - Yeni `IzinHakki.AltiAyDoldu` eklendi.
+  - `AylikHakedis`: 6 ay dolmadan ayrılana 0. `CalistirAsync` bu kişilerin o dönemdeki eski satırını siliyor.
+  - Bakiyeye `AltiAyDoldu` alanı eklendi; 6 ay dolmadan ayrılanın hakedilen değeri 0.
+  - Yıllık izin girişinde 6 ay dolmadıysa uyarı veriliyor.
+  - Kişi kartında 6 ay dolmadıysa bilgi kutusu çıkıyor; "Hayattaki ilk iş" alanına ipucu eklendi.
+- **Sonuç:**
+  - 126 test geçti.
+  - Ocak–Kasım 2026 hakedişleri elle (çalıştıran: `gelistirici`) yeniden çalıştırıldı. Kasım dağılımı: 30 gün 21 → 31 kişi, 21 gün 216, 15 gün 126, 45 gün 5.
+  - 2026'da 6 ay dolmadan ayrılan kimse yok.
+  - Canlıya yüklendi.
