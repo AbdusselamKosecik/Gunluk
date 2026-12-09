@@ -91,3 +91,32 @@
 
 ## Kararlar
 - Ön yüzde global kapsam ortak; yeni üst düzey ad eklerken çakışma taraması yapılmalı.
+
+### Yıllık izin aylık hakedişi (1/12)
+- **Neden:** Mısır'da yıllık izin her ay yıllık hakkın 1/12'si olarak hakediliyor (15 günlük hak → ayda 15/12 = 1,25 gün). Kullanıcı bunun ayın 1'inde çalışan bir servisle geçmişe (deftere) yazılmasını ve elle de çalıştırılabilmesini istedi.
+- **Ne yapıldı:**
+  - `db/tablolar/018_izin_hakedis.sql`: yeni tablo `dbo.IzinHakedis` (`PersonelId`, `Donem`, `YillikHak`, `Gun`, `Kaynak` = `servis` | `manuel`, `Calistiran`, `Kayit`; benzersiz anahtar `PersonelId` + `Donem`). Ayar `IzinHakedisBaslangic` = `202601`.
+  - `IzinHakki.AylikHakedis`:
+    - Hesap: yıllık hak (ay sonu itibarıyla) / 12 × ay içinde çalışılan takvim günü oranı (ay ortası giriş / çıkış).
+    - İlk 6 ayda `Yillik()` 0 döndüğü için ilk yıl hakkı (15, engelliyse 45) kullanılıyor, yani hakediş birikiyor.
+  - `Is/IzinHakedisIsi.cs`:
+    - `CalistirAsync`: MERGE ile yazar; yeniden çalıştırılınca günceller; işlem Denetim'e yazılır.
+    - `EksikleriCalistirAsync`: başlangıç ayından geçen aya kadar eksik dönemleri yazar.
+    - `IzinHakedisServisi` (BackgroundService): başlangıçta ve saatte bir eksikleri tamamlar; ay bitmeden servis o ayı yazmaz.
+  - Bakiye: Kalan = hakedilen (o yılın aylık toplamı) + devreden − kullanılan. Tam yıllık hak artık yalnız bilgi olarak gösteriliyor.
+  - Uçlar:
+    - `GET /api/izin/hakedis` (dönem özeti)
+    - `GET /api/izin/hakedis/{personelId}`
+    - `POST /api/izin/hakedis/calistir {donem}` (yönetici)
+  - Ekran: İzinler sayfasında hakediş dönemleri listesi ve "Hakedişi çalıştır" (ay seçerek); kişi kartı › İzinler'de "hakedilen" kutusu ve "Aylık hakediş geçmişi" tablosu.
+- **Sonuç:**
+  - Servis Ocak–Kasım 2026'yı yazdı (Kasım: 378 kişi, 617,47 gün; dağılım: 15 gün hak 128 kişi, 21 gün 224, 30 gün 21, 45 gün 5).
+  - Örnek: 000177 (giriş 2025-01-01, hak 21) → 11 × 1,75 = 19,25 gün, doğru.
+  - Aralık hakedişi 2027-01-01'de yazılacak.
+  - 124 test geçti (`IzinHakedisTests` eklendi).
+  - Canlıya yüklendi; önceki sürüm `IKManager-20261209-1042` adıyla yedeklendi.
+- **Commit:** `9da6df6`
+
+## Kararlar
+- Hakediş, biten ay için ayın 1'inde yazılıyor (çalışılmış ay).
+- Ücretsiz izin ve devamsızlık hakedişi azaltmıyor (henüz kural yok).
