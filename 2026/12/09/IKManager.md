@@ -138,3 +138,19 @@
   - Ocak–Kasım 2026 hakedişleri elle (çalıştıran: `gelistirici`) yeniden çalıştırıldı. Kasım dağılımı: 30 gün 21 → 31 kişi, 21 gün 216, 15 gün 126, 45 gün 5.
   - 2026'da 6 ay dolmadan ayrılan kimse yok.
   - Canlıya yüklendi.
+
+### Telafi (zaman bankası) kullanırken hata
+- **Belirti:** Kullanıcı bankadaki zamanı kullanırken hata alıyordu. nginx günlüğünde 10:41 (+0200) saatinde iki `POST /api/puantaj/telafi` isteği 400 dönmüş, yanıt gövdesi boş. Kullanıcı 000177'nin kartındaki "Mesai ve telafi" sekmesindeydi.
+- **Kök neden:**
+  - Formdaki alan "Dakika" idi ve `int` bekliyordu, ama bakiye ekranda saat olarak gösteriliyor. Kullanıcı küsuratlı değer (ör. 1,5) girince JSON okunamıyor ve istek 400 dönüyordu.
+  - Canlıda `ThrowOnBadRequest` kapalı olduğu için yanıt gövdesi boş geliyor, ekranda anlamsız bir hata görünüyordu.
+  - Yerelde `dk: 1.5` ile ve boş tarihle tekrarlandı.
+- **Düzeltme:**
+  - `puantaj.js` `telafiForm`: süre artık saat:dakika olarak giriliyor. "1:30", "1,5", "2" kabul ediliyor; devir için başa "-" konabiliyor. Biçim hatalıysa form açık kalıyor ve uyarı veriyor.
+  - `Program.cs`: `RouteHandlerOptions.ThrowOnBadRequest = true` (tüm ortamlarda).
+  - `HataYakalayici`: `BadHttpRequestException` yakalanıyor ve JSON yolundan alan adıyla üç dilli 400 mesajı dönüyor (ör. `"dk"` okunamadı).
+- **Doğrulama:**
+  - Yanlış değerde mesaj: `Girilen değer okunamadı: "dk"`.
+  - Form çevirisi: 1:30 → 90, 1,5 → 90, -2 → −120 (devir); "45x" reddedildi.
+  - 126 test geçti.
+  - Canlıya yüklendi.
