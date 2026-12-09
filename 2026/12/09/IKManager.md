@@ -154,3 +154,30 @@
   - Form çevirisi: 1:30 → 90, 1,5 → 90, -2 → −120 (devir); "45x" reddedildi.
   - 126 test geçti.
   - Canlıya yüklendi.
+
+### İkame hafta tatili takibi (md. 121)
+- **Neden:** Kanun 14/2025 md. 121'e göre hafta tatilinde (Cuma) çalışana ek bir günlük ücretin **yanında** takip eden hafta içinde 1 gün ikame izin verilmesi gerekiyor. Kullanıcı bunun takibini istedi.
+- **Ne yapıldı:**
+  - `db/tablolar/019_ikame_hafta_tatili.sql`:
+    - Yeni izin türü `ikame`: ücretli, yıllıktan düşmez.
+    - Yeni tablo `IkameKapama` (`PersonelId`, `Tarih`, `Neden`, `Kapatan`).
+    - Ayar `IkameBaslangic` = `2026-12-01`.
+  - `Hesap/Ikame.cs` `Eslestir`:
+    - Hak: Puantaj'da `Durum = hafta_tatili` ve `TatilCalismaDk > 0` olan, vardiyanın `HaftaTatili` listesindeki ilk güne (Cuma) denk gelen gün. Cumartesi çalışması ikame doğurmaz, çünkü şirkette Cumartesi saatleri hafta içine dağıtılıyor ve kanuni hafta tatili Cuma.
+    - Son gün: çalışılan gün + 7.
+    - Kullanım: 'ikame' türündeki izin günleri, çalışılan günden sonraki en eski açık hakka sayılıyor (FIFO).
+    - Durumlar: kullanildi / kapatildi / acik / gecikti.
+  - `Is/IkameIsi.cs` ve uçlar:
+    - `GET /api/izin/ikame?personelId&acik`
+    - `POST /api/izin/ikame/kapat` (neden zorunlu; kanunen paraya çevrilemediği için yalnız kullanılamayacak hak için)
+    - `POST /api/izin/ikame/geri-al` (yönetici)
+  - Ekranlar:
+    - Pano: "İkame hafta tatili bekleyen" kartı (son gün ya da gecikti).
+    - İzinler sayfası: bekleyenler listesi.
+    - Kişi kartı › İzinler: ikame tablosu.
+    - Puantaj: çalışılmış Cuma gününün penceresinde "🔁 İkame gün ver" düğmesi. İzin formu tür `ikame`, tarih ertesi Pazar, açıklama otomatik dolu açılıyor.
+- **Sonuç:** Canlı veride Cuma 04.12.2026 çalışan 7 kişi listelendi; hepsi açık, son gün 11.12. 128 test geçti (`IkameTests` eklendi). Canlıya yüklendi.
+
+## Açık kalanlar
+- Hafta tatili çalışması için md. 121'deki 7 gün içinde idari makama bildirim yükümlülüğü henüz takip edilmiyor.
+- "Telafi izni" türünün açıklamasında da md. 121 yazıyor; telafi zaman bankası, ikame ayrı bir hak. Açıklamanın Tanımlar'dan düzeltilmesi önerildi.
