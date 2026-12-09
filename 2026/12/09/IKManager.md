@@ -74,3 +74,20 @@
 - Yüz ve parmak izi komutunun SpeedFace-V5L'de (push 2.0.33) çalıştığı, cihaz başında bir kişiyle denenecek.
 - `IzinSilinen` arşivi için henüz bir liste ekranı yok; bilgi kişinin geçmişinde görünüyor.
 - PDKS API kullanıcısı hâlâ tanımlı değil (dünkü "PDKS'ye gönder" bunu bekliyor).
+
+### Primden devamsızlık kesintisi: gün + oran / tutar / günlük
+- **Neden:** Kullanıcı primden kesintide gün eşiğini ve oran ya da tutarı kendisi belirlemek istedi. İstenen kurallar: "günlük verilecek", "x gün gelmezse kesilecek", "y gün gelmezse kesilecek".
+- **Ne yapıldı:**
+  - `db/tablolar/017_devam_olcegi_tip.sql`: `DevamKesintiOlcegi` tablosuna `Tip` (`tutar` | `oran` | `gunluk`, varsayılan `tutar`) ve `Oran` (0-100) sütunları eklendi. Mevcut satırlar `tutar` olarak kaldı, davranış değişmedi.
+  - `DevamBasamagi.Kesinti(kalem, devamsizGun, ayGun)`:
+    - `oran`: kalem × %
+    - `gunluk`: devamsız gün × (tutar; yoksa kalem × %; o da yoksa kalem ÷ ay gün sayısı)
+    - Kesinti kalemi aşmaz; devamsız gün ≥ Gün olan en büyük basamak uygulanır (eski kural).
+  - Tanımlar sekmesinin adı "Primden devamsızlık kesintisi" oldu. Formda kalem, gün, şekil, tutar ve oran var; listede okunur kesinti metni gösteriliyor.
+- **Hata bulundu ve düzeltildi:** `secenekAd` sabiti hem `personel.js` hem `tanimlar.js`'te üst düzeyde tanımlıydı (dünkü `52db867` çeviri commit'inden). Tarayıcı "Identifier has already been declared" hatası verdiği için `tanimlar.js` hiç yüklenmiyor, **Tanımlar sayfası canlıda dünden beri açılmıyordu.** `tanimlar.js`'teki ad `secenekBicim` yapıldı. index.html'deki 12 betiğin üst düzey adlarını tarayan bir betikle başka çakışma olmadığı doğrulandı (betik scratchpad'de: `globaller.js`).
+- **Test:** `PrimMotoruTests.Devam_kesinti_sekilleri` (6 durum) ve `Oranli_olcek_bordroda_uygulanir` eklendi; toplam 118 test geçti.
+- Canlıya yüklendi; önceki sürüm `IKManager-20261209-1006` adıyla yedeklendi.
+- **Commit:** `25ffcd3`
+
+## Kararlar
+- Ön yüzde global kapsam ortak; yeni üst düzey ad eklerken çakışma taraması yapılmalı.
