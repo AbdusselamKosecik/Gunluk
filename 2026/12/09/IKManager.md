@@ -191,3 +191,13 @@
   - Test: `Sentez_HR_rolu_yonetici_yetkisi_alir`. 129 test geçti.
 - **Not:** HR kullanıcısının yeni yetkiyi alması için bir kez çıkış yapıp yeniden girmesi gerekiyor (oturum çerezi).
 - Canlıya yüklendi.
+
+### İkame: Cumartesi dinlenen listeden çıkar
+- **Karar (kullanıcı):** Cuma çalışıp Cumartesi tatil yapan (Cumartesi çalışmayan) kişiler ikame listesinde çıkmasın.
+- **Gerekçe:** Md. 120'deki 24 saatlik hafta tatili Cumartesi ile sağlanmış oluyor.
+- **Ne yapıldı:**
+  - `Ikame.GerekliMi(tarih, tatilGunleri, calisildi)`: vardiyanın diğer tatil günlerinin (`GUNDUZ` vardiyasında `5,6` → Cumartesi) hepsinde çalışılmışsa ikame gerekiyor; birinde bile dinlenildiyse gerekmiyor.
+  - `IkameIsi` artık tüm hafta tatili çalışmalarını okuyup bu kurala göre süzüyor.
+  - Test eklendi; toplam 130 test geçti.
+- **Sonuç:** Liste 7 kişiden 1'e indi. Kalan 000112: `GUNDUZ` vardiyası, hem 04.12 Cuma (7:30) hem 05.12 Cumartesi (7:20) çalışmış.
+- **Commit:** `cff2b01`. Canlıya yüklendi; önceki sürüm `IKManager-20261209-1215` adıyla yedeklendi.
