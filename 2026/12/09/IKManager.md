@@ -224,3 +224,10 @@
 - **Not:**
   - Yedek, PDKS ile aynı sunucunun aynı diskinde duruyor. Disk arızasına karşı başka bir yere (NAS ya da harici disk) kopyalanması önerildi.
   - Kodda değişiklik yok, commit yok.
+
+### Vardiya dönemleri: API, denetim ve ekran (Görev 4)
+- **Neden:** Tarihli vardiya dönemi (saat + mola) yönetilebilsin.
+- **Ne yapıldı:** `VardiyaDonemDenetimi.Denetle` (mola vardiya içinde, gece yarısını aşmaz, çakışmaz; önce 8 test RED→GREEN); `GET/POST/DELETE /api/vardiya-donem` (POST/DELETE Rol.Yonetici, bordro kilidi, tek işlemde dönem+mola, SqlException 2627/2601 → "Bu tarihte bu vardiyanın dönemi var"); tanimlar.js "Vardiya dönemleri" alt sekmesi; molalar tek metin alanı "10:00-10:15, 13:00-13:30" (istemcide ayrıştırılır, HH:mm:ss gönderilir).
+- **Dokunulan dosyalar:** `src/IKManager/Api/TanimUclari.cs`, `src/IKManager/Hesap/VardiyaDonemDenetimi.cs`, `src/IKManager/wwwroot/js/tanimlar.js`, `tests/IKManager.Tests/HesapTests.cs`
+- **Doğrulama:** `dotnet test tests/IKManager.Tests` 148/148; `node --check` tamam. Uygulama yerelde açılmadı (canlı DB). Yayın (Adım 6) onay bekliyor.
+- **Commit:** `eb77ef7` — Vardiya dönemleri: API, denetim ve ekran
