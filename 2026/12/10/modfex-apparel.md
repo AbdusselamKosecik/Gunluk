@@ -42,3 +42,16 @@ Kullanıcı: Sentez hariç bütün uygulamaların kılavuz resimleri TR/EN/AR ol
 - sentezservis `src/SentezServis.Host/appsettings.json` git'te ve canlı şifre içeriyor — kullanıcıya bildirildi.
 - Selvedge'de Arapça yok; Kamera/FortiMac/FortiLog/Sentez Servis tek dil.
 - LocalDB'de *_Dokuman veritabanları bırakıldı (yeniden çekim için).
+
+## Ek: Bant sonu (bantsayim) telefon tasarımı
+
+- **Neden:** Kullanıcı "bant sonu ekranlarının mobildeki tasarımlarını ayarla". 412 px genişlikte: üst bar taşıyordu, sipariş başlığı harf harf kırılıyordu, "İŞ EMRİ SEÇ" başlığın üstüne biniyordu, sekme ve tablolar kesiliyordu; giriş kartı (Width=460) ekrandan taşıyordu.
+- **Ne yapıldı (bantsayim `5fc14a5`):**
+  - `Ortak/Kabuk/KabukView.axaml(.cs)`: sevkiyatmobil'deki "dar" düzen (<560 px: alt başlık/ayraç/kullanıcı gizli, küçük dil düğmeleri) taşındı; dar'da sayfa başlığına sol boşluk.
+  - `Ekranlar/OkutmaView`: `DarEsik=600`, SizeChanged → `dar` sınıfı; başlık düğmeleri WrapPanel `UstDugmeler` dar'da Grid.Row=1 (yerel değer stilin önüne geçtiği için Grid.Column ve Govde Margin stile taşındı); sekmeler `Auto,*` + sarılan TextBlock; son box ve son okutma satırlarında `Grid.genis` / `Grid.dar` iki düzen.
+  - `Ortak/Giris/GirisView`: kart `MaxWidth=460` + Stretch.
+  - `BantKabulListeView` başlık WrapPanel; `YonetimView` bant özeti sütunları `*,56,48,56,56,48`, hat adı kırpılır; box tablosu yatay ScrollViewer (MinWidth 720).
+  - Test: `bantsayim-tel-*.png` (412×900) telefon çizimleri kalıcı.
+- **Doğrulama:** TR/AR telefon ve masaüstü çizimlerine bakıldı; 72 test geçti.
+- **Doküman (`1d494d8`):** bantsayim resimleri TR/EN/AR yenilendi, kılavuza `bantsayim-20-okutma-telefon.png`; site yayınlandı (880 dosya).
+- **Açık:** APK yeniden derlenip cihazlara kurulmadı. Ortak'taki dar kabuk diğer uygulamalara (kesimhane, paketleme…) taşınmadı.
