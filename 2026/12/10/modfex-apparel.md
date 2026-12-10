@@ -55,3 +55,5 @@ Kullanıcı: Sentez hariç bütün uygulamaların kılavuz resimleri TR/EN/AR ol
 - **Doğrulama:** TR/AR telefon ve masaüstü çizimlerine bakıldı; 72 test geçti.
 - **Doküman (`1d494d8`):** bantsayim resimleri TR/EN/AR yenilendi, kılavuza `bantsayim-20-okutma-telefon.png`; site yayınlandı (880 dosya).
 - **Açık:** APK yeniden derlenip cihazlara kurulmadı. Ortak'taki dar kabuk diğer uygulamalara (kesimhane, paketleme…) taşınmadı.
+
+- **Ek (doküman):** Bant sonu kılavuzuna "Telefonda" bölümü + 7 telefon ekranı (bantsayim-20..26, TR/EN/AR), Dokuman `a2c726d`, site yayınlandı (898 dosya). Kullanıcı tercihi: ekran değişince doküman resimleri de güncellenir (hafızaya yazıldı).
