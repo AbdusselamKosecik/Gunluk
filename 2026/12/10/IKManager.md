@@ -88,3 +88,12 @@
   - Kuyruğunda 12 bekleyen komut var; 000382 yüz kaydı da bunların arasında.
   - O cihazın okumaları sunucuya gelmiyor; puantajı etkiler. Cihazda bulut sunucu ayarı kontrol edilmeli ya da cihaz yeniden başlatılmalı; bağlanınca "Cihazdan tüm verileri çek" çalıştırılmalı.
 - **Commit:** `20ee500`. Canlıya yüklendi; önceki sürüm `IKManager-20261210-1018` adıyla yedeklendi.
+
+### 5. Panoda çalışmayan PDKS cihazı uyarısı
+- **İstek:** Çalışmayan cihazlar ekranda görünsün. Talimat sırası kullanıcının belirlediği gibi: 1) elektriği kesip yeniden bağlayın, 2) olmazsa ağı kontrol ettirin, 3) olmazsa administrator'a haber verin.
+- **Ne yapıldı:**
+  - `/api/rapor/pano` yanıtına `CihazYok` eklendi: `iclock_terminal.last_activity` 30 dakikadan eski olan cihazlar; ad, IP, son bağlantı, kaç dakikadır bağlantısız olduğu ve bekleyen komut sayısı.
+  - `pano.js`: bu cihazlar için en üstte kırmızı kutu, cihaz tablosu ve 3 adımlı talimat. Altında not: bağlanınca biriken okumalar kendiliğinden gelir, gelmezse "Cihaz eşitle › Cihazdan tüm verileri çek".
+  - Görünüm, sahte bir çevrim dışı cihazla (fetch yamalanarak) ekran görüntüsü alınıp doğrulandı.
+- **Durum:** Yuz1 10.12 09:25'te (sunucu saati) yeniden bağlandı. 09.12 tarihli 333 ve 10.12 tarihli 171 okuma sunucuya geldi; bekleyen komut 12'den 4'e indi.
+- **Commit:** bu tur. Canlıya yüklendi.
