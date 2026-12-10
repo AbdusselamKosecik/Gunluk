@@ -67,3 +67,24 @@
 
 ## Açık kalanlar
 - 19 kişi için İK'ya çıkış tarihi girilecek (PDKS ayrılma tarihleri listede). Kişi geri döndüyse PDKS'de yeniden aktifleştirilecek.
+
+### 4. PDKS cihaz eşitleme düğmesi
+- **Neden:** Kullanıcı PDKS cihazlarıyla eşitlemenin bir düğmeyle yapılabilmesini istedi.
+- **Kaynak:** BioTime'ın sunucudaki API belgeleri (`C:\ZKBioTime\files\api-docs\assets\terminal_api*.js` ve `employee_api*.js`):
+  - `POST /personnel/api/employees/resync_to_device/ {"employees":[id..]}`
+  - `POST /iclock/api/terminals/upload_all/ {"terminals":[id..]}`
+  - `POST /iclock/api/terminals/upload_transaction/ {"terminals":[id..]}`
+  - Ayrıca `reboot`, `clear_command`, `clear_capture`, `adjust_regsin` uçları var.
+- **Ne yapıldı:**
+  - `PdksGonderim.CihazEsitleAsync(yon, cihazlar)` yazıldı; `yon` = `cihaza` / `cihazdan` / `okuma`.
+  - `cihaza`: aktif personel (status 0, istifa kaydı yok) 100'erli gruplar halinde `resync_to_device`'a gönderiliyor.
+  - İşlem Denetim'e yazılıyor.
+  - Ortak `BaglanAsync` eklendi (Token girişi bir kez yapılıyor).
+  - Uç: `POST /api/personel/pdks-cihaz-esitle` (Yonetici).
+  - Personel sayfasına "⇄ Cihaz eşitle" penceresi eklendi: cihaz listesi (yüz ve parmak sayısı, son bağlantı, 30 dakikadan uzun süredir bağlanmayana "bağlantı yok" rozeti) ve 3 düğme.
+- **Doğrulama:** Yuz2'de `upload_transaction` → `{"detail":"Success."}`; `iclock_terminalcommand` tablosuna `CHECK LOG` komutu düştü.
+- **Bulgu:**
+  - **Yuz1 (10.250.1.30) 09.12 07:41'den beri BioTime'a bağlanmıyor**, ama ping cevap veriyor.
+  - Kuyruğunda 12 bekleyen komut var; 000382 yüz kaydı da bunların arasında.
+  - O cihazın okumaları sunucuya gelmiyor; puantajı etkiler. Cihazda bulut sunucu ayarı kontrol edilmeli ya da cihaz yeniden başlatılmalı; bağlanınca "Cihazdan tüm verileri çek" çalıştırılmalı.
+- **Commit:** `20ee500`. Canlıya yüklendi; önceki sürüm `IKManager-20261210-1018` adıyla yedeklendi.
