@@ -97,3 +97,18 @@
   - Görünüm, sahte bir çevrim dışı cihazla (fetch yamalanarak) ekran görüntüsü alınıp doğrulandı.
 - **Durum:** Yuz1 10.12 09:25'te (sunucu saati) yeniden bağlandı. 09.12 tarihli 333 ve 10.12 tarihli 171 okuma sunucuya geldi; bekleyen komut 12'den 4'e indi.
 - **Commit:** bu tur. Canlıya yüklendi.
+
+### 6. Yeniden kontrol (11:38)
+- **Cihazlar:** Yuz1 ve Yuz2 çevrim içi; son bağlantı 3-4 dakika önce.
+  - Yuz2'nin 07:47'den sonra okuma vermemesi normal: o cihazda okumalar yalnız saat 7 ve 16'da yoğunlaşıyor (vardiya giriş ve çıkışı).
+- **Canlı:** Hata günlüğü temiz; `/api/rapor/pano` yükleme sonrasında 200 dönüyor.
+- **Yüz kaydı komutları:**
+  - Yuz1'de 3 `ENROLL_BIO` komutu var. Hepsi 09:25:45'te cihaza iletilmiş (`transfer_time`) ama yanıt gelmemiş (`return_time` NULL).
+  - 381 (emp 9567): yüzü 09.12 16:49'da zaten kayıtlı; bu komutlar gereksiz.
+  - 000382 (emp 9568): hiç biyometrik kaydı yok.
+  - Uzaktan `ENROLL_BIO` gerçek cihazda sonuç vermedi; muhtemelen kayıt ekranı kişi önünde yokken zaman aşımına uğradı. 000382'nin yüzü cihazda yerinde kaydedilmeli.
+- **Puantaj:**
+  - Aralık puantajı en son 09.12 10:28'de hesaplanmış, yani Yuz1'den sonradan gelen okumalar puantaja yansımamıştı.
+  - Yerel sunucudan (canlı veritabanı) `POST /api/puantaj/202612/hesapla` çalıştırıldı: 3.818 gün hesaplandı. Elle düzeltilen günler korunuyor.
+  - 09.12: çalıştı 270 → 279, devamsız 109 → 101.
+- Kod değişikliği yok.
