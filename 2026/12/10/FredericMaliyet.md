@@ -54,3 +54,24 @@ toplamları eşitlemişti ama iş emri başına dağıtım muhasebeciden farklı
 ## Açık kalanlar / sonraki adım
 - Muhasebeciye: 85 iş emri neden dışarıda (kural varsa koda alınır); 730.05.006/008/009 kesim cc satırlarının neden endirekte alındığı.
 - "PO Overheads (2)" hâlâ ertelendi (önceki ay maliyeti, End Date, kümülatif adet kaynakları).
+
+---
+
+## Ek iş (aynı gün): Muhasebeye gönderilecek fark raporu
+
+### 1. APP ↔ NEW fark Excel'i
+- **Neden:** Kalan iki farkın (çıkış adetleri, 730.05.006/008/009 bölüm kayması) nedeni muhasebeden öğrenilmeli; muhasebe Excel ile çalışıyor.
+- **Ne yapıldı:** `FredericMaliyet/Tools/overheads_fark_raporu.py` yazıldı (openpyxl). Girdi: APP çıktısı, NEW dosyası, Eylül Mizan CSV'si (SentezLive Mizan sorgusu, kolonlar AccountCode/AccountName/CostCenterCode/CostCenterName/Debit). Çıktı 4 sayfa:
+  - **Özet:** bölüm bazında çıkış APP/NEW, maliyet APP/NEW, birim fiyat; farklar formül. "İş emri listesinden fark" sütunu SUMIF ile ikinci sayfadan gelir ve çıkış farkına eşit olmalı.
+  - **Çıkış Farkı İş Emirleri:** NEW'de olmayan 85 iş emri (106 bölüm satırı); sarı "Muhasebe Açıklaması" sütunu.
+  - **730 Dağılım Farkı:** üç hesap için kural tutarı (direkt + endirekt × 720 payı) ↔ muhasebe tutarı (NEW birim × NEW çıkış), altında mizan masraf merkezi detayı.
+  - **Sorular:** 4 soru, sarı cevap hücreleri.
+- **Komutlar:**
+  ```bash
+  python FredericMaliyet/Tools/overheads_fark_raporu.py "Overheads Report-APP-30092026.xlsx" "Overheads Report-NEW-30092026.xlsx" mizan_eylul.csv "Overheads-Fark-Raporu-EYLUL-2026.xlsx"
+  ```
+- **Sonuç / doğrulama:** Çıkış farkı Fashion 227, Washing 45, Finishing 2.571 (toplam 2.843 = 311.814 − 308.971), tamamı listelenen iş emirlerinden. Bölüm maliyet farkları toplamı 0. Kesim +5.612 TL = üç 730 hesabındaki Kesim farkı (1.013 − 6 + 4.604). Formüller Python'da yeniden hesaplanıp doğrulandı; makinede LibreOffice yok, dosya `fullCalcOnLoad` ile kaydedildi (Excel açılışta hesaplar).
+- **Commit:** `614c2f2` — Overheads: APP-muhasebe fark raporu ureten betik
+
+## Kararlar
+- Rapor dosyası (`FredericMaliyet/Overheads-Fark-Raporu-EYLUL-2026.xlsx`) mali veri olduğu için repoya eklenmedi; sadece üreten betik push edildi.
