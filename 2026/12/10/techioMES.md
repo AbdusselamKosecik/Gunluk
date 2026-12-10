@@ -58,3 +58,42 @@ Dünkü paket (`c46e1dc`, Excel tipli hücre değişikliği `f441f44`) sahaya ku
 - Mevcut kesilmiş SZ'ler düzelmez: ilgili modeller yeniden kaydedilmeli ya da Sentez'den toplu
   güncelleme yapılmalı (Sentez kaynak tablosu belirlenmeli, kullanıcı kararı).
 - Yeni UI/API paketi sahaya kurulmalı (`bbe6ecd` Excel + bu commit).
+
+---
+
+## Devam (09:40) — Sentez'den toplu SZ güncellemesi (CANLI YAZMA, kullanıcı onaylı)
+
+### 3. Topoloji ve gerçek kaynak
+- **Bulgu:** 192.168.10.58 (SURMEVERIMLILIK) transactional replikasyon ABONESİ.
+  Yayıncı: `MERKEZANALIZ` = **192.168.1.69 / TechtsioMerkez**, yayın `Merkezz`
+  (`dbo.MSreplication_subscriptions`). Aynı sunucuda TechtsioMerkezTest de var.
+- Sentez kaynağı: `SentezLive.dbo.Erp_InventoryWorkStudy.StandartTime1` (dk), eşleşme
+  `Erp_Inventory.InventoryCode = Models.Code`, `Erp_Process.ProcessCode = Operations.Code`.
+- Desen: MES = `FLOOR(StandartTime1*60)` her satırda. Bu satırların `InsertedAt = 0001-01-01` →
+  yazan arayüz değil, InsertedAt doldurmayan harici bir aktarım. Bu repoda, 1.69 / 1.22 / 10.58
+  üzerindeki SP/job'larda bulunamadı → **aktarım hâlâ yeni rotaları kesiyor olabilir (açık)**.
+  (UI `parseInt` düzeltmesi `0bd5a7b` ayrıca geçerli, elle düzenlemeler için.)
+
+### 4. Toplu güncelleme
+- **Kullanıcı kararı:** "69'u güncelle" (yayıncı).
+- **Kapsam:** sadece aktif ve değeri birebir `FLOOR(Sentez*60)` olan satırlar; Sentez'de stok+proses
+  için birden fazla farklı değer varsa atla. Kuru çalıştırma: eşleşen 247.674, güncellenecek 191.260,
+  zaten doğru 33.710, farklı (dokunulmadı) 22.698, çok değerli atlanan 6.
+- **Dosyalar:** `sql/2026-12-10-techioMES/01_ModelRoutes_SZ_Sentezden.sql`, `02_ModelRoutes_SZ_geri_al.sql`
+- **Komut:**
+  ```bash
+  cd sql/2026-12-10-techioMES
+  sqlcmd -S 192.168.1.69 -d TechtsioMerkez -U sa -P *** -t 0 -b -i 01_ModelRoutes_SZ_Sentezden.sql
+  ```
+  İlk deneme derleme hatası (tablo değişkeni aynı DECLARE'de) → hiçbir şey çalışmadı, düzeltildi.
+  Çalışma 7 dk 12 sn, 20.000'lik parçalar.
+- **Yedek:** `TechtsioMerkez.dbo.ModelRoutes_SZ_Yedek_20261210` (1.69'da; Id, eski/yeni, eski UpdatedAt).
+- **Doğrulama:** 191.260 satırın tamamı yeni değerde. 10.58 replikada 578FAD08… = 63,816 sn.
+  `REPORT_F_YapilanIslerRaporu` (10.58) 2149-3065 / 5206 → **1,0636**.
+- **Commit:** `14f3332`
+
+## Açık kalanlar (güncel)
+- Harici aktarım (Sentez→ModelRoutes, InsertedAt=0001) bulunmalı; aksi halde yeni rotalar yine kesilir.
+- Geçmiş verimlilik/prim raporları güncel SZ ile yeniden hesaplanır (ModelRoutes canlı okunuyor).
+- Makinelerde o an yüklü kartların `CurrentDeviceList.StandartTime` değeri eski kalabilir.
+- 22.698 satır Sentez'den farklı (elle değiştirilmiş olabilir) — bilinçli dokunulmadı.
