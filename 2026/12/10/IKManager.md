@@ -49,3 +49,21 @@
 ## Açık kalanlar
 - İlk gönderim yalnız "Departmanlar" ile denenecek, sonra diğer bölümler.
 - `last_name` (BioTime'da görev metni) gönderimde boşaltılıyor; görev artık `position` alanında.
+
+### 3. "PDKS'ye gönder" 404 hatası
+- **Bulgu (canlı günlük `cikti.log`):**
+  - İlk gönderim: **392 başarılı, 19 hata**. Departman, görev, personel ve yeni personel bölümleri gitti.
+  - Sonraki iki deneme yalnız bu 19 kişiyi tekrar denediği için "0 başarılı, 19 hata" dedi.
+  - 19 hatanın hepsi `PATCH /personnel/api/employees/{id}/` → 404 `{"detail":"Bulunamadı."}`.
+- **Kök neden:**
+  - Bu 19 kişi BioTime'da işten ayrılmış: `status=100` ve `personnel_resign` kaydı var; ayrılma tarihleri 25.08 ile 08.12 arası.
+  - İK'da ise çıkış tarihi girilmemiş, aktif görünüyorlar.
+  - BioTime API ayrılmış personeli listelemediği için 404 dönüyor.
+- **Düzeltme:**
+  - `FarklarAsync`: PDKS'de pasif ya da istifa kaydı olan kişi güncellenmiyor; yeni bilgi türü `pdks_ayrilmis` (PDKS ayrılma tarihi ve son okuma) olarak gösteriliyor. `GonderAsync` bu türü göndermiyor.
+  - Pencerede "⚠ PDKS'de ayrılmış, İK'da aktif" bölümü eklendi (onay kutusu yok); İK'da çıkış tarihi girilmesi isteniyor.
+- **Doğrulama:** Yerelde önizlemede yalnız `pdks_ayrilmis` 19 kayıt kaldı; diğer farklar 0. Yani ilk gönderim gerçekten uygulanmış.
+- **Commit:** (bu tur). Canlıya yüklendi.
+
+## Açık kalanlar
+- 19 kişi için İK'ya çıkış tarihi girilecek (PDKS ayrılma tarihleri listede). Kişi geri döndüyse PDKS'de yeniden aktifleştirilecek.
