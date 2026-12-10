@@ -112,3 +112,32 @@
   - Yerel sunucudan (canlı veritabanı) `POST /api/puantaj/202612/hesapla` çalıştırıldı: 3.818 gün hesaplandı. Elle düzeltilen günler korunuyor.
   - 09.12: çalıştı 270 → 279, devamsız 109 → 101.
 - Kod değişikliği yok.
+
+### 7. Ad düzenleme, eşleştirmede "yok" diyenler, PDKS'den İK'ya alma
+- **İstek:**
+  1. Ad soyad düzenlenebilsin.
+  2. PDKS'ye gönderebilelim; eşleştirmede "yok" denenler gerçekte PDKS'de var.
+  3. PDKS'de olup İK'da olmayanlar seçilip alınabilsin.
+- **Kök neden (2):**
+  - Eşleşmeyen 8 kart, sicil numarası sonradan yeni bir çalışana verilmiş eski çalışanlara ait. Örnek: 000071 hem Shahd Amin Nasr (İK Id 4086) hem Walid Mamdouh (İK Id 496 → PDKS 4086) kartında.
+  - Bu kişiler PDKS'de eski kodlarıyla duruyor (4336, 5261, 5329, 5354, 5452, 5517, 5519) ve hepsi işten ayrılmış. Sabha (000132) PDKS'de hiç yok.
+  - `PdksGonderim` "yeni" türü, kodu PDKS'de dolu olan kişiyi sessizce atlıyordu; bu yüzden gönderilemiyorlardı.
+  - İK'da `SicilNo` için benzersizlik kısıtı yok; 8 mükerrer sicil var.
+- **Ne yapıldı:**
+  - **Ad:** `PersonelGirdisi.Ad` (isteğe bağlı) eklendi. PUT işlemi `Ad = ISNULL(NULLIF(@yeniAd,''), Ad)` ile adı güncelliyor; ad değişince Denetim'e "Ad değişti: eski → yeni" yazılıyor. Kartta alan "Ad soyad (Latin)" adıyla zorunlu ve düzenlenebilir.
+  - **Eşleştirme:**
+    - Eşleşmeyen kişi için `KodSahibi` (PDKS'de o sicil kimde) ve `Adaylar` döndürülüyor: ada göre en benzer 3 kişi.
+    - Benzerlik = ortak sözcük / kısa addaki sözcük sayısı. "el, al, abu, bin" gibi ek sözcükler sayılmıyor. En az %60 benzerlik ve 2 ortak sözcük gerekiyor; eşitlikte Jaccard'a göre sıralanıyor.
+    - `POST /api/personel/{id}/pdks-esle` ile elle eşleme yapılıyor; Denetim'e yazılıyor.
+  - **PDKS'den alma:** `POST /api/personel/pdks-al {ids}`. PDKS'deki ad, nickname, departman (`dept_code` → Departman.Kod), pozisyon adı (Görev), cinsiyet (M/F → E/K), doğum tarihi, işe giriş ve cep telefonuyla yeni İK kartı açılıyor ve `PdksId` bağlanıyor. Sicili veya PDKS kaydı İK'da zaten olan atlanıyor.
+  - **PDKS'ye gönder:** yeni bilgi türü `kod_cakisma` ("Sicili PDKS'de başka kişide"); gönderilmiyor.
+  - **Ön yüz:** eşleştirme sonucu artık `pdksEslestirmePencere`. Her kişi için aday seçimi ve "Eşle" düğmesi, "PDKS'de fazla" listesinde onay kutuları ve "Seçilenleri İK'ya al" düğmesi var.
+  - Test: `PdksAdBenzerligiTests`. Toplam 153 test geçti.
+- **Doğrulama (yerel sunucu, canlı veritabanı):** 7 kişinin ilk adayı doğru PDKS kaydı (çoğu %100); Sabha'ya aday çıkmıyor. "PDKS'ye gönder" penceresinde `kod_cakisma` = 8. Kart sayfasında ad alanı açık ve zorunlu.
+- Canlı veride eşleme ya da İK'ya alma yapılmadı; kullanıcıya bırakıldı.
+- **Commit:** `545e089`. Canlıya yüklendi; önceki sürüm `IKManager-20261210-1153` adıyla yedeklendi.
+
+## Açık kalanlar
+- 7 eski kartın eşlenip çıkış tarihlerinin girilmesi; Sabha'nın (000132) durumu.
+- PDKS'de olup İK'da olmayan 000378, 000379, 000380 ve 000383'ün İK'ya alınması. 117733 (Abdusselam) test kaydı; alınmayacak.
+- İK'da SicilNo benzersizliği: 8 mükerrer temizlendikten sonra benzersiz indeks eklenebilir.
