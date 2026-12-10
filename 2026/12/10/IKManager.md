@@ -13,3 +13,39 @@
 ## Açık kalanlar
 - Kilitsiz ayların puantajını yeniden hesaplat (İK ekranından).
 - Küçük inceleme notları: `kontrolpanosu/.superpowers/sdd/2026-12-09-vardiya-donem-gunluk-hedef/final-review.md` (olmayan VardiyaId → 500, bordro kilidi yalnız başlangıç ayı, denetim metninde molalar yok).
+# IKManager — 2026-12-10
+
+## Bağlam
+"PDKS'ye gönder" kullanılamıyordu: canlı ayarda `BioTimeApiKullanici` ve `BioTimeApiSifre` tanımlı değildi; pencere "API kullanıcısı tanımlı değil" uyarısı gösteriyordu. Kullanıcı BioTime API kullanıcısının kendisi için eklenmesini istedi.
+
+## Yapılanlar
+
+### 1. BioTime API kullanıcısı `ik_api`
+- **Önce yedek:** `C:\Yedek\zkbiotime_20261210_ik_api_oncesi.bak` (COPY_ONLY, CHECKSUM, VERIFYONLY geçerli).
+- **Ne yapıldı:**
+  - BioTime Django tabanlı. `auth_user` tablosuna, mevcut yöneticilerle aynı yapıda bir kullanıcı eklendi: `username=ik_api`, `is_superuser=1`, `is_staff=1`, `is_active=1`, id 3012.
+  - Şifre özeti `pbkdf2_sha256$390000$<tuz>$<hash>` biçiminde.
+  - `auth_user_profile` tablosuna da profil satırı eklendi (`preferences = {"need_set_protection_question": false}`).
+  - Şifre 24 karakter, rastgele üretildi ve yalnız sunucudaki `C:\Server\IKManager\appsettings.Production.json` dosyasına yazıldı. Ekrana, depoya ve günlüğe girmedi. Ayar dosyasının önceki hali `.20261210.bak` olarak saklandı.
+- **Karşılaşılan sorunlar:**
+  - sqlcmd `-Q` parametresinde çift tırnak bozuldu; `NCHAR(34)` ile aşıldı.
+  - `python -I` ortam değişkenlerini yok saydığı için Türkçe çıktıda karakter kodlaması hatası verdi.
+  - Ağ yolu ters eğik çizgi yüzünden bulunamadı.
+  - Bu yüzden şifre iki kez yeniden üretilip `UPDATE` ile güncellendi.
+- **API bulgusu:**
+  - `jwt-api-token-auth/` token veriyor, ama `Authorization: JWT` başlığıyla istekler 401 dönüyor.
+  - `api-token-auth/` + `Authorization: Token` çalışıyor.
+  - Yanıtlar `{"count", "msg", "code", "data"}` biçiminde.
+  - Zararsız deneme: `PATCH /personnel/api/departments/2/` (aynı adla) 200 döndü.
+- **Ek bulgu:** BioTime'da `nickname` alanı Arapça adı, `last_name` alanı ise görevi tutuyor.
+
+### 2. `PdksGonderim.cs` düzeltmeleri
+- Kimlik doğrulama önce Token, sonra JWT.
+- 200 ile gelen `code≠0` ve HTML yanıtları hata sayılıyor.
+- Arapça ad `nickname` alanına gönderiliyor ve önizlemede fark olarak görünüyor.
+- Önizleme sonucu: departman 1, görev 36, personel 369 (Arapça ad farkı 90), yeni 4.
+- **Commit:** `5dbb9c6`. Canlıya yüklendi; önceki sürüm `IKManager-20261210-0935` adıyla yedeklendi. Servis yeni ayarla başladı.
+
+## Açık kalanlar
+- İlk gönderim yalnız "Departmanlar" ile denenecek, sonra diğer bölümler.
+- `last_name` (BioTime'da görev metni) gönderimde boşaltılıyor; görev artık `position` alanında.
