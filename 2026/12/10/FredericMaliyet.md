@@ -75,3 +75,16 @@ toplamları eşitlemişti ama iş emri başına dağıtım muhasebeciden farklı
 
 ## Kararlar
 - Rapor dosyası (`FredericMaliyet/Overheads-Fark-Raporu-EYLUL-2026.xlsx`) mali veri olduğu için repoya eklenmedi; sadece üreten betik push edildi.
+
+---
+
+## Ek iş (aynı gün): Exe çıkarıldı
+- **Neden:** Yeni dağıtım modeli (commit `3a4ead3`) kullanıcılara verilecek.
+- **Ne yapıldı:** Yerel `Properties/PublishProfiles/FolderProfile.pubxml` (Release, win-x64, SelfContained=false, PublishSingleFile=true) ile yayınlandı. Bu profildeki `PublishSingleFile=true` değişikliği kullanıcının yerel değişikliği; commit edilmedi.
+- **Komutlar:**
+  ```bash
+  cd FredericMaliyet && dotnet publish FredericMaliyet.csproj -p:PublishProfile=FolderProfile
+  # dagitim paketi: exe + SNI dll
+  Compress-Archive FredericMaliyet.exe, Microsoft.Data.SqlClient.SNI.dll -> FredericMaliyet-20261210.zip
+  ```
+- **Sonuç:** `bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet.exe` (~35 MB), yanında `Microsoft.Data.SqlClient.SNI.dll` gerekli. Zip: `FredericMaliyet-20261210.zip` (~12.6 MB). Hedef makinede .NET 9 Desktop Runtime kurulu olmalı. Derleme 0 hata; exe bu makinede GUI ile açılıp denenmedi.
