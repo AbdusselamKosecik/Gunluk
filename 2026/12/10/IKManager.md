@@ -141,3 +141,28 @@
 - 7 eski kartın eşlenip çıkış tarihlerinin girilmesi; Sabha'nın (000132) durumu.
 - PDKS'de olup İK'da olmayan 000378, 000379, 000380 ve 000383'ün İK'ya alınması. 117733 (Abdusselam) test kaydı; alınmayacak.
 - İK'da SicilNo benzersizliği: 8 mükerrer temizlendikten sonra benzersiz indeks eklenebilir.
+
+### 8. DENDATA dosyasını içe aktarma (sonra geri alındı)
+- **İstek:** Tüm personeli silip masaüstündeki DENDATA dosyasından yeniden almak.
+- **Dosya:** `OneDrive\Masaüstü\DENDATA_Employee_Information_Transfer_Template.xlsx`, 26.11 tarihli, 348 kişi, sicil 000001–000363.
+- **Neden silme yapılmadı:**
+  - Personele bağlı veriler: 380 sözleşme, 380 ücret geçmişi satırı, 367 aylık girdi, 353 dosya, 3.414 izin hakedişi, 26.537 puantaj günü, 374 PDKS eşlemesi.
+  - Dosyada olmayan 16 yeni çalışan var.
+  - Kullanıcıya soruldu, "silmeden üzerine yaz" seçildi.
+- **Yapılanlar:**
+  1. Yedek: `C:\Yedek\IKManager_20261210_dendata_oncesi.bak` (COPY_ONLY, CHECKSUM, VERIFYONLY geçerli).
+  2. Yerel sunucudan (canlı veritabanı) `POST /api/dendata/ice-aktar`: 0 yeni, 72 güncellenen, 276 değişmeyen, 1 sözleşme kaydı, 0 hata. Şablonda olmayan 34 kişi.
+  3. Yedek `IKManager_dendata_oncesi` adıyla geçici veritabanına açıldı ve alan alan karşılaştırıldı. Sonuç: 26.11 dosyası, 03.12 maaş tablosu düzeltmelerini eskiye çevirmişti:
+     - Sigorta durumu 39 kişide değişmişti (35 yok → aktif, 4 aktif → yok).
+     - Ödeme şekli 38 kişide değişmişti (33 banka → nakit).
+     - Sözleşme türü 15 kişide belirsiz → deneme olmuştu.
+     - 000277'nin ücreti 7.500 → 6.100'e düşmüş, bugün tarihli yeni "değişiklik" sözleşmesi (Id 381) ve ücret geçmişi satırı (Id 742) eklenmişti.
+     - 9 görev adı değişmişti.
+  4. **Geri alındı:**
+     - UcretGecmisi 742 ve Sozlesme 381 silindi.
+     - 15 sözleşme ve 72 kart, yedekteki değerlere döndürüldü (dinamik `UPDATE`, oluşturulan ve hesaplanan sütunlar hariç).
+     - Denetim'e not düşüldü.
+     - Kontrol: yalnız `GecerliBas` (sistem zamanı) farkı kaldı; sözleşme ve ücret satır sayıları 380 / 380.
+  5. Geçici veritabanı silindi; yedek dosyası duruyor.
+- **Ders:** DENDATA içe aktarmanın, maaş tablosundan daha eski bir dosyayla çalıştırılması sigorta ve ödeme bilgisini bozar. Kalıcı çözüm için önizleme ve tarih uyarısı önerildi.
+- Kod değişikliği yok.
