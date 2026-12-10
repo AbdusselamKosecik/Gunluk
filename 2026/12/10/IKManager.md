@@ -166,3 +166,37 @@
   5. Geçici veritabanı silindi; yedek dosyası duruyor.
 - **Ders:** DENDATA içe aktarmanın, maaş tablosundan daha eski bir dosyayla çalıştırılması sigorta ve ödeme bilgisini bozar. Kalıcı çözüm için önizleme ve tarih uyarısı önerildi.
 - Kod değişikliği yok.
+
+### 9. Tüm personeli silip DENDATA'dan yeniden yükleme
+- **Karar (kullanıcı, iki kez onaylandı):** Önce "koda göre güncelle", ardından "hepsini sil ve yükle". Kaybolacaklar soruda tek tek sayıldı ve kullanıcı "Evet, hepsini sil ve yükle" seçti.
+- **Yedek:** `C:\Yedek\IKManager_20261210_silme_oncesi.bak` (VERIFYONLY geçerli). Geri dönüş yalnız bu yedekten mümkün.
+- **Silme (tek transaction, `sil.sql`):**
+  - Denetim, GuvenlikKayit ve Referans.ReferansPersonelId'de personel bağlantısı NULL yapıldı; kayıtlar korundu.
+  - Silinen tablolar:
+    - Dosya ve DosyaIcerik
+    - Borc ve BorcKesinti
+    - Tutanak ve TutanakKesinti
+    - BordroSatir ve taslak Bordro (202611, 202612)
+    - UcretGecmisi ve Sozlesme
+    - AylikGirdi, AylikKalem, PersonelKalem, PersonelBelge
+    - Egitim, Referans, IkameKapama
+    - Izin, IzinAcilis, IzinHakedis, IzinSilinen, SaatlikIzin
+    - TelafiHareket
+    - SoforErisim, SoforMesai, SoforKonum
+    - VardiyaAtama, Puantaj, Personel
+  - Temporal tablolarda (Personel, Sozlesme, UcretGecmisi, PersonelBelge, PersonelKalem) silinen satırlar `tarihce` şemasında kaldı.
+- **Yükleme (yerel sunucu, canlı veritabanı):**
+  - `POST /api/dendata/ice-aktar`: 348 yeni kart, 348 sözleşme, 0 hata.
+  - PDKS eşleştirme: 348 kişinin hepsi bağlı (içe aktarma PACS koduyla bağladı); PDKS'de olup İK'da kartı olmayan 24 kişi.
+  - Puantaj: 202610 (10.571 gün), 202611 (10.440 gün), 202612 (3.480 gün).
+  - İzin hakedişi 202601–202612 için çalıştırıldı (202612: 348 kişi, 588,75 gün).
+- **Sonuç:**
+  - 348 personel, hepsi PDKS'li, departmanı boş olan yok, mükerrer sicil yok.
+  - Sigortalı 344, banka ile ödenen 250 (dosyadaki değerler).
+- **PDKS'de olup İK'da olmayan 24 kişi:** 000016, 000334, 000344, 000364–000375, 000377 (büşra, test), 000378, 000379, 000380, 000382, 000383, 001111 (büşra, test), 117733 (Abdusselam, test), 381 (doaa). Bunlar "PDKS eşleştir › Seçilenleri İK'ya al" ile alınabilir.
+- Kod değişikliği yok.
+
+## Açık kalanlar
+- 24 PDKS kişisinden gerçek çalışanların (test kayıtları hariç) İK'ya alınması; ücret ve sigorta bilgilerinin girilmesi.
+- Kasım bordrosunun yeniden hesaplanması; Kasım maaş tablosu içe aktarması (AylikGirdi ve sigorta düzeltmeleri) gerekirse yeniden yapılmalı.
+- DENDATA içe aktarma eşlemesi önce milli kimliğe bakıyor; kullanıcı "koda göre" istedi. Silip yükleme yapıldığı için bu tur fark etmedi; ileride sicil öncelikli eşleme düşünülebilir.
