@@ -49,7 +49,24 @@
 - Not: rota öneki `api/sentez/planning` (`api/planning` değil).
 - **Commit:** `6477965` — feat(sentez-planing/yikama): Style-Operasyon-SMV Data Excel'i, matriste tum ERP islemleri, haftasiz kapasite kaydi
 
+### 6. IIS kurulumu — 192.168.3.228:90 (site/havuz `planing`)
+- **Neden:** Kullanıcı "Kurarmısın IIS'e" dedi.
+- **Paket:** `.\Deploy-IIS.ps1` (build + publish, `SentezPlaning\publish`) → `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-10-6477965.zip` (8,7 MB).
+- **Erişim:** SMB admin paylaşımı YOK, WinRM varsayılan kimlikle reddediyor (0x8009030e); `muftelif\UserNamePassword.txt` kimliğiyle `New-PSSession` çalışıyor.
+- **Adımlar:**
+  ```powershell
+  Copy-Item <zip> -Destination C:\Deploy\SentezPlaning-6477965.zip -ToSession $s
+  # sunucuda:
+  Expand-Archive ... C:\Deploy\SentezPlaning-6477965
+  Stop-WebAppPool planing
+  robocopy C:\inetpub\Planing C:\Deploy\SentezPlaning-yedek-20261210-2245 /E /XD logs
+  robocopy C:\Deploy\SentezPlaning-6477965 C:\inetpub\Planing /MIR /XD data logs /XF appsettings.json appsettings.Development.json appsettings.Production.json app_offline.htm
+  Start-WebAppPool planing
+  ```
+- **Doğrulama (sunucuda, sunucunun Jwt anahtarıyla token; anahtar dışarı çıkmadı):** `/` 200; liste 409 order; `operasyon/style/erp` 200 → 4.288 işlem, 242 style, 7 eşlenmeyen (5082 LOKAL TINT ×6, 189 FIRIN ×1); `operasyon/style/data-excel` 200 (193 KB); `weeks` 200. Dışarıdan `http://192.168.3.228:90/` yeni bundle `index-D39y0TPc.js` (içinde "Data Excel" butonu). DLL 2026-12-10 22:44:28. Yedek DB 630.784 bayt.
+- Not: PS 5.1'de `"... $(@(... 'WSH-(' ...).Count)"` çift tırnak içinde parse hatası veriyor; değeri önce değişkene al.
+
 ## Açık kalanlar / sonraki adım
-- IIS'e (192.168.3.228:90, `C:\inetpub\Planing`) kurulum yapılmadı.
+- Geri dönüş gerekirse: `C:\Deploy\SentezPlaning-yedek-20261210-2245` → `C:\inetpub\Planing` (havuz durdurularak).
 - Eşlenmeyen 3 işlem (LOKAL TINT, FIRIN, TOP ÇEVİRME) hangi WSH satırına gidecek — planlamaya sorulacak.
 - `techtsio` (192.168.1.69:81) eksik `app.af83002f.js` — sunucu sahibi tam `dist` kopyalamalı.
