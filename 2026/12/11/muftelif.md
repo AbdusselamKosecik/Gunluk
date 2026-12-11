@@ -157,7 +157,16 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Pantolon: Zip 112, Button 78. Şort: Button 8, Zip 1. Etek: Zip 1. Gömlek: boş 6, Zip 1 (fermuarlı gömlek). Ceket: boş 1.
   - 396/396 test.
 - **Commit:** `f53df99`
-- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-f53df99.zip` (web değişmedi, -SkipWebBuild). Kurulum onayı bekleniyor.
+- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-f53df99.zip` (web değişmedi, -SkipWebBuild).
+- **IIS kurulumu (14:12):**
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1412`.
+  - DLL 14:10:34; havuz Started; DB 630.784 bayt.
+  - `/` 200, bundle `index-zUeQlO91.js`.
+- **Sunucuda doğrulama (canlı liste):**
+  - 5117 → LASER FOR POSITION 7 sa. LASER 1.507,3 sa. Lazer TOPLAM 1.514,4 sa.
+  - Data Excel 200 (202.565 bayt), 303 satır. A–H başlıkları doğru, WSH bloğu I'dan başlıyor.
+  - Müşteri: COH 178, AGO 125.
+  - Fly: Pantolon Zip 135 / Button 94; Şort Button 35 / Zip 18; Etek Zip 2; Gömlek ve Ceket boş (15 ve 4).
 
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
