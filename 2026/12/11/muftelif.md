@@ -233,13 +233,27 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1448`.
   - Sunucu `/` 200 dönüyor ve yeni bundle'ı veriyor.
 
+### 12. 5063 HAVA İLE AÇMA → WSH-OPEN GRINDING W/AIR
+- **İstek:** Planlama: "BASIC GRINDING'den çıkarıp OPEN GRINDING W/AIR'e bağlaman lazım."
+- **Kural:**
+  - Eşleme ada göre: adında `HAVA ILE ACMA` ya da `HAVA ACMA` geçen işlem OPEN GRINDING W/AIR'e gider.
+  - Bu kontrol YIPRATMA kuralından önce yapılıyor.
+  - 59xx "Hava Açma" gibi yeni açılacak işlemler de aynı satıra düşer.
+  - Satırın "boş kalır" yorumları güncellendi.
+- **Test:** 410/410.
+- **Commit:** `1e1cf71`
+- **Kurulum:** yedek `C:\Deploy\SentezPlaning-yedek-20261211-1459`.
+- **Sunucuda doğrulama:**
+  - 5063 → OPEN GRINDING W/AIR, 7 sa.
+  - Yıpratma satırları: DESTROY 1.349,7 · BASIC 752,6 · OPEN GRINDING 7 · Cut of Hem scissor 259,1.
+  - Toplam 2.368,4 sa (TOTAL GRINDING = bölüm toplamı).
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
 
 ## Açık kalanlar / sonraki adım
 - PP SPONGE kadrosu girilmeli (şu an 0 kişi; yük % hesaplanmıyor).
-- 5063 HAVA İLE AÇMA → OPEN GRINDING W/AIR mı? Planlamaya sorulacak.
 - Lazer, Zımpara, Kılçık ve Yıpratma'da sarı grup bölümün tamamını kapsıyor. Bu yüzden grup toplamı ile bölüm toplamı aynı yükü tekrarlıyor (kapasite kaynakları farklı). Kaldırılsın mı, sorulacak.
 - 3 style'ın kartında marka girilmemiş (`2361-1664`, `2361-3090`, `2361B-3090`). ERP'de doldurulmalı.
 - Geri dönüş: `C:\Deploy\SentezPlaning-yedek-20261211-1343` → `C:\inetpub\Planing` (havuz durdurularak).
