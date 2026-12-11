@@ -168,6 +168,22 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Müşteri: COH 178, AGO 125.
   - Fly: Pantolon Zip 135 / Button 94; Şort Button 35 / Zip 18; Etek Zip 2; Gömlek ve Ceket boş (15 ve 4).
 
+### 8. Data Excel: "WSH-PP SPRAY" başlığı "PP SPRAY" oldu
+- **İstek:** Planlama: "Başlıklarda WSH-PP SPRAY yerine PP SPRAY olacak."
+- **Ne değişti:** Yalnız Excel'de görünen ad değişti (`StyleDataExport.BaslikAdlari` + `Baslik()`). Değişen yerler:
+  - şablon bloğunun başlığı,
+  - ERP bloğunun 8. satırı.
+- **Ne değişmedi:** İç etiket `WSH-PP SPRAY` aynı kaldı (katalog, kadro ve SMV anahtarı). Şablon v85 de WSH-PP SPRAY yazıyor.
+- **Test:** +1 test, toplam 397/397.
+- **Commit:** `e4cf628`
+- **Kurulum:**
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1422`.
+  - DLL 14:22:34; havuz Started.
+- **Doğrulama (sunucu Excel'i):**
+  - Başlıkta "PP SPRAY" var.
+  - ERP bloğunda 39 işlemin 8. satırı "PP SPRAY".
+  - "WSH-PP SPRAY" hiçbir yerde kalmadı.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
