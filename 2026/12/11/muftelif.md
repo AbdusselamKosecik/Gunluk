@@ -134,6 +134,31 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
     - 5030 KILÇIK SÖKME'nin bölümü Islak İşlem, ama REMOVE TACKING'e düşüyor.
     - Eşlenmeyen işlemler: 189 FIRIN ve 5082 LOKAL TINT (ikisi de 0 sa).
 
+### 7. Planlama maili: sürme eşlemesi, Data kolonları, 5117
+- **Sürme işlemleri:** Listelenen 29 işlemin hepsi zaten WSH-PP SPRAY'e düşüyor. Yeni açılacaklar da üç kuralla otomatik gelir:
+  1. Adında SÜRME geçiyorsa PP SPRAY'e düşer.
+  2. Adında KİRLETME ya da YOĞUNLUK geçiyorsa PP SPRAY'e düşer.
+  3. Adı tutmasa da rotada `UD_IslemBolumu = PP Sürme` ise PP SPRAY'e düşer.
+  - İstisna: adında LAZER geçen işlem önce WSH-LASER'a düşer, çünkü o kural daha önce bakılıyor.
+  - Testlerle sabitlendi (`Surme_ve_kirletme_islemleri_PP_SPRAY_e_duser`).
+- **Data sayfası yeni yerleşim:**
+  - E=CUSTOMER (AGO/COH), F=BRAND, G=PRODUCT GROUP, H=FLY. WSH bloğu I'dan başlıyor (`SablonIlkKolon=9`).
+  - CUSTOMER: markada AGOLDE geçiyorsa AGO, CITIZENS geçiyorsa COH. Marka boşsa kod 'A' ile başlıyorsa AGO, değilse COH. Tanınmayan marka olduğu gibi yazılır.
+  - FLY: ZipFly ise "Zip fly". Değilse grup Pantolon/Şort/Etek/Tulum/Bermuda ise "Button fly". Diğerlerinde boş.
+  - ATTACH FRONT hücresindeki "Zip fly" kaldırıldı, hücre yeniden X.
+- **5117 → WSH-LASER FOR POSITION:**
+  - `YikamaOzetEsleme.KodEsleme` (koda göre istisna) eklendi.
+  - `Esle(..., processCode)` opsiyonel parametresi eklendi.
+  - Kodu ileten yerler: ErpOperasyon.ProcessCode, StyleErpIslemleri, yük hesabı.
+  - 5199-x LAZER YIPRATMA WSH-LASER'da kaldı.
+- **Doğrulama (yerel API, canlı DB, 258 order):**
+  - 5117: LASER FOR POSITION 6,9 sa + LASER 797,3 sa = 804,2 sa (eski LASER toplamı, kayıp yok).
+  - Data: 208 satır. COH 112, AGO 96.
+  - Pantolon: Zip 112, Button 78. Şort: Button 8, Zip 1. Etek: Zip 1. Gömlek: boş 6, Zip 1 (fermuarlı gömlek). Ceket: boş 1.
+  - 396/396 test.
+- **Commit:** `f53df99`
+- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-f53df99.zip` (web değişmedi, -SkipWebBuild). Kurulum onayı bekleniyor.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
