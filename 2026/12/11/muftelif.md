@@ -58,25 +58,36 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
 - **Sonuç:** 379/379 test geçti. Canlı SQL denenemedi (ağ kapalı).
 - **Commit:** `57427f5`: feat(sentez-planing/yikama): Data Excel'de fermuarli modelde "Zip fly"
 
-### 3. Deploy paketi (kurulmadı)
-- `.\Deploy-IIS.ps1 -SkipWebBuild` çalıştırıldı (web değişmedi, dünkü dist).
-- `Compress-Archive publish\*` ile paket üretildi: `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-57427f5.zip` (9.1 MB; 1fcc130 paketi silindi).
-- Kurulum dünkü tarifle yapılacak (bkz. `2026/12/10/muftelif.md` §6):
-  1. WinRM oturumu açılır; kimlik `UserNamePassword.txt` dosyasından okunur.
-  2. Paket `Copy-Item -ToSession` ile kopyalanır.
-  3. `Stop-WebAppPool planing`.
-  4. Robocopy ile yedek alınır.
-  5. Robocopy `/MIR` ile kopyalanır; `/XD data logs` ve appsettings hariç tutulur.
-  6. `Start-WebAppPool planing`.
+### 3. Canlı SQL kontrolü + IsDeleted filtresi
+- Ağ geldi (13:40).
+- `Erp_RecipeItem`'da `IsDeleted` ve `InUse` kolonları VAR.
+- Fermuar grubunda 10.687 reçete satırı ve 3.817 model var; hepsi `IsDeleted=0`, `InUse=1`.
+- Yine de `ISNULL(ri.IsDeleted,0)=0` filtresi eklendi.
+- **Commit:** `6febdc4`: fix(sentez-planing/yikama): Zip fly sorgusunda silinmis recete satiri sayilmaz (379/379)
+
+### 4. IIS kurulumu: 192.168.3.228:90 (`planing`)
+- Paket: `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-6febdc4.zip`.
+  - `Deploy-IIS.ps1 -SkipWebBuild` ile üretildi; web dünden beri değişmedi.
+  - Eski paketler silindi.
+- Kurulum dünkü tarifle yapıldı (`2026/12/10/muftelif.md` §6): WinRM, `Copy-Item -ToSession`, Stop, yedek, robocopy `/MIR` (exit 3 = normal), Start.
+- Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1343`.
+- DLL 13:43:08; havuz Started; DB 630.784 bayt (dokunulmadı).
+- **Doğrulama:**
+  - Token sunucuda, sunucunun Jwt anahtarıyla üretildi (10 dk).
+  - `/` 200. `operasyon/style/data-excel` 200 (199.531 bayt).
+  - Excel `C:\Deploy\data-check.xlsx` olarak sunucuya da kaydedildi.
+  - Başlık A–G: Style, FIT, WASH, New--C/O, BRAND, GROUP NAME, WSH-DYE. Şablon bloğu G'de kaldı.
+  - 303 satır.
+  - Marka: CITIZENS OF HUMANITY 175, AGOLDE 125.
+    - Boş 3: `2361-1664`, `2361-3090`, `2361B-3090`. Bu kartlarda ERP'de MarkId yok.
+  - Grup: Pantolon 229, Şort 53, Gömlek 15, Ceket 4, Etek 2. Boş yok.
+  - WSH- ATTACH FRONT: Zip fly 155, X 12, boş 136.
 
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
 
 ## Açık kalanlar / sonraki adım
-- Ağ gelince:
-  - Paketi 192.168.3.228:90'a kur.
-  - `data-excel` ucunu indir ve kontrol et:
-  - E/F dolu mu (marka boş gelen style sayısı)?
-  - "Zip fly" sayısı mantıklı mı? Şablonda 638 satırın 267'si zip fly.
+- 3 style'ın kartında marka girilmemiş (`2361-1664`, `2361-3090`, `2361B-3090`). ERP'de doldurulmalı.
+- Geri dönüş: `C:\Deploy\SentezPlaning-yedek-20261211-1343` → `C:\inetpub\Planing` (havuz durdurularak).
 - LOKAL TINT / FIRIN / TOP ÇEVİRME hangi WSH satırına eşlenecek, planlamaya sorulacak (dünden).
