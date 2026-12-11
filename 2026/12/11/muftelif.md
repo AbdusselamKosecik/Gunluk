@@ -184,6 +184,16 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - ERP bloğunda 39 işlemin 8. satırı "PP SPRAY".
   - "WSH-PP SPRAY" hiçbir yerde kalmadı.
 
+### 9. Kod kod kaynak dökümü (rota / etüt) — bilgi, kod değişikliği yok
+- **İstek:** Kullanıcı "kod kod göster; şunun altında bu var, bu rotadan geliyor, bu etütten geliyor" dedi.
+- **Kaynak:** sunucudaki `operasyon/style/erp` ucu (her satır = style × ERP işlemi, `kaynak` alanıyla).
+- **Çıktı:** `X:\Gitlab\fredericTr\Yikama-Kod-Kaynak-2026-12-11.md`. Her WSH satırı için tablo: kod, ad, SS, rotadan gelen style sayısı, etütten gelen style sayısı, dk aralığı, bölüm.
+- **Gözlemler:**
+  - Islak işlemler, lazer, zımpara, eskitme ve kılçık sökme rotadan geliyor.
+  - 52xx sürme/kirletme, 5100-x tutturma, 5354-1, 5401-1, 5402-1 ve 53xx kılçık detayları etütten geliyor.
+  - Kılçık 50xx işlemleri ikisinden de geliyor (rota+etüt). Aynı style'da işlem iki tarafta varsa rotadaki sayılıyor.
+  - **5063 YIPRATMALARI HAVA İLE AÇMA** şu an BASIC GRINDING'e düşüyor. Şablondaki boş **WSH-OPEN GRINDING W/AIR** satırının karşılığı olabilir; planlamaya sorulacak.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
