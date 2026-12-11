@@ -194,11 +194,42 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Kılçık 50xx işlemleri ikisinden de geliyor (rota+etüt). Aynı style'da işlem iki tarafta varsa rotadaki sayılıyor.
   - **5063 YIPRATMALARI HAVA İLE AÇMA** şu an BASIC GRINDING'e düşüyor. Şablondaki boş **WSH-OPEN GRINDING W/AIR** satırının karşılığı olabilir; planlamaya sorulacak.
 
+### 10. PP SPONGE satırı: 52xx sürme serisi, ayrı kadro
+- **İstek:** Planlama, etütten gelen 52xx sürme/kirletme listesi için şunu dedi: "bunlar PP SPONGE olacak, ayrı bir yerde görünecek".
+  - Kapasite soruldu, cevap: **ayrı kadro**.
+- **Kural (`YikamaOzetEsleme.PpSponge`):**
+  - Kodu `52` ile başlayan VE adında SÜRME, KİRLETME ya da YOĞUNLUK geçen işlem → `WSH-PP SPONGE`.
+  - Bu kontrol KİRLETME ve LAZER kurallarından önce yapılıyor.
+  - Kapsananlar: 5201-xx…5205-xx katalog kodları ve 5206…5221.
+  - Hariç: 5200 ESKİTME (→ DESTROY) ve 5293-1 TORBA KAPAMA.
+  - Klasik PP PP SPRAY'de kalıyor: 5049, 5051, 5052, 5104, 5107–5109, 5096, 5098, 5135.
+  - 59xx "PP Sürme Ön" gibi yeni genel kodlar da PP SPRAY'e düşüyor.
+- **Yeni satır:**
+  - `Satirlar` içine `new(85, "WSH-PP SPONGE", BolumPP)` eklendi.
+  - `SablonGrup` içine tek üyeli grup eklendi: varsayılan **0 kişi**, normal mesai. Gerçek sayı Yıkama Kadrosu'ndan girilecek.
+  - PP Sürme bölümünde artık 2 satır var, bu yüzden "PP Sürme — TOPLAM" yeniden görünüyor (tek satır kuralı gereği).
+- **Katalog:**
+  - `OperasyonStore.SablonGoc4` (meta `operasyon.sablon-2026-12-11`): katalogda olmayan tohum satırlarını bir kez ekliyor.
+  - `TOHUM_OPERASYON_SAYISI` 22 → 23 (`ArayuzSozlukTests` bu sayıyı nöbette tutuyor).
+- **Excel:** Data başlığı "PP SPONGE" (`BaslikAdlari`).
+- **Test:** 406/406. Eşleme tablosu testi eklendi; 52xx sürme ve hariç tutulanlar ayrı ayrı sınanıyor.
+- **Commit:** `2e8ead0`
+- **Kurulum:**
+  - Tam build, bundle `index-DQ1ksmbu.js`.
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1440`.
+- **Sunucuda doğrulama:**
+  - PP SPRAY 2.792,1 + PP SPONGE 7.287,9 = 10.080 sa. Önceki PP SPRAY 10.080,1 sa, yani kayıp yok.
+  - PP SPONGE'a 29 işlem düşüyor; planlamanın listesindeki 29 işlemle birebir aynı.
+  - PP SPRAY'de 10 işlem var.
+  - Eşlenmeyen yalnız FIRIN ve LOKAL TINT.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
 
 ## Açık kalanlar / sonraki adım
+- PP SPONGE kadrosu girilmeli (şu an 0 kişi; yük % hesaplanmıyor).
+- 5063 HAVA İLE AÇMA → OPEN GRINDING W/AIR mı? Planlamaya sorulacak.
 - Lazer, Zımpara, Kılçık ve Yıpratma'da sarı grup bölümün tamamını kapsıyor. Bu yüzden grup toplamı ile bölüm toplamı aynı yükü tekrarlıyor (kapasite kaynakları farklı). Kaldırılsın mı, sorulacak.
 - 3 style'ın kartında marka girilmemiş (`2361-1664`, `2361-3090`, `2361B-3090`). ERP'de doldurulmalı.
 - Geri dönüş: `C:\Deploy\SentezPlaning-yedek-20261211-1343` → `C:\inetpub\Planing` (havuz durdurularak).
