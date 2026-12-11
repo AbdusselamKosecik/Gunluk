@@ -83,11 +83,47 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Grup: Pantolon 229, Şort 53, Gömlek 15, Ceket 4, Etek 2. Boş yok.
   - WSH- ATTACH FRONT: Zip fly 155, X 12, boş 136.
 
+### 5. Yıkama özeti: tek satırı toplayan TOPLAM satırları kaldırıldı
+- **İstek:** "Yıkama özeti operasyon × hafta'da tek satırlarda toplamlarını kaldıralım."
+  - Soruldu, seçilen anlam: tek üyeli toplam satırları.
+  - Operasyon satırlarındaki Toplam sütunu DEĞİL.
+- **Önce:**
+  - WSH-PP SPRAY üç kez aynı sayıyla görünüyordu: satır, sarı grup toplamı, "PP Sürme — TOPLAM".
+  - WSH-POTASSIUM'un da tek üyeli grup toplamı vardı.
+- **Kural:**
+  1. Tek üyeli kapasite grubu (`SablonGrup.Gruplar` içinde `Uyeler.Count==1`) için ayrı satır yok.
+     - Kadro, müsait saat, günlük saat, kapasite ve yük % operasyon satırına `with` ile taşınır.
+     - Satıra `TekUyeliGrup=true` yazılır.
+     - Bu yüzden `YikamaOzetSatirDto` class'tan record'a çevrildi.
+  2. Tek satırlı bölüm (bugün yalnız PP Sürme) için "— TOPLAM" satırı eklenmez.
+     - Satırın grup kapasitesi yoksa bölüm (parametre) kapasitesi satıra taşınır.
+     - PP SPRAY'de kadro kapasitesi kalır; PP bölüm parametre kapasitesi ekranda artık yok.
+- **Çıktılar:**
+  - `PlanningExport` (Yıkama Özet sayfası): kapasite/yük % alt satırları, kapasitesi olan tek satırda da yazılır.
+  - `YikamaPlanExport` "KAPASİTE GRUPLARI": `GrupToplam || TekUyeliGrup`. 8 grup aynen duruyor.
+  - Ekran (`YikamaOzetTablo.tsx`): alt satırın koşulu `kapasiteSaat.length > 0`.
+- **Doğrulama:**
+  - Yerel API canlı DB'ye bağlandı (258 order, 10 hafta).
+  - POTASSIUM ve PP SPRAY tek satır geldi (tek-grup, kişi 6, 270 sa).
+  - "PP Sürme — TOPLAM" yok. Plan çıktısında 8 kapasite grubu var.
+  - Testler 379/379; tsc temiz.
+  - Servis DB'ye bağlı olduğu için bu kural birim testle kapsanmıyor.
+- **Gruplama açıklaması (kullanıcı sordu):** iki seviye var.
+  - **Bölüm** (gri): 7 kapasite bölümü (`YikamaOzetEsleme.Satirlar.Bolum`). Kapasite Parametreler'den gelir.
+  - **Şablon kapasite grubu** (sarı): v85 Weekly Capacity satır 53–87 (`SablonGrup.Gruplar`). Kapasite Yıkama Kadrosu'ndan gelir.
+  - ERP işlemi bir WSH satırına önce adıyla, sonra bölümüyle eşlenir (`YikamaOzetEsleme.Esle`).
+- **Commit:** `ca60f2f`
+- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-11-ca60f2f.zip`.
+  - Tam build (web dahil), bundle `index-zUeQlO91.js`.
+  - Henüz sunucuya kurulmadı.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
 
 ## Açık kalanlar / sonraki adım
+- `ca60f2f` paketi sunucuya kurulacak (kullanıcı onayı bekleniyor).
+- Lazer, Zımpara, Kılçık ve Yıpratma'da sarı grup bölümün tamamını kapsıyor. Bu yüzden grup toplamı ile bölüm toplamı aynı yükü tekrarlıyor (kapasite kaynakları farklı). Kaldırılsın mı, sorulacak.
 - 3 style'ın kartında marka girilmemiş (`2361-1664`, `2361-3090`, `2361B-3090`). ERP'de doldurulmalı.
 - Geri dönüş: `C:\Deploy\SentezPlaning-yedek-20261211-1343` → `C:\inetpub\Planing` (havuz durdurularak).
 - LOKAL TINT / FIRIN / TOP ÇEVİRME hangi WSH satırına eşlenecek, planlamaya sorulacak (dünden).
