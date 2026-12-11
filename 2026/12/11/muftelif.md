@@ -223,6 +223,16 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - PP SPRAY'de 10 işlem var.
   - Eşlenmeyen yalnız FIRIN ve LOKAL TINT.
 
+### 11. Yıkama Özeti kartı yukarı alındı
+- **İstek:** "Yıkama Özeti'ni bir üste alabilir misin?"
+- **Ne yapıldı:** `web/src/pages/PlanningPage.tsx` içinde "Yıkama Özeti (Operasyon × Hafta)" kartı, "Haftalık Yük (Kapasite Kullanımı)" kartının üstüne taşındı. Yalnız kartların sırası değişti.
+- **Kontrol:** tsc temiz.
+- **Commit:** `505cbf6`
+- **Kurulum:**
+  - Tam build, bundle `index-Cgwg6iD_.js`.
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1448`.
+  - Sunucu `/` 200 dönüyor ve yeni bundle'ı veriyor.
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
