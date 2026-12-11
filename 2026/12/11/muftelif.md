@@ -248,6 +248,53 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Yıpratma satırları: DESTROY 1.349,7 · BASIC 752,6 · OPEN GRINDING 7 · Cut of Hem scissor 259,1.
   - Toplam 2.368,4 sa (TOTAL GRINDING = bölüm toplamı).
 
+### 13. "YIKAMA ÇALIŞMA.xlsx" sistemden üretiliyor
+- **İstek:** "YIKAMA ÇALIŞMA.xlsx'i çıkaracak şekilde yapabilir misin?" Dosya: `muftelif\YIKAMA ÇALIŞMA.xlsx`, metot mühendisliğinin elle tuttuğu etüt çalışması.
+- **Dosyanın sayfaları:**
+  - SÜRME OPERASYONLARI ORT. SMV
+  - SÜRME PİVOT
+  - SÜRME SMV (1.000 satır)
+  - ESKİTME-YIPRATMA SMV
+  - KILÇIK ÇAKMA-TEMZİLEME SMV
+  - LAZER SMV
+  - OPERASYONLAR
+- **ERP ile karşılaştırma (canlı):**
+  - SMV (H) = `Erp_InventoryWorkStudy.StandartTime1`. Dolu 701 satırın 662'sinde birebir aynı.
+  - Kronometre STANDART ZAMAN (G), ETÜT TARİHİ, STATUS, REÇETE ve ANALİZ TARİHİ ERP'de YOK.
+  - SENTEZ GİRİŞ = `InsertedAt`.
+  - ERP'deki 52xx etütlerinin yarısından fazlası varsayılan değer taşıyor: 0,7546 → 905 kayıt, 0,75 → 390 kayıt.
+- **Kullanıcı kararları:**
+  - Veri ERP'den üretilecek; elle tutulan sütunlar boş kalacak.
+  - Kapsam tüm etüt kayıtları; tarih filtresi var.
+- **Kod:**
+  - `YikamaCalisma.cs` (DB'siz): sayfa ayrımı (`SayfaOf`), `VarsayilanMi`, `Ortalamalar`, `PivotKur`, `KodSirasi`.
+  - `YikamaCalismaExport.cs`: aynı sayfa ve sütun düzeni. Ek sütun "SMV KAYNAĞI" (Varsayılan satırlar turuncu).
+  - `PlanningSql.CalismaEtutleri` (@from/@to, InsertedAt) ve `WashingIslemleri`.
+  - `PlanningService.YikamaCalismaExcelAsync`.
+  - `GET yikama-calisma-excel?from&to`: iki uç da dahil; to < from ise 400.
+  - Ön yüz: "Yıkama Çalışma" butonu ve tarih aralığı penceresi.
+  - `YikamaOzetEsleme.Normalize` artık internal.
+- **Sayfa kuralı:**
+  - SÜRME: 52xx sürme, kirletme, yoğunluk.
+  - KILÇIK: kılçık, ip bağlama, tutturma (dosyada 5354-1 ve 5100-1 de bu sayfada).
+  - ESKİTME-YIPRATMA: eskitme, yıpratma, hava ile açma, destroy.
+  - LAZER: adında lazer geçenler (lazer yıpratma dahil).
+- **Ortalama ve pivot:** varsayılan değerler sayılmıyor. Ölçülmüş kayıt yoksa "Belirlenmedi".
+- **Test:** +24 test, toplam 433/433. tsc temiz; ESLint'in eski iki hatası değişmedi.
+- **Doğrulama:**
+  - Yerel API + canlı DB: 1,7 sn, 150 KB.
+  - Sürme 2.476 kayıt (1.292 varsayılan / 1.184 ölçülmüş), eskitme-yıpratma 46, kılçık 197, lazer 15.
+  - Ters tarih aralığı 400 dönüyor.
+- **Ortalamalar dosyadakinden farklı:** sistem ERP'deki SMV'den hesaplıyor, dosya kronometre değerinden.
+  - 5206-1: 0,9936 (sistem) / 0,9122 (dosya). 5207-1: 1,0617 / 0,947. 5212-1: 2,0874 / 1,3482.
+  - Dosyadaki ortalama değerler (0,9122, 0,947 …) etüdü olmayan modellere de yazılmış. Bu kayıtlar ölçülmüşten ayırt edilemiyor.
+- **Commit:** `9107261`
+- **Kurulum:**
+  - Bundle `index-DGIR-m30.js`.
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1512`.
+  - Sunucuda `yikama-calisma-excel` 200 dönüyor (150 KB).
+- **Not:** `YIKAMA ÇALIŞMA.xlsx` repoya eklenmedi (kullanıcı verisi).
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
