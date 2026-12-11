@@ -295,6 +295,16 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Sunucuda `yikama-calisma-excel` 200 dönüyor (150 KB).
 - **Not:** `YIKAMA ÇALIŞMA.xlsx` repoya eklenmedi (kullanıcı verisi).
 
+### 14. YIKAMA ÇALIŞMA planlamadan kaldırıldı → timecraft
+- **Karar:** Kullanıcı "timecraft'a yapmamız lazım" dedi. Sorulduğunda "planlamadan kaldır" seçti.
+- **Neden:** Etüt verisi (kronometre, status, reçete, tarihler) timecraft'ta. Bkz. `2026/12/11/timecraft.md`.
+- **Komut:** `git revert --no-commit 9107261`; 9 dosya geri alındı, 707 satır silindi.
+- **Test:** 410/410; tsc temiz.
+- **Commit:** `5da0a25`
+- **Kurulum:**
+  - Yedek `C:\Deploy\SentezPlaning-yedek-20261211-1532`.
+  - Bundle `index-Cgwg6iD_.js`, yani 505cbf6 ile aynı (buton yok).
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
