@@ -117,12 +117,28 @@ Dün (2026-12-10) SentezPlaning'e Style-Operasyon-SMV "Data Excel"i eklendi ve I
   - Tam build (web dahil), bundle `index-zUeQlO91.js`.
   - Henüz sunucuya kurulmadı.
 
+### 6. `ca60f2f` IIS'e kuruldu + key ağacı
+- **Kurulum:** dünkü tarifle yapıldı.
+  - Yedek: `C:\Deploy\SentezPlaning-yedek-20261211-1358`.
+  - DLL 13:57:34; havuz Started; DB 630.784 bayt.
+  - `/` 200, bundle `index-zUeQlO91.js`.
+  - `yikama-ozet`: 35 satır, 11 hafta.
+    - WSH-POTASSIUM ve WSH-PP SPRAY `tekUyeliGrup=true`.
+    - "PP Sürme — TOPLAM" yok.
+- **Key ağacı:** kullanıcı "hangi key'in altında hangi key'ler var" diye sordu.
+  - Canlı `yikama-ozet.operasyonlar` verisinden çıkarıldı.
+  - Hiyerarşi: Bölüm → Grup → WSH → ERP işlemi.
+  - Dosya: `X:\Gitlab\fredericTr\Yikama-Key-Agaci-2026-12-11.md`.
+  - Dikkat çekenler:
+    - 5221-x KİRLETME işlemlerinin bölümü boş, ama PP SPRAY'e düşüyor.
+    - 5030 KILÇIK SÖKME'nin bölümü Islak İşlem, ama REMOVE TACKING'e düşüyor.
+    - Eşlenmeyen işlemler: 189 FIRIN ve 5082 LOKAL TINT (ikisi de 0 sa).
+
 ## Kararlar
 - Marka için `UD_Mark` değil `MarkId -> Erp_Mark` kullanıldı.
 - Yeni kolonlar E/F'ye yazıldı; şablon kolonları kaydırılmadı.
 
 ## Açık kalanlar / sonraki adım
-- `ca60f2f` paketi sunucuya kurulacak (kullanıcı onayı bekleniyor).
 - Lazer, Zımpara, Kılçık ve Yıpratma'da sarı grup bölümün tamamını kapsıyor. Bu yüzden grup toplamı ile bölüm toplamı aynı yükü tekrarlıyor (kapasite kaynakları farklı). Kaldırılsın mı, sorulacak.
 - 3 style'ın kartında marka girilmemiş (`2361-1664`, `2361-3090`, `2361B-3090`). ERP'de doldurulmalı.
 - Geri dönüş: `C:\Deploy\SentezPlaning-yedek-20261211-1343` → `C:\inetpub\Planing` (havuz durdurularak).
