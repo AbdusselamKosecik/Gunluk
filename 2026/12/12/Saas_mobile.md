@@ -1,0 +1,44 @@
+# Saas_mobile — 2026-12-12
+
+## Bağlam
+Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone'da çalıştırmak, splash ve logo eklemek, App Store paketi hazırlamak.
+
+## Yapılanlar
+
+### 1. Expo Go ile çalıştırma
+- **Neden:** ilk kez telefonda görmek.
+- **Ne yapıldı:** tarayıcıda boş ekran gelir (web hedefi yok, `react-native-web` kurulu değil). iOS Expo Go, CLI'da da aynı Expo hesabıyla (`tekbirsoft`) giriş ister.
+- **Komutlar:**
+  ```bash
+  npx expo login --browser
+  npx expo start --go --port 8081   # telefonda exp://<bilgisayar-ip>:8081
+  ```
+
+### 2. Mac'te yerel iOS derlemesi (EAS'sız)
+- **Neden:** EAS kotası ve sırası olmadan build almak.
+- **Ne yapıldı:** MacBook'a Tailscale + SSH anahtarıyla bağlanıldı; Node 24 kuruldu (SDK 58 en az 22.13 ister, varsayılan Node 20 korundu). Kaynak `git archive` ile `~/vuo-build/Saas_mobile` klasörüne kopyalandı.
+- **Komutlar (Mac):**
+  ```bash
+  brew install node@24
+  export PATH=/opt/homebrew/opt/node@24/bin:/opt/homebrew/bin:$PATH LANG=en_US.UTF-8
+  npm ci && npx expo prebuild --platform ios --clean
+  echo 'export NODE_BINARY=/opt/homebrew/opt/node@24/bin/node' > ios/.xcode.env.local
+  open ios/VuoApp.xcworkspace
+  ```
+- **Tuzaklar:** `.xcodeproj` açılırsa yüzlerce `EXConstants.modulemap not found` hatası çıkar, `.xcworkspace` açılmalı. SSH'tan imzalama `errSecInternalComponent` verir; Run ve Archive Mac'in başında yapılır.
+- **Sonuç:** VuoApp 1.0.0 (1) iPhone 12'ye kuruldu.
+
+### 3. Splash, logo ve mağaza ayarları
+- **Neden:** Expo şablon görselleri duruyordu; App Store paketi DEV'e bağlanmamalı.
+- **Ne yapıldı:** logo `Saas_erp/src/frontend/src/assets/icons/logo-fav.svg` + `logo-text.svg`'den `sharp` ile üretildi (zemin `#064745`, V `#ffae0a`, yazı beyaz). iOS splash V + VUO, Android splash yalnız V (daire maske). Simge saydamlıksız.
+- **Dokunulan dosyalar:** `app.json`, `.env.production`, `src/app/login.tsx`, `assets/*`, `package.json`, `package-lock.json`, `README.md`
+- **Doğrulama:** typecheck temiz, 13 test geçti, expo-doctor 20/20, simülatörde splash ve giriş ekranı görüldü, Release paketinde yalnız `https://app.vuo.app` var.
+- **Commit:** `1617453` — feat: VUO logolu splash ve uygulama simgesi, magaza paketi canli sunucuya baglanir
+
+## Kararlar
+- Apple ekibi: bireysel üyelik `Z66MP49554` (`app.json` → `ios.appleTeamId`), üyelik Mart 2027'de bitiyor.
+- Release paketleri canlıya (`.env.production`), geliştirme DEV'e bağlanır.
+
+## Açık kalanlar / sonraki adım
+- Mac'te Xcode: Product → Archive → Distribute App (henüz yapılmadı).
+- App Store Connect: uygulama kaydı, gizlilik politikası adresi, destek adresi, ekran görüntüleri (iPad dahil, `supportsTablet: true`), inceleme için demo hesap.
