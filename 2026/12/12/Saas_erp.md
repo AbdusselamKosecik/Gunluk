@@ -48,13 +48,19 @@
 - **Sonuç:** `pull_rc` 0, `up_rc` 0; 257 migration uygulanmış, stok 10904 / kullanıcı 8 / emir 2 aynı; giriş ekranı tarayıcıda hatasız. Canlıda oturum açılarak deneme yapılmadı.
 - **Geri dönüş:** yedeği geri yükle + eski imaj (büyük olasılıkla `1.0.1.245`). Yalnız imajı geri almak yetmez.
 
+### 7. Eski sayfa sorunu ve canlı 1.0.2.545 (22:20)
+- **Neden:** Kullanıcı canlıyı eski görüyordu. Sunucu günceldi (20:50'de `1.0.2.544` çıkmıştı); `index.html` `Cache-Control` olmadan sunulduğu için tarayıcı ağustostaki sayfayı önbellekten gösteriyordu.
+- **Ne yapıldı:** `src/frontend/nginx.conf` kök konumuna `Cache-Control: no-cache`; testi `nginx-conf.test.ts`; Yenilikler maddesi. Actions `49011579023` yeşil, DEV `pull_rc` 0.
+- **Yayın:** `git push origin 9f7df86af:refs/heads/prod` (ileri sarma, 12e673be8'den), DEV imajı canlı etikete taşındı, yedek `~/prod-backups/vuo-20261212-pre-1.0.2.545.dump`, webhook `1.0.2.545`.
+- **Sonuç:** `pull_rc` 0; canlı ve DEV aynı derlemeyi sunuyor, 258 migration, stok 10904.
+- **Commit:** `9f7df86af`
+
 ## Kararlar
 - Kart kodu 8-12 karakter: eski 8 karakterli RFID kartlar çalışmaya devam eder. RFID'de ilk 8 karakter, barkodda tamamı.
 - Tek kart tablosu, tipli hedef sütunları ve CHECK kısıtları. Tür ve hedef sonradan değişmez.
 - Demet üretimi emir başına `pg_advisory_xact_lock` ile; demet numarası yeniden kullanılmaz.
 
 ## Açık kalanlar / sonraki adım
-- Mobil bildirim commit'leri (`ca749138f`, `104f86e59`) canlıda yok; kontrolden geçince ayrıca çıkarılacak.
 - `api.vuo.app` 404 dönüyor (`api-dev` de öyle); muhtemel neden imajda `curl` olmadığı için sağlık kontrolünün düşmesi.
 - GitHub Actions limiti doldu (kullanıcı bildirdi): sonraki DEV yayını bu bilgisayardan elle derlenip gönderilecek, sürüm 542'den büyük olmalı.
 - Canlı veri alımı (kiracı cihazın API anahtarından), sayım, Android uygulaması, etiket basımı, bant kapatma ve arıza kartları.
