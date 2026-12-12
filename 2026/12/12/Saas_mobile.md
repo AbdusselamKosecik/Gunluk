@@ -101,3 +101,11 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 ## 11. İlk gerçek push (21:44)
 - iPhone canlıda kaydoldu (ios, 1.0.0). Expo'ya doğrudan gönderilen deneme bildiriminin bileti ve teslim makbuzu `ok`: Expo'daki APNs anahtarı geçerli, Apple bildirimi kabul etti. Ekranda göründüğünü kullanıcı teyit edecek.
 - **Açık:** uygulamanın kendi akışı (onaysız stok fişi → onay yetkilisine push → dokununca fiş) canlıda denenmedi. App Store paketi (Archive), iPhone-only ve satıcı adı kararları bekliyor.
+
+## 12. Mağaza hazırlığı (21:50)
+- **Karar:** ilk sürüm yalnız iPhone (`supportsTablet: false`, Mac'teki projede `TARGETED_DEVICE_FAMILY = 1`). Sahibi "Apple'da yayınlayalım" dedi; iPad sorusuna ayrıca cevap vermedi, önerilen seçildi.
+- **APK:** EAS `apk` profili, build `3d482441-3d16-4f31-9cd5-f66c93bf8919`; imza anahtarı Expo'da üretildi. Pakette yalnız `https://app.vuo.app`, Firebase ayarı ve `app.vuo.mobile` doğrulandı. Telefonda denenmedi. Kopya: masaüstü `VuoApp-1.0.0.apk`. SHA-256 `f4d02f8a828b6e76f7e624529a314b94c063b3c6d8a6864192aef13731fe5b90`.
+- **iOS arşivi alınamadı:** Mac ekranı kilitli; `~/vuo-build/archive.sh` Terminal'de çalıştırılacak (SSH'tan imza olmuyor). Mac'te Apple Distribution sertifikası var.
+- **İnceleme hesabı:** `app_test@vuo.app`, canlıda açıldı (şifre kaydedilmedi).
+- **Metinler:** `Saas_mobile/docs/magaza.md`; gizlilik politikası taslak, yayınlanmadı.
+- **Açık:** App Store Connect girişi, uygulama kaydı, gizlilik sayfası, ekran görüntüleri, gönderim; APK'nın nereden dağıtılacağı.
