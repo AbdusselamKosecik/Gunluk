@@ -50,3 +50,11 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 ## Açık kalanlar / sonraki adım
 - Mac'te Xcode: Product → Archive → Distribute App (henüz yapılmadı).
 - App Store Connect: uygulama kaydı, gizlilik politikası adresi, destek adresi, ekran görüntüleri (iPad dahil, `supportsTablet: true`), inceleme için demo hesap.
+
+## Ertelenenler (kullanıcı: "sonra ayarlarız", 19:23)
+- **Canlı SSL zinciri (yapılmadı):** `app.vuo.app` ve `api.vuo.app` (.59) yalnız yaprak sertifikayı gönderiyor; `app-dev`, `www`, `cdn`, `vuo.app` tam zincir gönderiyor. Yeni sertifika gerekmiyor. Android yayınından önce düzeltilmeli.
+  - Tarif: yaprak `.crt` + `http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt` (DER → PEM) birleştirilir, sunucuda `.crt` yerine bu dosya gösterilir, `.key` aynı kalır. DEV'deki aynı düzeltme: `2026/10/25/Saas_erp.md` madde 14. Birleşik dosya yerelde üretildi, `openssl verify` OK (geçici klasörde, kalıcı değil).
+  - `*.vuo.app` 27 Ocak 2027'de bitiyor; Ocak başında yenilenmeli.
+- **`a@a.com` e-posta onayı (yapılmadı):** panelde `/admin` → firma → üye satırı → "E-posta Onay Durumu" → Onaylı (süper admin gerekir). Hangi sunucuda olduğu doğrulanmadı.
+- **Karar:** mobil uygulama `app.vuo.app`'e bağlı kalıyor.
+- **App Store:** Mac'te Product → Archive → Distribute App kullanıcıda. Arşivden önce iki karar bekliyor: yalnız iPhone mu (`supportsTablet: false`), satıcı adı kişisel mi.
