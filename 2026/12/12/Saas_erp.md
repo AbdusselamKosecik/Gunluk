@@ -34,12 +34,28 @@
 - **Komut:** `curl http://217.131.14.57:56806/abdusselam.kosecik/1.0.2.542`
 - **Sonuç:** `pull_rc` 0, `up_rc` 0; yeni uçlar 404 yerine 401 dönüyor, arayüz 12 Aralık derlemesi.
 
+### 6. Canlı yayın: app.vuo.app 1.0.2.542 (20:40)
+- **Neden:** Kullanıcı istedi. Canlı 14 Ağustos sürümündeydi, 219 migration bekliyordu.
+- **Prova:** Canlı `vuo` veritabanının kopyası yerelde, dışa kapalı docker ağında (`--internal`) postgis 18 + redis ile açıldı; imaj canlıdaki ayar dosyasının yapısıyla (sırlar sahte) başlatıldı. 219 migration geçti, açılış 10 sn, satır kaybı yok, kaldırılan tek tablo boştu (`inventory.InventoryReceiptSerialCard`). `OpenTelemetry:Endpoint` boşsa API açılışta düşüyor; canlıda dolu.
+- **Yedek:** servis sunucusu (100.109.159.58) `~/prod-backups/vuo-20261212-pre-1.0.2.542.dump` ve `vuoapp_hangfire-20261212.dump`.
+- **Sunucu ayarı (.59 `~/prod`, yedekleri `*.bak-20261212`):** `appsettings.json` içine `ConnectionStrings:Migrations` (doğrudan primary, 15433) eklendi; compose'taki eski `nginx.conf` bağlaması kaldırıldı, imajdaki ayar geçerli (SignalR WebSocket, robots).
+- **Komutlar:**
+  ```bash
+  docker buildx imagetools create -t tekbirsoft/vuoapp-api:1.0.2.542 -t tekbirsoft/vuoapp-api:latest tekbirsoft/vuoapp-api-dev:1.0.2.542
+  docker buildx imagetools create -t tekbirsoft/vuoapp-spa:1.0.2.542 -t tekbirsoft/vuoapp-spa:latest tekbirsoft/vuoapp-spa-dev:1.0.2.542
+  curl http://217.131.14.59:56806/abdusselam.kosecik/1.0.2.542
+  ```
+- **Sonuç:** `pull_rc` 0, `up_rc` 0; 257 migration uygulanmış, stok 10904 / kullanıcı 8 / emir 2 aynı; giriş ekranı tarayıcıda hatasız. Canlıda oturum açılarak deneme yapılmadı.
+- **Geri dönüş:** yedeği geri yükle + eski imaj (büyük olasılıkla `1.0.1.245`). Yalnız imajı geri almak yetmez.
+
 ## Kararlar
 - Kart kodu 8-12 karakter: eski 8 karakterli RFID kartlar çalışmaya devam eder. RFID'de ilk 8 karakter, barkodda tamamı.
 - Tek kart tablosu, tipli hedef sütunları ve CHECK kısıtları. Tür ve hedef sonradan değişmez.
 - Demet üretimi emir başına `pg_advisory_xact_lock` ile; demet numarası yeniden kullanılmaz.
 
 ## Açık kalanlar / sonraki adım
+- Mobil bildirim commit'leri (`ca749138f`, `104f86e59`) canlıda yok; kontrolden geçince ayrıca çıkarılacak.
+- `api.vuo.app` 404 dönüyor (`api-dev` de öyle); muhtemel neden imajda `curl` olmadığı için sağlık kontrolünün düşmesi.
 - GitHub Actions limiti doldu (kullanıcı bildirdi): sonraki DEV yayını bu bilgisayardan elle derlenip gönderilecek, sürüm 542'den büyük olmalı.
 - Canlı veri alımı (kiracı cihazın API anahtarından), sayım, Android uygulaması, etiket basımı, bant kapatma ve arıza kartları.
 - 9 dilde ekran metinleri İngilizce.
