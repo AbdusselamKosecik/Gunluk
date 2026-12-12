@@ -83,3 +83,7 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 ## 8. Telefona uzaktan kurulum (20:29)
 - SSH'tan `xcodebuild` imzalayamıyor, ama Mac'te açık olan Xcode `osascript` ile sürülünce imzalıyor: `VuoApp.xcworkspace` → `active run destination` = iPhone → `run`.
 - **Sonuç:** push'lu sürüm (DEV'e bağlı, `aps-environment: development`) iPhone 12'ye kuruldu ve çalıştığı görüldü. Push henüz denenmedi; DEV yayını (`104f86e59`) sürüyor.
+
+## 9. Karar: yalnız canlı (kullanıcı, 20:30: "app.vuo dan gidelim", "devi kullanma")
+- Mac'teki `ios/.xcode.env.local` artık yalnız `NODE_BINARY` içeriyor; Run ve Archive ikisi de `https://app.vuo.app` (bölüm 7'deki Run → DEV ayarı kaldırıldı). Yeni derlemenin paketinde yalnız canlı adresi var; Xcode'dan telefona gönderildi, ama telefon kilitli olduğundan açıldığı doğrulanamadı.
+- **Push'un önündeki engel canlı sürüm:** `origin/prod` 20 Ekim (`12e673be8`), dev'den 539+ commit ve 148 migration geride. Stok fişi onay bildirimi (`OnInventoryReceiptEvents`) orada hiç yok, yani yalnız push commit'ini taşımak onay bildirimini getirmez; tam yayın gerekir. Canlıya yayın için tanımlı pipeline/runbook yok. Kullanıcı onayı bekleniyor.
