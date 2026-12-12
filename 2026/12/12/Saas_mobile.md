@@ -116,3 +116,8 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **Gizlilik sayfası:** `Saas_erp` `6b0d2c5a6` — `/gizlilik`, derlemede üretilen statik HTML (`mobile-privacy-static.ts`, `vite.config.js`). Taslakta olmayan giriş IP'si eklendi (`RefreshToken.CreatedByIp`). Web derlemesi başarılı, 4022 test geçti; `src/features/landing` ESLint kapsamı dışında. DEV derlemesi 49021530552.
 - **Karar:** yalnız Türkiye, çünkü arayüz Türkçe; AB satıcı beyanı ve Çin belgeleri gerekmiyor.
 - **Açık:** sayfanın canlıya alınması; Mac kilidi → arşiv ve yükleme; inceleme hesabının şifresi (sahibi girer); ekran görüntüleri; son onayla gönderim.
+
+## 14. Gizlilik sayfası canlıda (23:56)
+- **Ne yapıldı:** `prod` dalı `6b0d2c5a6`'ya ilerletildi; yalnız `vuoapp-spa` 1.0.2.546 canlıya alındı (`imagetools create` ile DEV imajından). API 1.0.2.545'te kaldı, yeniden başlamadı; migration yok.
+- **Sonuç:** pull_rc 0, up_rc 0; `/`, `/tanitim`, `/gizlilik`, `/auth/login` 200; cihaz ucu 401.
+- **Geri dönüş:** `vuoapp-spa:1.0.2.545`'i `latest` yapıp webhook'u çağırmak.
