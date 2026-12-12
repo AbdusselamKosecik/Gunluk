@@ -25,7 +25,7 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
   echo 'export NODE_BINARY=/opt/homebrew/opt/node@24/bin/node' > ios/.xcode.env.local
   open ios/VuoApp.xcworkspace
   ```
-- **Tuzaklar:** `.xcodeproj` açılırsa yüzlerce `EXConstants.modulemap not found` hatası çıkar, `.xcworkspace` açılmalı. SSH'tan imzalama `errSecInternalComponent` verir; Run ve Archive Mac'in başında yapılır.
+- **Tuzaklar:** `.xcodeproj` açılırsa yüzlerce `EXConstants.modulemap not found` hatası çıkar, `.xcworkspace` açılmalı. SSH'tan imzalama `errSecInternalComponent` verir; Run ve Archive Mac'in başında yapılır. `prebuild --clean` Run ayarını Debug'a döndürür; telefonda "No script URL provided" hatası çıkar (Metro yok). Her prebuild sonrası Product → Scheme → Edit Scheme → Run → Release seçilmeli.
 - **Sonuç:** VuoApp 1.0.0 (1) iPhone 12'ye kuruldu.
 
 ### 3. Splash, logo ve mağaza ayarları
