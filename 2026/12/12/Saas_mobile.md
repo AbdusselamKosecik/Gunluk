@@ -87,3 +87,13 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 ## 9. Karar: yalnız canlı (kullanıcı, 20:30: "app.vuo dan gidelim", "devi kullanma")
 - Mac'teki `ios/.xcode.env.local` artık yalnız `NODE_BINARY` içeriyor; Run ve Archive ikisi de `https://app.vuo.app` (bölüm 7'deki Run → DEV ayarı kaldırıldı). Yeni derlemenin paketinde yalnız canlı adresi var; Xcode'dan telefona gönderildi, ama telefon kilitli olduğundan açıldığı doğrulanamadı.
 - **Push'un önündeki engel canlı sürüm:** `origin/prod` 20 Ekim (`12e673be8`), dev'den 539+ commit ve 148 migration geride. Stok fişi onay bildirimi (`OnInventoryReceiptEvents`) orada hiç yok, yani yalnız push commit'ini taşımak onay bildirimini getirmez; tam yayın gerekir. Canlıya yayın için tanımlı pipeline/runbook yok. Kullanıcı onayı bekleniyor.
+
+## 10. Push canlıya çıktı + canlı SSL düzeldi (20:51, kullanıcı: "yapsana sen")
+- **Düzeltme:** bölüm 9'daki "539 commit, 148 migration" artık geçerli değildi; başka bir oturum 20:40'ta canlıyı 1.0.2.542'ye çıkarmış (bkz. `Saas_erp.md` madde 6). Fark yalnız push commit'leri (`ca749138f`, `104f86e59`) ve tek migration'dı.
+- **Yedek:** servis sunucusu `~/prod-backups/vuo-20261212-pre-1.0.2.544.dump`, `vuoapp_hangfire-20261212-pre-1.0.2.544.dump` (içerik listesi okundu; geri yükleme denenmedi).
+- **Ön deneme:** `DeviceToken` upsert'i `vuo_dev` üzerinde BEGIN…ROLLBACK ile çalıştı; 544 DEV'de migration dahil açıldı.
+- **SSL (.59 `~/prod`):** `certs/vuo_app.fullchain.crt` = mevcut yaprak + Sectigo DV R36; `traefik-local-tls.yml` certFile buna çevrildi (yedek `traefik-local-tls.yml.bak-20261212`). Traefik yeniden başlatmadan aldı. app ve api.vuo.app doğrulama 0 (ok).
+- **Yayın:** `docker buildx imagetools create` ile `-dev:1.0.2.544` → `tekbirsoft/vuoapp-{api,spa}:1.0.2.544` + `latest`; `curl http://217.131.14.59:56806/abdusselam.kosecik/1.0.2.544`.
+- **Sonuç:** pull_rc 0, up_rc 0, ~30 sn kesinti; 258 migration, kullanıcı 8 aynı; `POST notifications/devices` 404 → 401; ana sayfa 200. Canlıda oturum açılarak deneme yapılmadı.
+- **Geri dönüş:** eski imaj `1.0.2.542`'yi `latest` yapıp webhook'u çağırmak yeter (yeni tablo eski sürümü bozmaz).
+- **Açık:** telefonun ilk kaydı ve ilk gerçek push (telefon kilitliydi).
