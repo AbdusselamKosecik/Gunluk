@@ -79,3 +79,7 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **Repo (`43604ea`):** `google-services.json`, `android.googleServicesFile`, `eas.json` (eas-cli bunsuz çalışmıyor).
 - **Mac:** `~/vuo-build/Saas_mobile` güncel. `ios/.xcode.env.local` içinde `ACTION != install` ise `EXPO_PUBLIC_API_URL=https://app-dev.vuo.app`: **▶ Run → DEV, Archive → canlı**. İkisi de imzasız derlenip paketteki adresten doğrulandı. `prebuild --clean` bu dosyayı siler, yeniden yazılmalı; Run şeması da Release'e alınmalı.
 - **DEV yayını ilk denemede durdu:** yeni hata kodu `Admin.ImpersonationBlocked` web hata kataloğunda yoktu (yalnız backend kapısı çalıştırılmıştı). `node scripts/extract-api-errors.mjs --write` + tr/en çeviri ile düzeltildi; `verify.sh frontend` rc=0 (4019 test). Ders: backend'e hata kodu eklenince frontend kapısı da çalıştırılmalı.
+
+## 8. Telefona uzaktan kurulum (20:29)
+- SSH'tan `xcodebuild` imzalayamıyor, ama Mac'te açık olan Xcode `osascript` ile sürülünce imzalıyor: `VuoApp.xcworkspace` → `active run destination` = iPhone → `run`.
+- **Sonuç:** push'lu sürüm (DEV'e bağlı, `aps-environment: development`) iPhone 12'ye kuruldu ve çalıştığı görüldü. Push henüz denenmedi; DEV yayını (`104f86e59`) sürüyor.
