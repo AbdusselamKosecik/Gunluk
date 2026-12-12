@@ -21,8 +21,13 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - **Belirti:** Sahibi: telefonda fişler geliyor, Bildirimler ekranı hata veriyor. Bildirime dokununca da fiş açılmıyordu (tek bildirim aynı uçtan filtreyle çekiliyor).
 - **Kök neden:** `GetNotifications.cs` önce `NotificationResult`'a projeksiyon yapıp sonra Gridify uyguluyordu; `orderBy=createdAt desc` ve `filter=id=` SQL'e çevrilemiyor, 500. Web bu parametreleri göndermediği için fark edilmemiş.
 - **Çözüm:** filtre ve sıralama entity üzerinde, projeksiyon en sonda (`GetCurrentAccounts` deseni). `GetNotificationsPostgresTests` (gerçek PostgreSQL): önce 3/4 kırmızı, sonra 4/4 yeşil. Uygulama paketi değişmiyor, yalnız sunucu.
-- **Commit:** `Saas_erp` dev, "fix(notifications): bildirim listesi sıralama ve filtreyle 500 vermiyor". Canlıya alınması bekliyor.
+- **Commit:** `Saas_erp` dev, "fix(notifications): bildirim listesi sıralama ve filtreyle 500 vermiyor". Canlıda: 1.0.2.547 (01:29, sahibinin onayıyla; migration yok, önce yedek alındı, API ~25 sn'de döndü). Simülatörde Bildirimler ekranı canlıya karşı hatasız açıldı.
+
+### 5. iOS build 2 ve ekran görüntüleri
+- Bildirimler başlığındaki kesilen yazı "Tümü okundu" oldu, `buildNumber` 2 (`Saas_mobile` `d04d13f`). `~/vuo-build/store.sh` = archive + export + upload. Build 2 yüklendi ve sürüme bağlandı.
+- Görüntüler iPhone 17 Pro Max simülatöründen `simctl` ile (ekranlar `vuoapp://approvals`, `vuoapp://receipt/<id>` bağlantılarıyla açıldı). App Store Connect ana boyut olarak 1206x2622 istiyor; 1320x2868 görüntüler bu boyuta küçültüldü. Yüklenen 3 görüntü: onaylar, fiş, ana sayfa.
 
 ## Açık kalanlar
-- Simülatörde (iPhone 17 Pro Max, iOS 26.3) girişi sahibi yapacak → ekran görüntüleri → son onayla incelemeye gönderim.
+- İncelemeye gönderim: sahibinin son onayı.
+- Sahibi telefonda Bildirimler ekranını ve bildirime dokununca fişin açıldığını teyit edecek.
 - APK dağıtım yeri.
