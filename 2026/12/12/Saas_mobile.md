@@ -97,3 +97,7 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **Sonuç:** pull_rc 0, up_rc 0, ~30 sn kesinti; 258 migration, kullanıcı 8 aynı; `POST notifications/devices` 404 → 401; ana sayfa 200. Canlıda oturum açılarak deneme yapılmadı.
 - **Geri dönüş:** eski imaj `1.0.2.542`'yi `latest` yapıp webhook'u çağırmak yeter (yeni tablo eski sürümü bozmaz).
 - **Açık:** telefonun ilk kaydı ve ilk gerçek push (telefon kilitliydi).
+
+## 11. İlk gerçek push (21:44)
+- iPhone canlıda kaydoldu (ios, 1.0.0). Expo'ya doğrudan gönderilen deneme bildiriminin bileti ve teslim makbuzu `ok`: Expo'daki APNs anahtarı geçerli, Apple bildirimi kabul etti. Ekranda göründüğünü kullanıcı teyit edecek.
+- **Açık:** uygulamanın kendi akışı (onaysız stok fişi → onay yetkilisine push → dokununca fiş) canlıda denenmedi. App Store paketi (Archive), iPhone-only ve satıcı adı kararları bekliyor.
