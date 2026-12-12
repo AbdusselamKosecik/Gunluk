@@ -28,13 +28,19 @@
 - **Doğrulama:** Atılacak Postgres + Redis ile yerel ortam: `X:/GitHub/vuo-app/wt/throwaway-up.sh`, deneme verisi `wt/tw_seed.py`. Betikteki `Auth__Jwt__SigningKey` en az 64 bayt olmalı; betikte kısa kalmış, API elle uzun anahtarla açıldı.
 - **Commit:** `0c5fabf73`
 
+### 5. DEV yayını tamamlandı (18:11)
+- **Neden:** Sunucu imaj çekemiyordu, DEV 13 Kasım sürümündeydi.
+- **Ne yapıldı:** Kullanıcı sunucuda `docker login` yaptı; yayın adresi Docker Hub'da hazır olan `1.0.2.542` (`0c5fabf73`) ile yeniden çağrıldı. Yeniden derleme gerekmedi.
+- **Komut:** `curl http://217.131.14.57:56806/abdusselam.kosecik/1.0.2.542`
+- **Sonuç:** `pull_rc` 0, `up_rc` 0; yeni uçlar 404 yerine 401 dönüyor, arayüz 12 Aralık derlemesi.
+
 ## Kararlar
 - Kart kodu 8-12 karakter: eski 8 karakterli RFID kartlar çalışmaya devam eder. RFID'de ilk 8 karakter, barkodda tamamı.
 - Tek kart tablosu, tipli hedef sütunları ve CHECK kısıtları. Tür ve hedef sonradan değişmez.
 - Demet üretimi emir başına `pg_advisory_xact_lock` ile; demet numarası yeniden kullanılmaz.
 
 ## Açık kalanlar / sonraki adım
-- **DEV sunucusu (.57) imaj çekemiyor.** Muhtemel neden root'un Docker Hub oturumunun düşmesi (doğrulanmadı, `vuo` kullanıcısının docker yetkisi yok). Root ile `docker login`, sonra yayın adresini yeniden çağır; yanıtta `pull_rc` 0 olmalı.
+- GitHub Actions limiti doldu (kullanıcı bildirdi): sonraki DEV yayını bu bilgisayardan elle derlenip gönderilecek, sürüm 542'den büyük olmalı.
 - Canlı veri alımı (kiracı cihazın API anahtarından), sayım, Android uygulaması, etiket basımı, bant kapatma ve arıza kartları.
 - 9 dilde ekran metinleri İngilizce.
 - Ortak DEV veritabanında deneme bandı `UXT-BANT1` kaldı.
