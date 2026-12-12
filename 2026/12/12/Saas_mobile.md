@@ -109,3 +109,10 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **İnceleme hesabı:** `app_test@vuo.app`, canlıda açıldı (şifre kaydedilmedi).
 - **Metinler:** `Saas_mobile/docs/magaza.md`; gizlilik politikası taslak, yayınlanmadı.
 - **Açık:** App Store Connect girişi, uygulama kaydı, gizlilik sayfası, ekran görüntüleri, gönderim; APK'nın nereden dağıtılacağı.
+
+## 13. App Store Connect kaydı ve gizlilik sayfası (23:13)
+- **Neden:** Sahibi "yayınla hacim" dedi.
+- **App Store Connect:** VuoApp kaydı açıldı (Apple ID `6846532154`, SKU `vuoapp-mobile`, `app.vuo.mobile`, sürüm 1.0.0). Metinler, destek adresi, inceleme notu ve iletişim, Business kategorisi, 4+ yaş, ücretsiz, yalnız Türkiye ve gizlilik etiketi (6 veri türü, izleme yok) girildi. Etiketin **Publish** düğmesine basılmadı: önce sayfa canlıya çıkacak.
+- **Gizlilik sayfası:** `Saas_erp` `6b0d2c5a6` — `/gizlilik`, derlemede üretilen statik HTML (`mobile-privacy-static.ts`, `vite.config.js`). Taslakta olmayan giriş IP'si eklendi (`RefreshToken.CreatedByIp`). Web derlemesi başarılı, 4022 test geçti; `src/features/landing` ESLint kapsamı dışında. DEV derlemesi 49021530552.
+- **Karar:** yalnız Türkiye, çünkü arayüz Türkçe; AB satıcı beyanı ve Çin belgeleri gerekmiyor.
+- **Açık:** sayfanın canlıya alınması; Mac kilidi → arşiv ve yükleme; inceleme hesabının şifresi (sahibi girer); ekran görüntüleri; son onayla gönderim.
