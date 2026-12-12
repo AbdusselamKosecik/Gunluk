@@ -19,7 +19,7 @@
 ### 3. DEV yayınını durduran üç test
 - **Neden:** Dev yayını kırmızı testler yüzünden düşüyordu (2 rtl-guard, 1 dokuma rapor sayısı).
 - **Ne yapıldı:** Planlama Raporu yön bağımsız konumlandı, süreç planı zaman çizelgesi gerekçesiyle istisna listesine alındı, rapor sayısı 16 oldu.
-- **Sonuç:** DEV Deploy `48950216002` başarılı.
+- **Sonuç:** Testler yeşil, DEV Deploy `48950216002` imajları üretti (`1.0.2.541`). **DEV yine de güncellenmedi:** sunucuda `docker compose pull` rc=1 verdi, yayın betiği bunu yutup "ok" döndü. DEV 13 Kasım sürümünde.
 - **Commit:** `ef3675e92`
 
 ### 4. Ekran kontrolü düzeltmeleri
@@ -34,6 +34,7 @@
 - Demet üretimi emir başına `pg_advisory_xact_lock` ile; demet numarası yeniden kullanılmaz.
 
 ## Açık kalanlar / sonraki adım
+- **DEV sunucusu (.57) imaj çekemiyor.** Muhtemel neden root'un Docker Hub oturumunun düşmesi (doğrulanmadı, `vuo` kullanıcısının docker yetkisi yok). Root ile `docker login`, sonra yayın adresini yeniden çağır; yanıtta `pull_rc` 0 olmalı.
 - Canlı veri alımı (kiracı cihazın API anahtarından), sayım, Android uygulaması, etiket basımı, bant kapatma ve arıza kartları.
 - 9 dilde ekran metinleri İngilizce.
 - Ortak DEV veritabanında deneme bandı `UXT-BANT1` kaldı.
