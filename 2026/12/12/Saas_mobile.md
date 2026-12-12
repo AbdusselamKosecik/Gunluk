@@ -35,6 +35,14 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **Doğrulama:** typecheck temiz, 13 test geçti, expo-doctor 20/20, simülatörde splash ve giriş ekranı görüldü, Release paketinde yalnız `https://app.vuo.app` var.
 - **Commit:** `1617453` — feat: VUO logolu splash ve uygulama simgesi, magaza paketi canli sunucuya baglanir
 
+### 4. Canlıda "Beklenmeyen hata" ile giriş sorunu
+- **Neden:** DEV'de çalışan yönetici hesabının şifresi canlıda geçersiz (401 `auth.invalid_credentials`). Uygulama giriş 401'ini oturum yenilemeye yönlendirip asıl mesajı kaybediyordu.
+- **Ne yapıldı:** `src/api/client.ts` yanıt yakalayıcısı `/api/v1/auth/login` ile başlayan uçlarda yenileme denemiyor; 2 test eklendi.
+- **Dokunulan dosyalar:** `src/api/client.ts`, `src/api/client.test.ts`
+- **Doğrulama:** testler düzeltmeden önce kırmızı, sonra yeşil (15/15); typecheck ve expo-doctor temiz. Telefonda henüz denenmedi.
+- **Commit:** `7f69423` — fix: hatali sifrede 'beklenmeyen hata' yerine sunucunun mesaji gosterilir
+- **Bulgu:** `app.vuo.app` TLS ara sertifikasını göndermiyor (`app-dev.vuo.app` gönderiyor). iOS kabul ediyor, Android'de bağlantı hatası beklenir. `*.vuo.app` sertifikası 27 Ocak 2027'de bitiyor.
+
 ## Kararlar
 - Apple ekibi: bireysel üyelik `Z66MP49554` (`app.json` → `ios.appleTeamId`), üyelik Mart 2027'de bitiyor.
 - Release paketleri canlıya (`.env.production`), geliştirme DEV'e bağlanır.
