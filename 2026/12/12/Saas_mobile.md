@@ -73,3 +73,9 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **Mac:** yeni kaynak `~/vuo-build/Saas_mobile`'a aktarıldı; yeni native modül yok, prebuild gerekmedi.
 - **Kurulum adımları:** `Saas_mobile/docs/push-kurulum.md`.
 - **Açık:** kullanıcı APNs anahtarı + Firebase; canlıya (.59) yayın, çünkü mobil canlıya bağlı.
+
+## 7. Push anahtarları ve Mac'te iOS derlemesi (20:01)
+- **Anahtarlar:** kullanıcı APNs `.p8` (Key ID `85BZP4X9FZ`) ve Firebase dosyalarını (proje `vuoapp-20fe2`) masaüstündeki `Keys` klasörüne koydu. `npx eas-cli credentials -p ios|android` ile Expo'ya yüklendi: Push Key ve FCM V1 `app.vuo.mobile`'a atandı. Gizli dosyalar repoda değil. Apple tarafında anahtarın geçerliliği denetlenmedi (Apple girişi yapılmadı), ilk gerçek push'ta görülecek.
+- **Repo (`43604ea`):** `google-services.json`, `android.googleServicesFile`, `eas.json` (eas-cli bunsuz çalışmıyor).
+- **Mac:** `~/vuo-build/Saas_mobile` güncel. `ios/.xcode.env.local` içinde `ACTION != install` ise `EXPO_PUBLIC_API_URL=https://app-dev.vuo.app`: **▶ Run → DEV, Archive → canlı**. İkisi de imzasız derlenip paketteki adresten doğrulandı. `prebuild --clean` bu dosyayı siler, yeniden yazılmalı; Run şeması da Release'e alınmalı.
+- **DEV yayını ilk denemede durdu:** yeni hata kodu `Admin.ImpersonationBlocked` web hata kataloğunda yoktu (yalnız backend kapısı çalıştırılmıştı). `node scripts/extract-api-errors.mjs --write` + tr/en çeviri ile düzeltildi; `verify.sh frontend` rc=0 (4019 test). Ders: backend'e hata kodu eklenince frontend kapısı da çalıştırılmalı.
