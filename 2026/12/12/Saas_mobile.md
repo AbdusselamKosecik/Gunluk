@@ -58,3 +58,18 @@ Mobil v1 (commit 063c268) hiç gerçek cihazda çalışmamıştı. Hedef: iPhone
 - **`a@a.com` e-posta onayı (yapılmadı):** panelde `/admin` → firma → üye satırı → "E-posta Onay Durumu" → Onaylı (süper admin gerekir). Hangi sunucuda olduğu doğrulanmadı.
 - **Karar:** mobil uygulama `app.vuo.app`'e bağlı kalıyor.
 - **App Store:** Mac'te Product → Archive → Distribute App kullanıcıda. Arşivden önce iki karar bekliyor: yalnız iPhone mu (`supportsTablet: false`), satıcı adı kişisel mi.
+
+## 6. Push bildirimi (kullanıcı: "Push'u yap", 19:30)
+- **Neden:** uygulama kapalıyken telefona haber düşmüyordu. Kurulun 27 Kasım'daki bekleyen kararı "evet" olarak kapandı; Skeptic itirazı kullanıcı kararıyla geçildi.
+- **Sunucu (Saas_erp `ca749138f`, ayrı çalışma kopyası `X:/GitHub/vuo-app/wt/wtpush`):**
+  - `notifications.DeviceToken` tablosu (kullanıcıya bağlı, token tekil), migration `Sprint013_PushDeviceToken`;
+  - `POST /api/v1/notifications/devices` ve `/devices/unregister` (`[TenantFree]`, bürünmede yasak);
+  - `NotificationPushJob` (Hangfire → Expo Push): içeriksiz yük, 15 dk sonra makbuz kontrolü, ölü cihaz silme, 30 gündür görülmeyen cihaza göndermeme;
+  - push yalnız onay bekleyen fiş + genel/abonelik/ödeme/kullanım türlerinde (`NotificationCategoryDefinition.Push`);
+  - `UserSessionsRevokedEvent`: şifre değişimi/sıfırlama, pasifleştirme ve token reuse'da cihazlar silinir.
+- **Mobil (`f1265cc`):** `src/notifications/push-device.ts`, `use-push-notifications.ts`, `push-data.ts`, `push-status-card.tsx`; Android bildirim simgesi; çıkışta cihaz silme; Hesap ekranında izin durumu.
+- **Expo:** `npx eas-cli init` ile `@tekbirsoft/vuoapp-mobile` projesi açıldı (projectId `b4c52214-d24a-40bb-ba65-2fa64fe91855`).
+- **Doğrulama:** ERP `tools/verify.sh backend` rc=0 (9860 test); mobil typecheck temiz, 23 test, expo-doctor 20/20, iOS paketi derlendi. **Gerçek telefona push henüz gönderilmedi** (Apple/Firebase anahtarları yok).
+- **Mac:** yeni kaynak `~/vuo-build/Saas_mobile`'a aktarıldı; yeni native modül yok, prebuild gerekmedi.
+- **Kurulum adımları:** `Saas_mobile/docs/push-kurulum.md`.
+- **Açık:** kullanıcı APNs anahtarı + Firebase; canlıya (.59) yayın, çünkü mobil canlıya bağlı.
