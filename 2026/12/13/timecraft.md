@@ -53,9 +53,16 @@ cd android && JAVA_HOME="/c/Program Files/Android/openjdk/jdk-21.0.8" ./gradlew 
 - **Geri dönüş:** site + havuz `timeCraftWashing` kaldırılır, klasör silinir, "84" kuralı silinir. DB değişikliği yok.
 - **Commit:** `aafa974` (README)
 
+### 7. Canlı güncelleme: timecraft (81) → 1000 serisi (`cf914ec`)
+- **Neden:** kullanıcı "beklemeden devam et" dedi; yıkama tabletlerinin geçmesi beklenmedi.
+- **Ne yapıldı:** `dotnet publish` → `X:\Gitlab\fredericTr\timecraft-publish-20261213`; SHA256 karşılaştırmasında yalnız `TimeCraft.dll/.exe/.pdb` farklıydı
+  (+ `appsettings.json`: sunucudaki korundu, seri varsayılanı kodda 1000). app_offline → havuz durdur → 3 dosya → başlat.
+- **Doğrulama:** 81: giriş 200, 2.830 işlem (hepsi 1xxx), 2 kodsuz taslak. 84: 434 işlem (5xxx), 264 etüt.
+- **Geri dönüş:** `C:\Deploy\TimeCraft-yedek-20261213-2147` içindeki dosyalar `C:\inetpub\verimlilik`'e kopyalanır, havuz `timeCraft` yeniden başlatılır.
+
 ## Kararlar
 - Ayrı proje kopyası (kullanıcı isteği). Ortak koddaki düzeltmeler iki depoya da işlenecek.
 
 ## Açık kalanlar / sonraki adım
-- Yıkama tabletlerine Etüt Washing APK'sı; sonra timecraft (81) 1000 serisi sürümüne güncellenecek + yeni Etüt Vision APK'sı.
+- Tabletler: yıkamaya Etüt Washing APK'sı (84), dikime yeni Etüt Vision APK'sı (81). Eski uygulamada bekleyen, sunucuda zaten var olan 5000'li etüdün düzenlemesi 81'de `other_series` ile reddedilir; kayıt tablette kalır, sunucu adresi 84 yapılıp yeniden gönderilir.
 - APK'lar cihazda/emülatörde denenmedi.
