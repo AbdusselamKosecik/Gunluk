@@ -72,3 +72,9 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - Kapalı test (Alpha) ülkesi: Türkiye. Google'a bir şey gönderilmedi.
 - **Commit:** `14c1038`
 - **Açık:** yapay zekâ öğe beyanı (kullanıcı), AAB 3'ün yüklenmesi (kullanıcı), ~15 Gmail adresi, incelemeye gönderme onayı.
+
+### Play: kapalı test sürümü hazır (15:02)
+- Kullanıcı AAB 3'ü yükledi. Sürüm sayfasındaki 2 hata (kontrol paneli adımları, tam açıklama) mağaza girişinin taslakta kalmasındandı; "Öğeleri etiketleme" seçilip giriş kaydedilince ikisi de gitti.
+- Türkçe sürüm notu eklendi, sürüm kaydedildi. Yayın özetinde 13 değişiklik bekliyor, **Google'a gönderilmedi**.
+- **Commit:** `2e56f05`
+- **Açık:** test kullanıcıları (~15 Gmail), incelemeye gönderme onayı.
