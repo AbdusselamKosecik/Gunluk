@@ -60,6 +60,26 @@ cd android && JAVA_HOME="/c/Program Files/Android/openjdk/jdk-21.0.8" ./gradlew 
 - **Doğrulama:** 81: giriş 200, 2.830 işlem (hepsi 1xxx), 2 kodsuz taslak. 84: 434 işlem (5xxx), 264 etüt.
 - **Geri dönüş:** `C:\Deploy\TimeCraft-yedek-20261213-2147` içindeki dosyalar `C:\inetpub\verimlilik`'e kopyalanır, havuz `timeCraft` yeniden başlatılır.
 
+### 8. "Etüt Sistemi – Yazılım Geliştirme İstekleri" (6 madde) — kod hazır, CANLIYA KURULMADI
+- **Kullanıcı kararları:** onaylanan süre yalnız dikimde operasyon kartına (`Erp_Process.StandartTime` = `StandartTimeActual` =
+  `StandartTimeInitial` 1. parça + `StandartTimeDistribution` 2. parça); yıkama rotaya yazmaya devam eder; demet payı işlem başına bir kez.
+- **Neden kart:** dikim rotalarının 118.076/189.453 satırında StandartTime1 ≠ Actual; eski onay ikisini de ezerdi.
+- **Yapılanlar:** dikimde kimyasal/üretim status yok, Beden (Erp_InventoryVariant) / SPI / kesme sistemi var; Tur düğmesi (iki uygulama);
+  sağ + sol panel (panel başına 10 ölçüm) ve tek panel × çarpan; video adı; fotoğraf ölçü toplamı.
+  Tasarım: `docs/superpowers/specs/2026-12-13-dikim-sure-istekleri-design.md`.
+- **Bulunan ve düzeltilen eski hatalar:**
+  - Web Operasyon Düzenle kaydetmiyordu (500: `FindAsync(long)`, anahtar int). GSD satırı silme/toplam da aynıydı.
+    Operasyon **silme** aynı nedenle çalışmıyor; bilerek açılmadı.
+  - Web'de başarı/hata mesajları yalnız ana sayfada çıkıyordu; `_AlertModal` `_Layout`'a taşındı.
+  - `SentezLiveContext.OnConfiguring` canlı bağlantıyı sabit kullanıyordu: yerel ayar yok sayılıp canlıya bağlanılıyordu.
+    Artık yalnız ayar yoksa. `Database.ps1 --force` yeniden üretirse bu koruma silinir, tekrar eklenmeli.
+- **Olay:** yerel deneme sırasında bu sabit bağlantı yüzünden canlı `Meta_User` listesi (kullanıcı kodu + parola özeti) okunup oturum çıktısına düştü.
+  Yazma olmadı (kart/rota/etüt değişikliği 0 doğrulandı). Çok sayıda kullanıcının parola özeti aynı = ortak parola.
+- **Doğrulama:** iki projede 119/119; tablet testleri; LocalDB'de (eski şemadan yükseltme, betik iki kez) API + web + emülatör uçtan uca. Deneme DB'si silindi.
+- **Commit:** timecraft `ced2b4a`, timecraft_Washing `8ea611e`
+- **APK:** `X:\Gitlab\fredericTr\EtutVision-debug-20261213-v1.1.apk`, `EtutWashing-debug-20261213-v1.1.apk`
+- **Kurulum sırası:** 1) `doc/sql/etut_schema.sql` (yalnız kolon ekler) 2) iki site 3) APK'lar.
+
 ## Kararlar
 - Ayrı proje kopyası (kullanıcı isteği). Ortak koddaki düzeltmeler iki depoya da işlenecek.
 
