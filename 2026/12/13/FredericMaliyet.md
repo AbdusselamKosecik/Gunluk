@@ -56,10 +56,9 @@ dotnet test FredericMaliyet.Tests        # 50 test
 cd FredericMaliyet && dotnet publish FredericMaliyet.csproj -p:PublishProfile=FolderProfile
 ```
 - **Çıktı:** `bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261213.zip` (exe + SNI dll, .NET 9 Desktop Runtime gerekir).
-- **Commitler:** `maliyet-pano` dalı; plan `5e0be1b`, hesap ayrımı `e119145`, akış `e4c7910`, sonrası ekran, düzeltmeler ve Doküman. `main`'e birleştirme kullanıcı onayı bekliyor.
+- **Commitler:** `maliyet-pano` dalı; plan `5e0be1b`, hesap ayrımı `e119145`, akış `e4c7910`, sonrası ekran, düzeltmeler ve Doküman. Kullanıcı onayıyla `main`'e alındı (fast-forward, `82c36b8`; birleştirme sonrası 50/50 test).
 
 ## Açık kalanlar / sonraki adım
-- `maliyet-pano` → `main` birleştirme onayı.
 - Muhasebeye: Kasım sarf tutarı 0; Kasım'da Numune Dikim kıdem 50.555,40 + ihbar 42.393,51 = 92.948,91 TL (720.04.003/004, masraf yeri 45) hangi bölüme yazılacak.
 - Eski exe bir kez 0xC0000005 ile kapandı, nedeni bulunamadı; yeni sürümün işçilik hesaplarında tekrarlamadı.
 - Küçük işler: kayıt uyarısı ikinci başarılı kayıttan sonra temizlenmiyor; kayıttaki mizanda 195 iş avansı hesaplarında kişi adı geçebilir;
