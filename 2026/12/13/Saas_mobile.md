@@ -34,8 +34,16 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - 1.0.0 (2) "Waiting for Review"; Apple 48 saate kadar sürebilir diyor, sonuç e-postayla gelir, onaydan sonra otomatik yayın.
 - **Commit:** `e87b8ae` (`docs/magaza.md`)
 
+### 7. Android / Google Play hazırlığı
+- **Karar (sahibi):** dağıtım Google Play, **kişisel** geliştirici hesabı (D-U-N-S yok). APK'yı gerçek telefonda sahibi deneyecek.
+- Eski `Followe` (2024) ve `Uzman Adres` (2025) Play hesapları hareketsizlikten kapalı; aynı Gmail'de kayıt sayfası oraya döndüğü için yeni bir Google hesabı gerekiyor. Ücret 25 USD.
+- Kişisel hesapta üretim öncesi 12 kişi x kesintisiz 14 gün kapalı test şart.
+- `app.json` versionCode 2 (`a3a6cc8`); `npx eas-cli build -p android --profile apk` başlatıldı.
+- Play simgesi, kapak görseli ve kısa açıklama: `docs/magaza/`, `docs/magaza.md` (`889e970`). Görseller `assets/icon.png`'den Pillow ile üretildi.
+
 ## Açık kalanlar
 - Apple inceleme sonucu.
 - Sahibi telefonda Bildirimler ekranını ve bildirime dokununca fişin açıldığını teyit edecek.
 - AB: DSA satıcı beyanını sahibi doldurunca 27 ülke eklenecek.
-- APK dağıtım yeri.
+- Sahibi yeni Google hesabıyla Play geliştirici hesabını açacak; 12 test kullanıcısı listesi.
+- Yeni APK'nın Android telefonda denenmesi, oradan Play ekran görüntüleri.
