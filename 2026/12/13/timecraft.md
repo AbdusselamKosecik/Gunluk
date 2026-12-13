@@ -41,9 +41,21 @@ cd android && JAVA_HOME="/c/Program Files/Android/openjdk/jdk-21.0.8" ./gradlew 
 ```
 - `X:\Gitlab\fredericTr\EtutVision-debug-20261213.apk`, `X:\Gitlab\fredericTr\EtutWashing-debug-20261213.apk`
 
+### 6. Canlı kurulum: timecraft_Washing → http://192.168.3.228:84
+- **Neden:** kullanıcı farklı portta yayın istedi. timecraft (81) sitesine dokunulmadı, hâlâ 11.12 sürümü (5000'ler) çalışıyor.
+- **Paket:** `dotnet publish TimeCraft.csproj -c Release -r win-x64 --self-contained true -o X:/Gitlab/fredericTr/timecraft_Washing-publish`
+  → `X:\Gitlab\fredericTr\TimeCraftWashing-iis-20261213.zip` (172 MB)
+- **Erişim:** WinRM, `muftelif\UserNamePassword.txt` kimliği.
+- **Adımlar:** zip → `C:\Deploy`; `C:\inetpub\verimlilik_washing`'e açıldı; rastgele JwtKey ile `appsettings.Production.json`;
+  `New-WebAppPool` + `New-Website timeCraftWashing -Port 84` (No Managed Code); güvenlik duvarı gelen kuralı "84".
+- **Doğrulama:** 81 ve 84 giriş 200, tokensız API 401; 84'te 434 işlem (hepsi 5xxx), 264 etüt, eski fotoğraf (#562) açıldı;
+  medya klasöründe Everyone=FullControl (yazma izni var, yükleme ayrıca denenmedi).
+- **Geri dönüş:** site + havuz `timeCraftWashing` kaldırılır, klasör silinir, "84" kuralı silinir. DB değişikliği yok.
+- **Commit:** `aafa974` (README)
+
 ## Kararlar
 - Ayrı proje kopyası (kullanıcı isteği). Ortak koddaki düzeltmeler iki depoya da işlenecek.
 
 ## Açık kalanlar / sonraki adım
-- Canlı kurulum yapılmadı. Sıra: önce Washing sitesi (84 önerildi; ayrı JwtKey, ortak medya klasörüne Modify izni) ve tabletleri, sonra timecraft.
+- Yıkama tabletlerine Etüt Washing APK'sı; sonra timecraft (81) 1000 serisi sürümüne güncellenecek + yeni Etüt Vision APK'sı.
 - APK'lar cihazda/emülatörde denenmedi.
