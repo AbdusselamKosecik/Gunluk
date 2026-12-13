@@ -78,3 +78,11 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - Türkçe sürüm notu eklendi, sürüm kaydedildi. Yayın özetinde 13 değişiklik bekliyor, **Google'a gönderilmedi**.
 - **Commit:** `2e56f05`
 - **Açık:** test kullanıcıları (~15 Gmail), incelemeye gönderme onayı.
+
+### Play: 12 kişi şartı, D-U-N-S ve dahili test (19:30)
+- **Neden:** sahibi 12 kişiyle kapalı test yapmak istemiyor. Şart yalnız 13.11.2023 sonrası kişisel hesaplarda; kuruluş hesabında D-U-N-S zorunlu.
+- **D-U-N-S:** Türkiye'de tek yetkili CRIF (<https://www.crif.com.tr/duns-numarasi/>, dunstalep@crif.com). Ön başvuru formunu sahibi gönderdi. Ücretsiz seçenek ~30 iş günü; hızlı seçenek ücretli (Şikayetvar'da 8.760-30.000 TL, resmi fiyat değil).
+- **Dahili test:** Play Console > Dahili test'te sürüm 3 (1.0.0) kitaplıktaki AAB'den taslak olarak hazırlandı, yayınlanmadı. Tek uyarı: test kullanıcısı yok.
+- Kapalı testin 13 değişikliği gönderilmedi.
+- **Commit:** `15cdfa7`
+- **Açık:** dahili test Gmail adresleri ve yayın onayı; CRIF yanıtı; Google'a soru (şahıs şirketi kuruluş hesabı açabilir mi, taşınan uygulamada şart kalkar mı); eski hesap için geri açma talebi (hareketsizlikten kapalı).
