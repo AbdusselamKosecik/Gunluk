@@ -15,5 +15,11 @@ Yeni pano 13 Aralık'ta `main`'e alındı (`82c36b8`). Kullanıcı, Eylül 2026'
   - 730'da 6.051,86 TL muhasebede ortak, programda doğrudan bölüme yazılı (Kesim 5.836,64, Yıkama 215,21). Hesaplar (10 Aralık fark raporuna göre): 730.05.006, 730.05.008, 730.05.009.
 - **Commit:** Kod değişikliği yok.
 
+### 2. Yeni paket: FredericMaliyet-20261214.zip
+- **Neden:** Kullanıcı paket istedi; dal değişiminden sonra kaynak tarihleri eski exe'den yeni göründüğü için `main` (`82c36b8`) üzerinden yeniden çıkarıldı.
+- **Komut:** `dotnet publish FredericMaliyet/FredericMaliyet.csproj -p:PublishProfile=FolderProfile -p:PublishDir=<geçici klasör>/`, sonra exe + `Microsoft.Data.SqlClient.SNI.dll` zip'lendi.
+- **Sonuç:** 50/50 test. Zip'ten çıkan exe ilk açılışta 10 sn içinde kapanmış bulundu (aynı anda kullanıcının açık penceresi de kapanmıştı; elle kapatılmış olabilir, doğrulanmadı). Sonraki 8 açılışın 8'i sorunsuz, Windows'ta çökme kaydı yok.
+- **Yer:** `FredericMaliyet/bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261214.zip` (.NET 9 Desktop Runtime gerekir).
+
 ## Açık kalanlar / sonraki adım
 - `Overheads-Fark-Raporu-EYLUL-2026.xlsx` içindeki "Sorular" sayfası muhasebede cevapsız: 85 iş emri neden çıkarıldı, 730 farkı kural mı elle düzeltme mi.
