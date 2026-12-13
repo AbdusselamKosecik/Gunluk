@@ -86,3 +86,9 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - Kapalı testin 13 değişikliği gönderilmedi.
 - **Commit:** `15cdfa7`
 - **Açık:** dahili test Gmail adresleri ve yayın onayı; CRIF yanıtı; Google'a soru (şahıs şirketi kuruluş hesabı açabilir mi, taşınan uygulamada şart kalkar mı); eski hesap için geri açma talebi (hareketsizlikten kapalı).
+
+### Apple: Guideline 2.1 ek bilgi istedi (21:58)
+- **Ne istendi:** gerçek telefonda ekran kaydı ve 7 soruya yanıt (yeni uygulama). Hata bildirilmedi. 3.2 (yalnız belirli firmalar için uygulama) genel hatırlatma listesinde geçiyor; metinde uygulamanın tek firmaya özel olmadığı yazıldı.
+- **Ne yapıldı:** yanıt metni koddan ve gizlilik sayfasından doğrulanarak `docs/app-review-yanit.md` içine yazıldı. Apple'a henüz gönderilmedi.
+- **Commit:** `3967df4`
+- **Açık:** sahibi iPhone'da ekran kaydı alacak; sonra yanıt + Notes alanı.
