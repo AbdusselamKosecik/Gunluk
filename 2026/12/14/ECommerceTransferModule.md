@@ -31,3 +31,12 @@ Shopify siparişinden açılan cari adresinde uzun adres kesiliyor, il/ilçe ço
 ## Açık kalanlar / sonraki adım
 - Yerelde Sentez verisi olan veritabanı yok; `Meta_City`/`Meta_District` gerçek kayıtlarıyla eşleşme canlıda kontrol edilecek.
 - Groq anahtarı parametre ekranına girilecek (sohbette paylaşıldığı için yenilenmesi önerildi).
+
+### 2. Gerçek il/ilçe kartlarıyla doğrulama
+- **Neden:** İlk turda gerçek `Meta_City`/`Meta_District` verisi görülmemişti.
+- **Ne yapıldı:** 192.168.1.3 / `SentezCore2026` yalnızca `select` ile okundu. Kodlar düz ad (`CityCode='Ankara'`, `DistrictCode='Çankaya'`), Line1-3 = 50. Güncel ilçe adlarından eski adıyla duran üçü için eşleme eklendi: Kahramankazan=Kazan, Eyüpsultan=Eyüp, Tillo=Aydınlar.
+- **Dokunulan dosyalar:** `Services/Shopify/ShopifyAddressHelper.cs`
+- **Sonuç / doğrulama:** 10 uydurma adres Groq + gerçek kart listesiyle doğru karta bağlandı; derleme 0 hata. Sentez içinde gerçek siparişle hâlâ denenmedi.
+- **Kart verisinde görülenler (değiştirilmedi):** Mersin/İçel-Mersin, Kahramanmaraş/Maraş, Şanlıurfa/Urfa illeri çift; Manisa'da `Yunuemre` kodlu hatalı ilçe, Çanakkale'de iki Merkez.
+- **Commit:** `e5994ae` — Shopify: adı değişen ilçeleri Sentez kartlarıyla eşleştir
+- Yukarıdaki "Meta_City/Meta_District kontrol edilecek" maddesi böylece kapandı.
