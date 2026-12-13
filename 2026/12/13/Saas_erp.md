@@ -44,6 +44,14 @@ Sahibinin isteği: 18 eski mobil projeyi (`D:\Backup\007-Coding\` altında Nitro
 - Ekran incelemesi (2 tur): "1.250" fiyatı 1,25 kaydediliyordu, hata alanın yanında değildi, `TL` kodlu firmada e-fatura reddediliyordu, fatura tek tıkla iptal oluyordu; hepsi düzeltildi.
 - **Commit (dev):** `f8517b766` (11 özellik/düzeltme commit'i, `d21aec046..f8517b766`)
 
+### 10. PROD yayını 1.0.2.550 (23:04, sahibinin isteğiyle)
+- **Kapsam:** `f8517b766` (dev'de üstüne gelen `3ba2c9d9b` (bykosecik) bilerek alınmadı). `prod` dalı `a85edad33..f8517b766` ileri sarıldı.
+- **İmaj:** API imajı Actions 550'den; koşu önbellek yazarken "error writing layer blob" ile düştüğü için SPA aynı commit'ten yerelde derlendi. `docker buildx imagetools create` ile `vuoapp-{api,spa}:latest`.
+- **Prova:** PROD yedeğinin ağa kapalı kopyasında 4 migration ~0,5 sn, yalnız ekleme; imajlar kopyaya karşı açıldı. Kopya silindi.
+- **Yedek:** services `~/prod-backups/*-20261213-pre-1.0.2.550.dump`.
+- **Sonuç:** `pull_rc 0`, API en geç 35 sn sonra yanıt verdi; yeni uçlar 401 (giriş ister), 4 migration uygulandı, standby'lar akışta. PROD'da gönderilmiş e-fatura yok, `EInvoice__Supplier__TenantId` tanımlı değil (gerek olunca runbook).
+- **Geri alma:** `vuoapp-{api,spa}:1.0.2.547` imajlarını `latest` yap, webhook. Şema yalnız ekleme.
+
 ## Kararlar ve dersler
 - Proje ajanları ~20-25 turda duruyor; büyük dilimler `general-purpose` ajanla yürütüldü.
 - Dilimler ayrı worktree'de yazıldı, `son-entegrasyon` dalında `wt/i-resolve.py` ile birleştirildi (JSON sözlükler anahtar bazında, migration snapshot'ı bizden).
@@ -53,5 +61,5 @@ Sahibinin isteği: 18 eski mobil projeyi (`D:\Backup\007-Coding\` altında Nitro
 ## Açık kalanlar
 - **DEV yayını takılı:** .57'deki `vuoapp-deploy` servisi (tek iş parçacıklı Python) 14:52 UTC'den beri dışarıdan açık kalan bir bağlantıda bekliyor; Actions koşusu 60 dk'da zaman aşımına düştü. `sudo systemctl restart vuoapp-deploy` sahibinden bekleniyor. Betik root çalışıyor ama herkes yazabiliyor, port da internete açık.
 - Eski stok bakiyesi uçları kör sayımda da `inventory:read` sahibine miktar gösteriyor: karar bekliyor.
-- PROD'a çıkmadan önce `EInvoice__Supplier__TenantId` (runbook).
+- PROD'da e-fatura gönderilecekse önce satıcı bilgisi ve entegratör tanımı (runbook).
 - 25 eski entegrasyon testi hatası.
