@@ -27,7 +27,15 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - Bildirimler başlığındaki kesilen yazı "Tümü okundu" oldu, `buildNumber` 2 (`Saas_mobile` `d04d13f`). `~/vuo-build/store.sh` = archive + export + upload. Build 2 yüklendi ve sürüme bağlandı.
 - Görüntüler iPhone 17 Pro Max simülatöründen `simctl` ile (ekranlar `vuoapp://approvals`, `vuoapp://receipt/<id>` bağlantılarıyla açıldı). App Store Connect ana boyut olarak 1206x2622 istiyor; 1320x2868 görüntüler bu boyuta küçültüldü. Yüklenen 3 görüntü: onaylar, fiş, ana sayfa.
 
+### 6. App Store incelemesine gönderim (08:52)
+- **Karar (sahibi):** tüm dünya; AB beyanı sonraya, Çin kapalı ("A" seçeneği). Paket dili zaten `tr`, yeni paket gerekmedi.
+- Ülkeler: 147 (175 eksi 27 AB eksi Çin). İlk kayıt "All" seçimini alıp çıkarmaları almadı (175 oldu); ikinci kayıtta 28 ülke çıkarıldı, sayfa yenilenip 147 doğrulandı.
+- Mac ve Vision Pro kapatıldı (ilk sürüm yalnız iPhone).
+- 1.0.0 (2) "Waiting for Review"; Apple 48 saate kadar sürebilir diyor, sonuç e-postayla gelir, onaydan sonra otomatik yayın.
+- **Commit:** `e87b8ae` (`docs/magaza.md`)
+
 ## Açık kalanlar
-- İncelemeye gönderim: sahibinin son onayı.
+- Apple inceleme sonucu.
 - Sahibi telefonda Bildirimler ekranını ve bildirime dokununca fişin açıldığını teyit edecek.
+- AB: DSA satıcı beyanını sahibi doldurunca 27 ülke eklenecek.
 - APK dağıtım yeri.
