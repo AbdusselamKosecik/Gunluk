@@ -46,8 +46,15 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - Formlar dolduruldu (ayrıntı `docs/magaza.md`, `7d80751`). Mağaza girişi taslak: metin, simge, kapak var; telefon görüntüsü yok.
 - `eas build` APK (`e52fc025`) ve AAB (`cc74f50e`) versionCode 2 bitti; ikisinde de yalnız `https://app.vuo.app`, reklam kimliği izni yok. Telefonda henüz denenmedi.
 
+### 9. Android simülatörü, klavye hatası, versionCode 3
+- **Neden:** Play ekran görüntüleri için sahibi simülatör istedi. Bu bilgisayarda `Vuo_Telefon` AVD'si elle yazıldı (`~/.android/avd`, android-34 google_apis, 1080x1920 = Play'in istediği 9:16); mevcut AVD'lere dokunulmadı.
+- **Bulunan hata:** Android'de klavye şifre alanını ve düğmeyi kapatıyordu. Sebep: uçtan uca çizimde pencere klavyeye göre küçülmüyor, `KeyboardAvoidingView` Android'de `behavior` almıyordu. `src/app/login.tsx`: iki platformda `padding` + `ScrollView`.
+- `app.json`: `blockedPermissions` (SYSTEM_ALERT_WINDOW, READ/WRITE_EXTERNAL_STORAGE), versionCode 3. Commit `01c192b`.
+- **Doğrulama:** typecheck, 23 test, expo-doctor temiz; APK 3 simülatörde klavye açıkken düğme görünüyor; üç izin pakette yok.
+- Play: satıcı durumu ve IARC anketi sahibinin onayıyla kaydedildi. Yalnız ekran görüntüleri kaldı.
+
 ## Açık kalanlar
-- Apple inceleme sonucu.
-- Play: içerik derecelendirme (IARC şartları) ve satıcı beyanı için sahibinin onayı; Android ekran görüntüleri; AAB yükleme; 12+ test kullanıcısı.
-- APK'nın Android telefonda denenmesi; iPhone'da bildirime dokunma teyidi.
+- Simülatörde `app_test` girişi (şifreyi sahibi yazar), ekran görüntüleri, Play mağaza girişini tamamlama.
+- AAB 3'ü kapalı teste yükleme (sahibi sürükler), 12+ test kullanıcısı.
+- Gerçek Android telefonda deneme; iPhone'da bildirime dokunma teyidi; Apple inceleme sonucu.
 - App Store AB ülkeleri: satıcı (DSA) beyanı.
