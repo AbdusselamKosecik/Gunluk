@@ -25,3 +25,19 @@ GUI ile denenmemişti. Bu tur yalnızca teşhis; kod değişmedi, webproject'e c
 - Onay gelirse: iki Excell ve iki Hesapla butonuna hata yakalama + anlaşılır mesaj, yeni exe.
 - Kasım sarf fişleri neden 0 tutarlı: muhasebeye sorulacak (fiyatlandırma/maliyetlendirme çalışmamış olabilir).
 - İşçilik ekranı 10.10.10.200'e erişen bir makinede denenecek.
+
+---
+
+## Ek (2026-12-13): testler tekrarlandı, İşçilik Excel'i de doğrulandı
+- **Neden:** Kullanıcı tekrar denenmesini istedi. 10.10.10.200:1433 artık açık.
+- **Sonuç (Kasım 2026, aynı 10 Aralık exe'si):**
+  - 700'ler: sorunsuz, 2,88 MB.
+  - İşçilik Hesapla + Excell: **çalışıyor**. Hesapla 214 sn ve 312 sn (iki tur), kaydet penceresi 73 sn ve 257 sn sonra geldi,
+    yazma ~18 sn. Çıktı 106,6 MB, 13 sayfa; ilk üç sayfa 564.123'er satır. Hata hücresi yok. RAM ~2,5 GB.
+  - Hesap ve export arayüz iş parçacığında çalışıyor; pencere bu sürede "Yanıt vermiyor".
+  - Yazma sırasında program kapatılırsa 0 baytlık dosya kalıyor (ilk turda test betiği erken kapattığı için görüldü).
+- Rakamların doğruluğu kontrol edilmedi; yalnızca dosyanın bütünlüğü ve satır sayıları.
+
+### Açık kalanlar (güncel)
+- Onay gelirse: hata yakalama + mesaj, "hesaplanıyor" göstergesi / arka planda çalışma, yeni exe.
+- Kasım sarf fişlerinin 0 tutarı muhasebeye sorulacak.
