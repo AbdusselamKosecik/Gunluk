@@ -41,9 +41,13 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - `app.json` versionCode 2 (`a3a6cc8`); `npx eas-cli build -p android --profile apk` başlatıldı.
 - Play simgesi, kapak görseli ve kısa açıklama: `docs/magaza/`, `docs/magaza.md` (`889e970`). Görseller `assets/icon.png`'den Pillow ile üretildi.
 
+### 8. Play Console kaydı
+- Yeni hesap gerekmedi: `info@vuotech.com` üzerinde açık kişisel hesap **VuoTech** vardı. Uygulamayı ve üç beyanı sahibi onaylayıp oluşturdu. Google 12 kişi x 14 gün kapalı testi bu hesapta da istiyor.
+- Formlar dolduruldu (ayrıntı `docs/magaza.md`, `7d80751`). Mağaza girişi taslak: metin, simge, kapak var; telefon görüntüsü yok.
+- `eas build` APK (`e52fc025`) ve AAB (`cc74f50e`) versionCode 2 bitti; ikisinde de yalnız `https://app.vuo.app`, reklam kimliği izni yok. Telefonda henüz denenmedi.
+
 ## Açık kalanlar
 - Apple inceleme sonucu.
-- Sahibi telefonda Bildirimler ekranını ve bildirime dokununca fişin açıldığını teyit edecek.
-- AB: DSA satıcı beyanını sahibi doldurunca 27 ülke eklenecek.
-- Sahibi yeni Google hesabıyla Play geliştirici hesabını açacak; 12 test kullanıcısı listesi.
-- Yeni APK'nın Android telefonda denenmesi, oradan Play ekran görüntüleri.
+- Play: içerik derecelendirme (IARC şartları) ve satıcı beyanı için sahibinin onayı; Android ekran görüntüleri; AAB yükleme; 12+ test kullanıcısı.
+- APK'nın Android telefonda denenmesi; iPhone'da bildirime dokunma teyidi.
+- App Store AB ülkeleri: satıcı (DSA) beyanı.
