@@ -37,3 +37,11 @@ Saha sunucusunda (192.168.10.58:81) `Eksik/yavaş istek gövdesi: POST /api/Bulk
 - Saha: 5 tabletin Wi-Fi sinyali / AP / pil tasarrufu kontrolü.
 - Öneri (onay bekliyor): SELECT'lerde kısa timeout + retry; UZM_BarcodeControl kaydı için yerel kuyruk +
   `NOT EXISTS` ile mükerrersiz tekrar gönderim.
+
+## Ek — "Yoğun kullanımda ne olmuş olabilir?" (13.12'de bakıldı, yalnız SELECT + kod okuma)
+- 12.12 `UZM_BarcodeControl`: 4.154 okutma, 12 kişi; en yoğun dakika 10:38 = 51 okutma (~4–5 istek/sn).
+- Uyarı dakikalarında kaydedilen okutma: 11:12=0, 13:44=5, 14:05=4, 14:19=5, 14:28=3, 14:30=5 (14:00 saati ort. ~9/dk).
+  En yoğun 8 dakikanın hiçbirinde yapıştırılan logda uyarı yok → sunucu yüküyle ilişki görünmüyor (örnek küçük: 7 uyarı).
+- `BulkInstallController.RunSql` senkron (`con.Open`/`ExecuteReader`), thread bloklar; bu yükte sorun beklenmez,
+  SENTEZ linked server takılırsa istekler birikir. Async'e çevirmek ikincil iyileştirme.
+- Sunucu CPU / Wi-Fi AP verisi yok; AP tarafındaki yoğunluk elenmedi.
