@@ -58,3 +58,17 @@ App Store gönderimi sürüyor (önceki adımlar: 2026/12/12, madde 12-14).
 - AAB 3'ü kapalı teste yükleme (sahibi sürükler), 12+ test kullanıcısı.
 - Gerçek Android telefonda deneme; iPhone'da bildirime dokunma teyidi; Apple inceleme sonucu.
 - App Store AB ülkeleri: satıcı (DSA) beyanı.
+
+### Android girişi: canlı TLS zinciri tamamlandı (12:48)
+- **Belirti:** Android 14 simülatöründe girişte "Sunucuya ulaşılamadı". Ağ, DNS ve 443 sağlamdı.
+- **Neden:** canlı zincir Sectigo Root R46'da bitiyordu; Android 14 (Eylül 2023 yaması) kök listesinde R46 yok. Cihazın kök listesiyle `openssl verify`: error 20.
+- **Ne yapıldı (kullanıcı onayıyla, .59 `~/prod`):** `certs/vuo_app.fullchain.crt` = yaprak + DV R36 + R46 (USERTrust imzalı). Kaynak: `http://crt.sectigo.com/SectigoPublicServerAuthenticationRootR46.p7c`, içinden issuer'ı USERTrust RSA olan. Ardından `traefik-local-tls.yml` yerinde yeniden yazıldı; Traefik yeniden başlamadan aldı.
+- **Yedek / geri dönüş:** `certs/vuo_app.fullchain.crt.bak-20261213` geri kopyalanır, yml yeniden yazılır.
+- **Doğrulama:** app ve api.vuo.app üçlü zincir veriyor; `/`, `/auth/login`, `/gizlilik` 200; Android kök listesiyle doğrulama 0 (ok); simülatörde giriş açıldı, 4 bekleyen fiş göründü.
+- **Dikkat:** sertifika 2027-01-27'de bitiyor, yenilemede üç sertifika birlikte konur.
+
+### Play: ekran görüntüleri ve kapalı test
+- Simülatörden 1080x1920 iki görüntü (Onaylar, Stok fişi) alındı, mağaza girişine eklendi, taslak kaydedildi. Hiçbir fiş onaylanmadı.
+- Kapalı test (Alpha) ülkesi: Türkiye. Google'a bir şey gönderilmedi.
+- **Commit:** `14c1038`
+- **Açık:** yapay zekâ öğe beyanı (kullanıcı), AAB 3'ün yüklenmesi (kullanıcı), ~15 Gmail adresi, incelemeye gönderme onayı.
