@@ -38,6 +38,20 @@ Yeni pano 13 Aralık'ta `main`'e alındı (`82c36b8`). Kullanıcı, Eylül 2026'
 - **Ne yapıldı:** Zip'teki exe klasöre kopyalandı (hash aynı), çalıştırıldı, 8 doküman sekmesi görüldü. Kod değişikliği yok, `5ca7901` zaten GitLab'da.
 - **Ders:** Paket çıkarınca klasördeki exe de güncellenmeli. Yeni sekmeler yalnızca `-eylul` zip'inde; `20261210`, `20261213` ve `20261214` zip'leri eski.
 
+### 5. Dokümana iş emrine dağıtım ve ayrıntılı tablolar
+- **Neden:** Kullanıcı daha ayrıntılı anlatım, özellikle paranın iş emirlerine nasıl aktarıldığını istedi.
+- **Ne yapıldı:** Yeni "6. İş emirleri" sekmesi (`UI/DocumentOrders.cs`): 94722'nin gün gün hareketi, adet × birim, elektriğin iş emrine kadar izlenmesi, 38 kalemlik tam döküm, bölümden geriye kontrol, aylara yayılan iş emri (92342), yöntemin sınırları. 5. sekmeye bütün 720 kayıtları, masraf yeri → bölüm eşlemesi, ortak giderin kaynağı ve bütün 730 kalemleri eklendi. Sekmeler 9 oldu.
+- **Veri:** `Cost/eylul-2026.tsv` (212 fiş toplamı + 4 iş emrinin 44 üretim satırı), programın 14.12 sabahı canlı Sentez'den ürettiği Eylül Excel'inden alındı; o sırada Sentez sunucusuna ulaşılamıyordu. `SeptemberExample.Report` bunları programın kendi hesabından geçirir.
+
+### 6. Rakama basınca hesap dökümü
+- **Neden:** Kullanıcı tabloda bir rakama basınca nereden, ne kadardan, ne kadarının alındığını görmek istedi.
+- **Ne yapıldı:** `UI/Breakdown.cs` (mantık), `UI/BreakdownWindow.cs` (pencere, Geri, satırdan alt listeye inme), `UI/BreakdownExcel.cs` (dökümü Excel'e). Özet, Bölümler, İş Emirleri tablolarında. 720 eşleme kuralları `OverheadReport.Rules720` listesine alındı: toplam ve döküm aynı kuralı kullanır.
+- **Kural:** Listenin toplamı = basılan rakam.
+- **Doğrulama:** 75/75 test; gerçek Ekim verisinde 13.587 hücrenin hepsi tuttu; ekran dışı pencerede hücre tıklaması 6 farklı tabloda denendi, 5 tam tur art arda hatasız (ilk turun çıktısı yarıda kalmıştı, çökme kaydı yok, tekrarlamadı).
+- **Kapsam dışı:** Giderler (ham kayıt), İşçilik ve Personel tabloları. İşçilik dökümü kişi ücretlerini gösterir, karar gerekir.
+- **Commit:** `51afa19`
+- **Paket:** `publish/win-x64/FredericMaliyet-SON.zip`; klasördeki exe de aynı sürüm.
+
 ## Kararlar
 - Gerçek Eylül bölüm toplamları kullanıcı isteğiyle koda ve exe'ye girdi; kişi ücreti yok.
 - Hesap kuralı değiştirilmedi: muhasebe onayı bekleniyor.
