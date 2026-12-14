@@ -22,10 +22,15 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Ne yapıldı:** WhatsApp Yöneticisi > Telefon Numarası Ekle; görünen ad "Uzman Adres", kategori "Profesyonel Hizmetler" ile numara girildi.
 - **Sonuç / doğrulama:** Eklenemedi. Meta hatası #2388103: numara başka bir WhatsApp hesabında kullanımda, hesaplar arası taşıma desteklenmiyor. Doğrulama araması yapılmadı. İşletmedeki ikinci WhatsApp hesabında ("Uzman Adres - Vuo") çevrimdışı bir 0850 numarası var; ev numarası orada değil.
 
+### 4. Numaranın kayıtlı olduğu yer bulundu
+- **Neden:** Numara "başka hesapta kullanımda" hatası verdi.
+- **Ne yapıldı:** Kullanıcının açtığı ekrandan Meta Business ayarları okundu (değişiklik yok).
+- **Sonuç / doğrulama:** Numara "Uzmanadres" portföyünde, durumu "Bağlandı", sınır 250 müşteri/24 saat, ortak olarak Manychat tam erişimli. Aynı portföyde WhatsApp kullanım durumu kurulu, yayınlanmamış "WS" uygulaması var.
+
 ## Kararlar
 - WhatsApp doğrulaması için SIP gerekmiyor; kod sesli aramayla alınacak.
 - Hat PC'den kullanılacaksa öneri: FXO girişli SIP adaptörü (ör. Grandstream HT813).
 
 ## Açık kalanlar / sonraki adım
-- Ev numarasının bağlı olduğu WhatsApp hesabını bulup kaldırmak ya da başka numara seçmek; sonra sesli aramayla doğrulama.
+- Manychat kullanılıyor mu, karar verilecek. Öneri: numarayı silmeden mevcut "WS" uygulaması üzerinden kullanmak.
 - Ödeme yöntemi, webhook, ilk mesaj testi, uygulamayı yayınlama, işletme doğrulaması.
