@@ -55,3 +55,15 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - Ödeme yöntemi, webhook, ilk mesaj testi, uygulamayı yayınlama, işletme doğrulaması.
 - Webhook: Tailscale Funnel ile dışarı açmak, Meta'da callback URL tanımlamak, WS uygulamasını yayınlamak (onay bekliyor).
 - `whatsapp-webhook` için private repo açmak (onay bekliyor).
+
+## WhatsApp webhook alıcısı prod'da: wp.vuo.app (20:45)
+- **Neden:** Alıcıyı ev PC'sinden tünelle açmak yerine sürekli açık prod sunucusunda yayınlamak (kullanıcı istedi, DNS kaydını kendisi açtı).
+- **Ne yapıldı:**
+  - Private repo `vuo-app/whatsapp-webhook` açıldı. `vuo-app/hook` ve `whatsapp-responder` repolarında yalnız README vardı, kod tekrarı yok.
+  - `server.mjs`: `GET /health` ve `HOST` ayarı eklendi (varsayılan yine 127.0.0.1).
+  - Prod `~/prod/wp/`: `server.mjs`, `.env` (600), `data/`. Compose'a `wp-webhook` servisi eklendi (`node:24-alpine`, kod bağlama ile; registry imajı gerekmiyor). Yedek: `~/prod/docker-compose.yml.bak-20261214`.
+  - Prod'un mevcut deploy webhook'u çağrıldı. Webhook bütün yığını çektiği için önce `vuoapp-*:latest` imajlarının son canlı yayından (1.0.2.550) yeni olmadığı kontrol edildi.
+- **Sonuç / doğrulama:** 5/5 test; `/health` 200, doğru token challenge döndü, yanlış token 403, imzasız POST 401, TLS geçerli; app.vuo.app 200 ve container'ları yeniden başlamadı.
+- **Güncelleme:** `server.mjs`'i `~/prod/wp/`'ye kopyala, compose'ta `WP_VERSION` artır, deploy webhook'unu çağır.
+- **Geri dönüş:** compose yedeğini geri koy, ardından sunucuda `docker rm -f wp-webhook` (webhook `--remove-orphans` kullanmıyor).
+- **Açık:** `APP_SECRET` boş, o yüzden henüz hiçbir mesaj kabul edilmiyor. Meta'da webhook adresi, uygulamanın yayınlanması ve gerçek mesaj denemesi yapılmadı.
