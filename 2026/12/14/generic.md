@@ -82,3 +82,9 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Ne yapıldı:** `server.mjs` açılışta ve günde bir kez `RETENTION_DAYS` (365) gününü aşan mesajları siliyor; kayıtlara `received` (alınma zamanı) eklendi. `WP_VERSION` 2 ile prod'a alındı. Taslak: `whatsapp-webhook` reposunda `docs/gizlilik-politikasi.html`.
 - **Sonuç / doğrulama:** 6/6 test; `/health` 200, app.vuo.app 200. Meta'nın 2017 tarihli örnek mesajı ilk açılışta silindi (beklenen).
 - **Açık:** Unvan, açık adres ve e-postayı kullanıcı tamamlayıp metni siteye koyacak; sonra WS yayınlanacak ve gerçek mesaj denenecek. Sitede `/cerez-politikasi/` ve `/kullanim-sartlari/` 404, `/kvkk/` bir blog yazısına gidiyor.
+
+## Gizlilik politikası sitede, WS uygulaması yayında (22:55)
+- **Ne yapıldı:** Kullanıcının isteğiyle metin WordPress'teki Gizlilik Politikası sayfasına (önceden boştu) eklendi. Unvan Meta'daki doğrulanmış addan, adres sitenin iletişim sayfasından alındı. WS ayarlarına gizlilik adresi yazıldı ve uygulama yayınlandı.
+- **Sonuç / doğrulama:** Sayfa ziyaretçiye 200 ve tam metinle geliyor; Meta panelinde durum "Published", "switched to live mode".
+- **Metnin aslı:** `whatsapp-webhook` reposunda `docs/gizlilik-politikasi.html`.
+- **Açık:** Gerçek telefondan mesaj denemesi. Metin hukukçu kontrolünden geçmedi, adreste kapı numarası yok.
