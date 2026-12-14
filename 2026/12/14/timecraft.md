@@ -65,3 +65,18 @@
 - 81 hâlâ `ced2b4a`, `UZM_ETUT_RouteTimeLog` yok. 1293-6: 8 modelin hepsinde StandartTime1 = 0,5814, StandartTimeActual eski (7'si 0,6632, biri 0,1548).
 - `e533cbb` temiz kopyada: sunucu 125/125, tablet 47/47. Not: testler `--artifacts-path` ile proje dışına derlenirse `EtutRouteSyncTests` düşer (`Kok()` csproj arar).
 - Kurulum kullanıcının onayını bekliyor (sıra: madde "Açık kalanlar (14.12 öğleden sonra)").
+
+### 6. Dikim aralığı 1000–4999 — kod hazır, CANLIYA KURULMADI
+- **Neden:** kullanıcı talebi (14.12): dikim yalnız 1000'ler değil, 1000'den 4999'a kadar. Yıkama 5000–5999 aynı.
+- **Ne yapıldı:** `Etut/Domain/EtutScope.cs`: ilk hane aralığı (dikim 1–4, yıkama 5); Sentez deseni `[1-4][0-9][0-9][0-9]%`; DB süzgeci `'1' <= kod < '5'`.
+  `Etut:OperationSeries` artık yalnız 1000 ya da 5000 kabul eder; canlı ayar (1000/5000) değişmez. Uyarı metinleri ve işlem kodu etiketi güncellendi.
+- **Etkisi:** 2000–4999 etütleri 81'de listelenir/düzenlenir; onayda süre o işlemin kartına ve geçtiği bütün model rotalarına yazılır.
+  Web Operasyon Düzenle/GSD de bu kartlarda Actual ve parçaları günceller.
+- **Tablet:** liste sunucudan geldiği için APK değişmedi.
+- **Doğrulama:** `dotnet test tests/TimeCraft.Tests` iki depoda 136/136.
+- **Yapılamayan:** 192.168.1.22'ye bağlanılamadı; Sentez'de 2000–4999 arasında hangi ve kaç kart olduğu görülmedi.
+- **Commit:** timecraft `d9e644a`, timecraft_Washing `0fe6136`
+
+## Açık kalanlar (madde 6 sonrası)
+- Canlı sıra aynı, ama `timecraft-publish-20261214b` ESKİDİ (e533cbb): 81 için `d9e644a`'dan yeni paket alınmalı. 84'ün güncellenmesi yalnız uyarı metni için, acil değil.
+- Kurulumdan önce VPN açıkken 2000–4999 kartlarını listele (dikim dışı işlem var mı).
