@@ -32,6 +32,18 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Ne yapıldı:** Meta Business Ayarlar > WhatsApp hesapları > Ortaklar > Manychat > Yönet > Erişimi kaldır.
 - **Sonuç / doğrulama:** Sayfa yenilendi: 0 ortak, numara hâlâ "Bağlandı". "WS" uygulamasının Send message bölümünde ev numarası gönderen olarak seçili geliyor. Henüz token üretilmedi, mesaj gönderilmedi.
 
+### 6. İşletme doğrulaması ve webhook alıcısı
+- **Neden:** Gelen WhatsApp mesajlarını almak.
+- **Ne yapıldı:** İşletme doğrulamasını kullanıcı tamamladı; portföy "Doğrulanmış" görünüyor. Bağımlılıksız Node webhook alıcısı yazıldı: GET'te `VERIFY_TOKEN` kontrolü, POST'ta `X-Hub-Signature-256` (App Secret ile HMAC-SHA256) kontrolü, mesaj kimliğine göre tekrar eleme, `data/mesajlar.jsonl` dosyasına kayıt. Yalnızca 127.0.0.1:8787 dinler. Sırlar `.env` içinde, gitignore'da.
+- **Dokunulan dosyalar:** `generic/whatsapp-webhook/server.mjs`, `server.test.mjs`, `.gitignore`, `.env`
+- **Komutlar:**
+  ```bash
+  node --test
+  node --env-file=.env server.mjs
+  ```
+- **Sonuç / doğrulama:** 5/5 test geçti. Henüz internete açılmadı, Meta'ya bağlanmadı, gerçek mesaj alınmadı.
+- **Commit:** yok — `generic` klasörü git reposu değil, remote yok. Kod yalnızca diskte.
+
 ## Kararlar
 - Numara silinmeyecek; mevcut "WS" uygulaması kullanılacak. "Uzman Adres Mesaj" uygulamasına gerek kalmadı.
 - WhatsApp doğrulaması için SIP gerekmiyor; kod sesli aramayla alınacak.
@@ -41,3 +53,5 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - WS uygulamasında token üretmek (token repoya yazılmayacak) ve ilk mesajı denemek.
 - Manychat panelindeki otomasyon ve abonelik ayrıca kapatılacaksa kullanıcı yapacak.
 - Ödeme yöntemi, webhook, ilk mesaj testi, uygulamayı yayınlama, işletme doğrulaması.
+- Webhook: Tailscale Funnel ile dışarı açmak, Meta'da callback URL tanımlamak, WS uygulamasını yayınlamak (onay bekliyor).
+- `whatsapp-webhook` için private repo açmak (onay bekliyor).
