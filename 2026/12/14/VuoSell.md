@@ -15,10 +15,17 @@ WhatsApp hattı (wp.vuo.app) mesaj almaya hazırlandıktan sonra kullanıcı, `a
 - **Bulgu:** WhatsApp hesabında ödeme yöntemi hatası var (141006), işletmenin başlattığı konuşmaları engelliyor.
 - **Ön koşul tamam:** İlk gerçek WhatsApp mesajı 23:05'te sunucuya düştü.
 
+### 3. Bot yazıldı ve denendi (23:30), canlıda değil
+- **Ne yapıldı:** Go servisi `vuosell` (SQLite kuyruk, kararlar), sırsız `agyrunner`, `bilgi/hizmetler.md` (siteden), Docker imajları, `compose.services.yml`. `whatsapp-webhook` reposuna isteğe bağlı iletim (`FORWARD_URL`, `FORWARD_TOKEN`).
+- **Doğrulama:** `docker build --target vuosell .` içinde Go testleri geçti; webhook 7/7; gerçek `agy` ile 20 konuşma, 0 sorun, cevap 5-9 sn (`cmd/senaryo`); webhook ve bot container'ı sahte WhatsApp, model ve CRM ile uçtan uca denendi.
+- **Öğrenilen:** `--json-schema` ile cevap `structured_output` alanında gelir. Linux container'da giriş: `agy login --no-browser`.
+- WhatsApp'tan deneme cevabı API tarafından kabul edildi; 141006 ödeme hatası gelen mesaja cevabı engellemedi.
+
 ## Kararlar
 - Siparişler VuoApp CRM'e müşteri adayı olarak yazılır; bot fiyat vermez, siparişi kesinleştirmez.
 - `agy` araçsız ve sırsız, ayrı container'da çalışacak; model çağrısı tek arayüzün arkasında kalacak.
 
 ## Açık kalanlar / sonraki adım
-- Kullanıcının tasarım onayı, sonra uygulama planı.
+- VuoApp `CreateLead` ucuna API anahtarı izni ve yayını.
+- Canlı kurulum: sunucuda `agy` girişi, CRM anahtarı, SMTP bilgisi; önce yalnız izinli numara.
 - Gizlilik politikası canlıya çıkmadan güncellenmeli (Google'a aktarım).
