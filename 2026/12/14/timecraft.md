@@ -80,3 +80,11 @@
 ## Açık kalanlar (madde 6 sonrası)
 - Canlı sıra aynı, ama `timecraft-publish-20261214b` ESKİDİ (e533cbb): 81 için `d9e644a`'dan yeni paket alınmalı. 84'ün güncellenmesi yalnız uyarı metni için, acil değil.
 - Kurulumdan önce VPN açıkken 2000–4999 kartlarını listele (dikim dışı işlem var mı).
+
+### 7. 2000–4999 kartları kontrol edildi, kurulum paketi hazır — CANLIYA KURULMADI
+- **Canlı sayım (salt okunur):** 1xxx 2843 kart, 2xxx 763, 3xxx 65, 4xxx 0. 2xxx ceket/gömlek/üst, 3xxx astar. Ütü adlı kartlar ara kırım ütüsü;
+  anahtar kelime aramasında paket/kesim bölümü işlemi görülmedi. Rota: 2xxx 3047 satır / 50 model, 3xxx 360 satır / 46 model. 2–4 serisinde etüt yok.
+- `UZM_ETUT_RouteTimeLog` canlıda hâlâ yok.
+- **Paket:** `d9e644a` temiz kopyasından `-p:RuntimeFrameworkVersion=10.0.12` ile `X:\Gitlab\fredericTr\timecraft-publish-20261214c`;
+  canlıdaki `timecraft-publish-20261214`'ten kök DLL'lerde tek fark `TimeCraft.dll` (sha256 `64c8f32e…`).
+- **Kalan:** kullanıcı onayı + sunucu şifresi → 1) RouteTimeLog tablosu 2) 81'e TimeCraft.dll/.exe/.pdb.
