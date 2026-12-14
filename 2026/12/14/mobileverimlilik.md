@@ -38,3 +38,17 @@ Sahadan yine "yavaş" şikâyeti. Soru: sebep ne, index gerekiyor mu? (Önceki: 
 - Onay bekliyor: `InsertTransection`'ı da arka plan kuyruğuna almak. 1.1.4'te hâlâ okutmayı bekletiyor.
 - Onay bekliyor: TechtsioMerkez tam yedek + düzenli log yedeği, sonra log küçültme. `distribution` DB var, replikasyona dikkat.
 - 3623'ün tableti ve 10.16 için Wi-Fi / AP kontrolü.
+
+## Ek — "INSERT neden yavaş, indexleri azaltabilir miyiz?" (yalnız SELECT; DB değişmedi)
+- **Düzeltme:** sabahki "ana yol için index gerekmiyor" eksikti; eksik index yok ama **fazla index var**.
+- `Transections` 23 index (veri 305 MB, diğer 22'si ~1,6 GB), `TransectionItems` 5. InsertTransection INSERT'i: ort. 74 ms, CPU 2 ms,
+  satır başına 11,7 fiziksel okuma, en iyi 0,9 ms, max 2844 ms. `PAGEIOLATCH` toplamı (~112 sn, raporlar dahil) INSERT'lerin
+  toplam süresiyle (~103 sn) aynı mertebede → süre, index sayfalarını diskten okumakta geçiyor. Kilit beklemesi 0.
+- SQL 13.12 09:24'te yeniden başladı, önbellek soğuk; ısındıkça süre bir miktar düşebilir.
+- UZM INSERT'i farklı: 2 index var, süresi (ort. ~55 ms, CPU ~45) linked server sorgusu; index azaltmak etkilemez.
+- **Script:** `sql/2026-12-14-transections-index-azaltma.sql` (commit `b787f45`), başka index'in kapsadığı 7 index'i DISABLE eder
+  (6 Transections + 1 TransectionItems). Bu 6'sı Transections index disk beklemesinin ~%33'ü. **Çalıştırılmadı.**
+- `DataService_04_Indexler` index'leri adıyla REBUILD ediyor: DISABLE edilenleri geri açar, DROP edilirse hata verir. Parçalanma %95–99,
+  bir süredir çalışmamış görünüyor. Ayrıca `TransectionItems`'ı truncate ediyor.
+- Bugün hiç okunmayan 12 index daha var, ama istatistik yalnız ~1,5 iş saatini kapsıyor (13.12 pazar). 1–2 hafta izlenmeden dokunulmaz.
+- 3 sn üstü takılmaları INSERT tek başına açıklamıyor (max 2,8 sn); Wi-Fi ve 1.1.4 kurulumu hâlâ ilk iş.
