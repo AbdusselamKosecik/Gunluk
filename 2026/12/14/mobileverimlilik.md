@@ -52,3 +52,9 @@ Sahadan yine "yavaş" şikâyeti. Soru: sebep ne, index gerekiyor mu? (Önceki: 
   bir süredir çalışmamış görünüyor. Ayrıca `TransectionItems`'ı truncate ediyor.
 - Bugün hiç okunmayan 12 index daha var, ama istatistik yalnız ~1,5 iş saatini kapsıyor (13.12 pazar). 1–2 hafta izlenmeden dokunulmaz.
 - 3 sn üstü takılmaları INSERT tek başına açıklamıyor (max 2,8 sn); Wi-Fi ve 1.1.4 kurulumu hâlâ ilk iş.
+
+### Uygulandı — 14.12 09:43 (kullanıcı onayıyla, mesai içinde, yedek alınmadan)
+- `sql/2026-12-14-transections-index-azaltma.sql` RunSql üzerinden çalıştırıldı (yalnız `LOCK_TIMEOUT` 2000 yapıldı): 438 ms, 7 index DISABLE.
+- Önceki durum: INSERT n=1428, ort. 72,8 ms, max 2844, satır başına 97 mantıksal / 11,6 fiziksel okuma.
+- 09:45–10:00 çay molası olduğundan hemen ölçülemedi; mola sonrası izleniyor.
+- Geri alma: script'in altındaki REBUILD komutları.
