@@ -31,7 +31,7 @@ Yeni pano 13 Aralık'ta `main`'e alındı (`82c36b8`). Kullanıcı, Eylül 2026'
 - **Yöntem:** `Erp_WorkOrderProduction` iş emri × süreç × ay toplamları (InOut 2 ve 0, ayrıca 6 + InOutType 1 = çıkış; ProcessCode 60 = Finishing); `Erp_GLReceiptItem` satırları. Yalnız okuma.
 - **Doğrulama:** 63/63 test; paketten çıkan exe'de 8 doküman sekmesi açıldı.
 - **Paket:** `FredericMaliyet/bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261214-eylul.zip`
-- **Commit:** `1a5ba72`
+- **Commit:** `1a5ba72`, `5ca7901` (sekme başlıkları kısaltıldı: 5. Eylül 2026, 6. Muhasebe farkı)
 
 ## Kararlar
 - Gerçek Eylül bölüm toplamları kullanıcı isteğiyle koda ve exe'ye girdi; kişi ücreti yok.
