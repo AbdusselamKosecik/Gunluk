@@ -21,5 +21,22 @@ Yeni pano 13 Aralık'ta `main`'e alındı (`82c36b8`). Kullanıcı, Eylül 2026'
 - **Sonuç:** 50/50 test. Zip'ten çıkan exe ilk açılışta 10 sn içinde kapanmış bulundu (aynı anda kullanıcının açık penceresi de kapanmıştı; elle kapatılmış olabilir, doğrulanmadı). Sonraki 8 açılışın 8'i sorunsuz, Windows'ta çökme kaydı yok.
 - **Yer:** `FredericMaliyet/bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261214.zip` (.NET 9 Desktop Runtime gerekir).
 
+### 3. Doküman: Eylül 2026 gerçek hesap ve muhasebeyle fark
+- **Neden:** Kullanıcı 9. ayın adım adım hesabını, muhasebeyle farkları ve olası nedenleri gerçek değerlerle programın içinde istedi.
+- **Ne yapıldı:** Doküman menüsüne "5. Eylül 2026 hesabı" ve "6. Muhasebeyle fark" sekmeleri. Rakamlar `Cost/SeptemberExample.cs` içinde sabit, sonuçlar oradan hesaplanıyor; `SeptemberExampleTests` hem programın hem muhasebenin sonucunu sınıyor.
+- **Bulgu 1, 85 iş emri (asıl fark):** Muhasebede olmayan 85 iş emrinin hepsinde Finishing çıkışı Eylül'den önce başlamış (önceki aylar toplamı en az 71 adet). Muhasebede olan 361'in hiçbirinde 20 adedi geçmiyor. Aynı ayrım `3-Overheads Report-NEW-30062025.xlsx` (Haziran 2025) dosyasında da istisnasız: yok 54/54, var 324/324. 10 Aralık'taki "ayırt edici alan yok" notu bununla aşıldı: ayrım iş emri alanında değil, üretim geçmişinde.
+  - Sakınca: 92342'nin 1.100 parçasından 936'sı Eylül'de çıkmış ama muhasebede maliyet almıyor. 85 iş emrine programda 527.669,92 TL düşüyor.
+- **Bulgu 2, üç fiş satırı:** 730.05.009 / cc 30 / 30.09 / 4.776,09; 730.05.006 / cc 30 / 03.09 / 1.060,57 (aynı gün iki eş satırdan biri); 730.05.006 / cc 50 / 30.09 / 215,22. Muhasebe ortak gidere almış. Ayrıca 150 TL (cc 40) 730.05.008 yerine 009'da, sonuca etkisi yok.
+- **İspat:** Program hesabından 85 iş emri çıkarılıp üç satır ortak gidere alınınca 361 iş emrinin hepsi muhasebeyle aynı (en büyük fark 0,0044 TL).
+- **Yöntem:** `Erp_WorkOrderProduction` iş emri × süreç × ay toplamları (InOut 2 ve 0, ayrıca 6 + InOutType 1 = çıkış; ProcessCode 60 = Finishing); `Erp_GLReceiptItem` satırları. Yalnız okuma.
+- **Doğrulama:** 63/63 test; paketten çıkan exe'de 8 doküman sekmesi açıldı.
+- **Paket:** `FredericMaliyet/bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261214-eylul.zip`
+- **Commit:** `1a5ba72`
+
+## Kararlar
+- Gerçek Eylül bölüm toplamları kullanıcı isteğiyle koda ve exe'ye girdi; kişi ücreti yok.
+- Hesap kuralı değiştirilmedi: muhasebe onayı bekleniyor.
+
 ## Açık kalanlar / sonraki adım
-- `Overheads-Fark-Raporu-EYLUL-2026.xlsx` içindeki "Sorular" sayfası muhasebede cevapsız: 85 iş emri neden çıkarıldı, 730 farkı kural mı elle düzeltme mi.
+- Muhasebeye: (1) Finishing çıkışı önceki ay başlamış iş emirleri bilerek mi çıkarılıyor, adet sınırı ne (20 ile 71 arası bir yer)? (2) 92342 gibi büyük kısmı bu ay biten işler de çıkarılmalı mı? (3) Üç fiş satırı neden ortak gidere yazıldı?
+- Kural onaylanırsa programa eklenecek.
