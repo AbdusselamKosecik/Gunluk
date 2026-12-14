@@ -62,3 +62,18 @@ Sahadan yine "yavaş" şikâyeti. Soru: sebep ne, index gerekiyor mu? (Önceki: 
   mantıksal 97 → 80. Okutma akışı normal (208 okutma, 17 kişi). Günlük rapor 2 kez çalıştı, ort. 2,7 sn (önce 4,4; n küçük).
   Çekince: 14 dakikalık örnek; düşüşün bir kısmı önbelleğin ısınmasından olabilir. Doğrudan index etkisi = mantıksal okumadaki düşüş.
 - Sonraki adım: 1–2 hafta sonra kullanım istatistiğine bakıp kalan 12 index'e karar vermek (SQL yeniden başlarsa istatistik sıfırlanır).
+
+### 1.1.5 — verim kaydı da arka plan kuyruğunda (kullanıcı onayıyla)
+- **Neden:** beden/renk değişince kapanan satırın `InsertTransection` isteği bekleniyordu. Test ile üretildi: cevap vermeyen sunucuda
+  okutma 10,05 sn bekliyor, kopan kayıt kayboluyor (`is_send=0` satırı yeniden gönderen kod yoktu).
+- **Ne yapıldı:** kuyruk mantığı `lib/core/queue/persistent_queue.dart` (Hive) olarak ortaklaştırıldı; `BarcodeControlQueue` onu kullanıyor,
+  `production_service.dart` içindeki `_sendRowToServer` satırı `transection_queue` kutusuna yazıp beklemeden gönderiyor.
+  10 sn'lik zamanlayıcı `sendPending()` ile iki kuyruğu da boşaltıyor.
+- **Güvenlik:** sunucu aynı Id'de güncelliyor, `TransectionItems`'ı silip yeniden yazıyor → tekrar gönderim güvenli.
+  Güncellemeden önce birikmiş `is_send=0` satırlar GÖNDERİLMEZ (geçmiş rakamlar değişmesin).
+  `_loadTodayOperations` yalnız istekten önce gönderilmiş satırları siliyor (liste yoldayken giden satır ekrandan kaybolmasın).
+- **Test:** `test/verim_kaydi_kuyrugu_test.dart` (5, gerçek yerel HTTP sunucusu). Paket: 32 yeşil, tek kırmızı eski `widget_test.dart`.
+- **Commit:** `191c12e` (main), sürüm 1.1.5+7. **Cihazda denenmedi.**
+- **APK:** `X:\Gitlab\fredericTr\mobileverimlilik-1.1.5-2026-12-14-191c12e.apk` (SHA256 `d79eea44d5ba3bc5…`), imzası 1.1.4 ile aynı.
+- **Derleme notu:** `jdk-21.0.8` klasörü artık bozuk (JDK güncellenmiş); `JAVA_HOME=C:\Program Files\Android\openjdk\jdk-21.0.13.1`.
+- 1.1.4 yerine doğrudan 1.1.5 kurulacak, önce 3623'ün tabletine.
