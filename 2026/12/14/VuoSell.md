@@ -33,11 +33,19 @@ WhatsApp hattı (wp.vuo.app) mesaj almaya hazırlandıktan sonra kullanıcı, `a
 - Bot cevap vermezse nedenini (listede değil, ekibe devredilmiş) loga yazıyor.
 - **Açık:** gizlilik sayfasında Google'a aktarım hâlâ yazmıyor.
 
+### 6. Yazıyor göstergesi, üslup, ucuz çağrı (23:55)
+- **Yazıyor:** Cloud API `status: read` + `typing_indicator`; yalnız cevap verilecekse gönderilir. Bekleme 5 sn yerine 2 sn.
+- **Üslup (kullanıcı isteği):** bot ürün değil rahatlık, verim ve başarı anlatır; garanti ve rakam vermez. İstem `internal/bot/prompt.go`.
+- **Ucuz çağrı (kullanıcı isteği):** `--json-schema` ikinci model turu açıyordu, kaldırıldı; JSON istemde isteniyor. Model en düşük ayar (`gemini-4-hydrogen-low`, `--effort low`).
+- **Ölçüm:** cevap başına ~12 bin token, bunun ~9,6 bini `agy`'nin kendi yükü. Haftalık kota gün içinde %100'den %41'e indi; büyük kısmı denemelerden. Örnek konuşmaların tamamını çalıştırmak kotayı bitirebilir, `senaryo "ad"` ile tek tek çalıştır.
+- **Doğrulama:** testler geçti, 5 örnek konuşmada 0 sorun.
+
 ## Kararlar
 - Siparişler VuoApp CRM'e müşteri adayı olarak yazılır; bot fiyat vermez, siparişi kesinleştirmez.
 - `agy` araçsız ve sırsız, ayrı container'da çalışacak; model çağrısı tek arayüzün arkasında kalacak.
 
 ## Açık kalanlar / sonraki adım
+- `agy` kotası herkese açık bot için yetmeyebilir; Gemini API anahtarına geçiş kararı kullanıcıda.
 - VuoApp `CreateLead` ucuna API anahtarı izni ve yayını.
 - PC denemesi: gerçek konuşmalara göre üslup düzeltmesi.
 - Ertelenenler: VuoApp bağlantısı, e-posta, prod kurulumu.
