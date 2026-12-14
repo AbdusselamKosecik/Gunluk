@@ -86,3 +86,37 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
   Kullanıcı canlıya bağlamayı durdurdu ("senteze bağlama daha dur").
   Bağlantıyı pazaryeri sipariş/cari aktarımı da kullanıyor: canlıya çevirmek onları da canlıya yazdırır.
 - Canlıda `Erp_WarehouseLocationTotal` 0 satır (testte 15.384): depo yerleri kurulana kadar "Depo yeri" boş kalır.
+
+---
+
+## Stok Devir Hızı · canlı kurulumun tamamlanması (23:00)
+
+### Bağlam
+5 Kasım'daki Superset devir hızı işi yarım görünüyordu (bkz. 2026/11/05/sentezservis.md). Kullanıcı kalan adımların
+hepsinin yapılmasını istedi. Kontrol: 01/02 SQL ve EXEC'ler 5 Kasım 02:13'te çalıştırılmış, DB'deki üç nesne repo ile aynı;
+ama tablolar o günden beri yenilenmemiş, `superset_okur` ve haftalık iş yok.
+
+### 1. Yenilemede yetki kaybı düzeltildi
+- **Neden:** `sp_RefreshInventoryTurnoverWeekly` tabloyu DROP edip kuruyor; `superset_okur` SELECT yetkisi her hafta silinirdi.
+- **Ne yapıldı:** `sql/02_InventoryTurnoverViews.sql` prosedürü, kullanıcı varsa GRANT'i aynı transaction'da geri verir. Canlıya uygulandı.
+
+### 2. superset_okur açıldı
+- `superset_okur.sql`, yeni 24 karakter rastgele şifreyle çalıştırıldı. Şifre repoda/günlükte yok: `C:\Users\abdus\superset_okur_sifre.txt`.
+- Doğrulama (kendi girişiyle): `InventoryTurnoverWeekly` okunuyor; `Erp_CurrentAccount` ve `InventoryWeeklyStock` engelli.
+
+### 3. Tablolar yenilendi + haftalık iş
+- `EXEC sp_RefreshInventoryWeeklyStock` (27 sn), `EXEC sp_RefreshInventoryTurnoverWeekly` (47 sn).
+- `sql/03_HaftalikIs.sql`: SQL Agent işi "Stok Devir Hizi - Haftalik Yenileme", Pazartesi 03:00, sahibi sa. Yalnız iş yoksa oluşturur.
+- Doğrulama: iş Agent'tan bir kez çalıştırıldı, iki adım başarılı, yetki duruyor, sonraki çalışma 21.12.2026 03:00.
+- Sonuç: 607.577 satır; satış 410.385, iade 17.222. Son tam hafta 07.12: stok 1.040.991, negatif varyant 1.347,
+  devir 13h 0,14 / 52h 0,23, sevk bazlı 0,92 (yıllık).
+- Dağıtım: pyodbc ile `ErpBaglantiCumlesi` (sa) üzerinden, dosyalar GO'lardan bölünerek.
+- **Commit:** `5899558` — Stok devir: haftalik SQL Agent isi, yenilemede superset_okur yetkisi korunur
+- **Paket:** `superset-stok-devir-hizi-paket-2026-12-14.zip`
+
+## Kararlar
+- Fiş tipi 128: bu depodaki çıkışların tamamı VIUMA/VIUMOD (hariç cariler); SATIS kalması sonucu etkilemiyor.
+- Eylül'den beri satış iadesi 0: hata değil, bu depoya giren iadelerin tümü hariç carilerden.
+
+## Açık kalanlar / sonraki adım
+- `modasima_stok_devir_hizi.zip` Superset'e import edilmedi: adres/giriş bilgisi yok (192.168.1.3:8088 ve localhost:8088 kapalı).
