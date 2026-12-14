@@ -51,15 +51,30 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
 - **Doğrulama:** .NET 898/898, web 110/110, Host derlemesi temiz. Ekran tarayıcıda denenmedi.
 - **Commit:** `ae22980` — Siparis planlama: yalniz 01.12.2026 ve sonrasi acik siparisler
 
+### 6. Canlı kurulum: CRS fiş kontrolü (192.168.1.4, ms.uzmanadres.com)
+- **Neden:** Kullanıcı: "crs fis kontrolu calissin, siparis planlama olmasin."
+- **Ne yapıldı:** Paket planlama commit'inden ÖNCEKİ `61911a6`'dan ayrı worktree'de alındı (`git worktree add --detach`, appsettings kopyası,
+  `npm ci`, `powershell -File deploy/yayinla.ps1`). Servis klasörü `C:\Program Files\SentezServis` (`sc qc`). Yedek → exe yan adla kopyala →
+  `sc stop` → dosyalar → `sc start`. Kesinti 23 sn. `appsettings.json` değişmedi. `d7bf2ac` (fiş karşılaştırma tipleri) de birlikte gitti.
+- **Doğrulama:** `/api/surum` → `1.0.0+61911a6`, arayüz 2026-12-14 21:31; app.js'te `crsteYok` var; `fatura-mutabakat` aktif, sıradaki çalışma
+  14.12 21:00 UTC = 15.12 00:00. Açılış uyarısı: `FisAktarim` bağlantısı sunucuda tanımlı değil (bt@'ye mail gitti); kalem aktarma çalışmaz.
+- **Geri dönüş:** servisi durdur, `yedek-2026-12-14-77ea6af` içindeki exe + wwwroot'u geri kopyala, başlat.
+
+### 7. Soru: Trendyol fatura ekranı tüm şirketlere bakıyor mu?
+- Evet: 01, 03, 04; şirket filtresi yok, üç Trendyol hesabı sunucuda tanımlı. Ama `MarketPlaceOrderNo` boş faturalar listeye girmiyor.
+- Aralık, EGUID'li: giren 69 / 278 / 4.339; girmeyen 8 / 77 / 8.608. Girmeyenlerin biri hariç hepsi satırdan (`OrderReceiptItemId`) Trendyol siparişine bağlı.
+  Trendyol'a başka yoldan gidip gitmediği bilinmiyor. Kod değiştirilmedi, kullanıcıya soruldu.
+
 ## Kararlar
 - Aralık dünde biter: 00:00'da bugün boştur; gündüz elle çalıştırmada gönderilmemiş günlük faturalar eksik görünmesin.
 - Fark olmasa da mail gider (mahsup/PDKS ile aynı kural). Bir şirkete bakılamazsa konuda yazar; hiçbirine bakılamazsa iş tekrar denenir.
 - Alıcılar (kullanıcı kararı): yagmur.demir, naciye.akkaya, sibel.tasdelen, bt @modasima.com.tr. Alan boşsa genel liste değil bu dörtlü.
 
 ## Açık kalanlar / sonraki adım
-- **Canlıya kurulmadı**; kurulmadan gece maili başlamaz. Gerçek mail gönderimi denenmedi.
+- İlk gece maili 15.12.2026 00:00'da bekleniyor; sabah kontrol edilmeli (`bildirim_kutusu`, işin çalıştırma kaydı).
 - 13 faturanın CRS'e neden gitmediği araştırılmadı.
-- Canlı sunucu (ms.uzmanadres.com) `77ea6af` (18.11) sürümünde; bugünün işleri kurulmadı.
-- Sipariş planlama `EntegrasyonBaglantiCumlesi`'ni okur; yerel ayarda test ERP. Sunucudaki ayar görülmedi. Test ise yeni sürümde liste BOŞ gelir.
+- Sipariş planlama tarih sınırı (`ae22980`) canlıda DEĞİL; kullanıcı "sipariş planlama olmasın" dedi. Sonraki kurulum main'den alınırsa o da gider: önce sor.
+- Sipariş planlama `EntegrasyonBaglantiCumlesi`'ni okur; sunucuda da SentezCore2026Test (doğrulandı). Tarih sınırı kurulursa liste BOŞ gelir.
+  Kullanıcı canlıya bağlamayı durdurdu ("senteze bağlama daha dur").
   Bağlantıyı pazaryeri sipariş/cari aktarımı da kullanıyor: canlıya çevirmek onları da canlıya yazdırır.
 - Canlıda `Erp_WarehouseLocationTotal` 0 satır (testte 15.384): depo yerleri kurulana kadar "Depo yeri" boş kalır.
