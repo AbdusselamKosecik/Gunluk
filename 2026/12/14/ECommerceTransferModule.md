@@ -40,3 +40,24 @@ Shopify siparişinden açılan cari adresinde uzun adres kesiliyor, il/ilçe ço
 - **Kart verisinde görülenler (değiştirilmedi):** Mersin/İçel-Mersin, Kahramanmaraş/Maraş, Şanlıurfa/Urfa illeri çift; Manisa'da `Yunuemre` kodlu hatalı ilçe, Çanakkale'de iki Merkez.
 - **Commit:** `e5994ae` — Shopify: adı değişen ilçeleri Sentez kartlarıyla eşleştir
 - Yukarıdaki "Meta_City/Meta_District kontrol edilecek" maddesi böylece kapandı.
+
+### 3. Shopify aktarımında anlık log
+- **Neden:** Aktarım ekranın iş parçacığında çalışıyor, log en sonda tek seferde yazılıyordu; kullanıcı ilerlemeyi göremiyor, ekran kilitlenmiş görünüyordu.
+- **Ne yapıldı:**
+  - Yeni `ShopifyTransferLog`: saatli satırlar; "Toplam N sipariş alındı", "Yeni N sipariş bulundu (kayıtlı, iptal)", "[3/39] Sipariş X: aktarılıyor / yeni müşteri, adres teyit ediliyor / adres teyit edildi / tamamlandı, fiş no", "AKTARILMADI - neden", "Aktarım tamamlandı: ...". Log yazılamazsa aktarım etkilenmez.
+  - Servis üçüncü parametre olarak `Action<string>` alır; `ShopifyTransferPM.WriteProgress` satırı yazar, `EditCore.ScrollToEnd()` ile alta kayar, `Dispatcher.Invoke(..., DispatcherPriority.Render)` ile çizdirir. Render önceliği tıklama/zamanlayıcıyı aktarım ortasında çalıştırmaz.
+  - Aynı satırlar çalışma klasöründeki `Ecom<gün>.<ay>.<yıl>.txt` dosyasına da anında eklenir (zamanlanmış ve elle çalıştırma).
+  - Yeni sipariş sayısı tek sorguyla, yalnızca bilgi için alınır. Sipariş başına `IsThereOrderReceipt` kontrolü aynen durur (mükerreri o önler).
+  - 250 sipariş gelirse uyarı yazılır: Shopify isteği `limit=250`, sayfalama yok.
+- **Dokunulan dosyalar:** `Services/Shopify/ShopifyTransferLog.cs` (yeni), `Services/Shopify/ShopifyGetOrderService.cs`, `PresentationModels/Shopify/ShopifyTransferPM.cs`, `ECommerceTransferModule.csproj`
+- **Sonuç / doğrulama:** Derleme 0 hata. Geçici WPF penceresinde gerçek `LiveTextEdit` ile 16/16 satır anında göründü ve alta kaydı (`CaretIndex` ile kaymıyordu). Sayım sorgusu SentezCore2026'da 250 sipariş için 110 ms. Sentez içinde gerçek siparişle denenmedi.
+- **Commit:** `32b13c6` — Shopify: aktarım adımlarını anında ekrana ve dosyaya logla
+
+### 4. Ölçümler (salt okunur, değişiklik yok)
+- Yerel Gemma 3 4B: 20 uydurma adreste 16 doğru, ort. 16,4 sn; önerilmedi. Listeden arama denemesi 19 adreste 18 doğru, 0 yanlış.
+- Son 30 gün: günde en çok 232 Shopify siparişi, dakikada en çok 22 yeni cari. Groq temel limiti 8.000 token/dk; istek başına ~500 token varsayımıyla ~16 istek/dk, yani yoğun dakikada 429 gelebilir.
+- Shopify carilerinin `ECMCurrentAccountCode` alanı son 30 günde hep boş; cari bu alanla arandığı için tekrar gelen müşteriye de yeni kart açılıyor olabilir. Nedeni bulunmadı.
+
+### Açık kalanlar (14.12 ikinci tur)
+- Onay bekliyor: önce il/ilçe listesinde arama, sonra Groq; 429'da bekleyip tekrar deneme.
+- Karar bekliyor: 250 üstü için sayfalama; boş `ECMCurrentAccountCode`.
