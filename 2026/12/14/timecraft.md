@@ -60,3 +60,8 @@
 ## Açık kalanlar (14.12 öğleden sonra)
 - Canlı kurulum onay bekliyor. Sıra: 1) `etut_schema.sql` içinden yalnız `UZM_ETUT_RouteTimeLog` (tablo yoksa onay hata verir)
   2) 81'e `timecraft-publish-20261214b` (TimeCraft.dll/.exe/.pdb) 3) tek seferlik betik 4) APK. 84'ün güncellenmesi gerekmez (davranışı aynı).
+
+### 5. Madde 3 ve 4 yeniden istendi — kontrol (kod değişmedi, canlıya yazılmadı)
+- 81 hâlâ `ced2b4a`, `UZM_ETUT_RouteTimeLog` yok. 1293-6: 8 modelin hepsinde StandartTime1 = 0,5814, StandartTimeActual eski (7'si 0,6632, biri 0,1548).
+- `e533cbb` temiz kopyada: sunucu 125/125, tablet 47/47. Not: testler `--artifacts-path` ile proje dışına derlenirse `EtutRouteSyncTests` düşer (`Kok()` csproj arar).
+- Kurulum kullanıcının onayını bekliyor (sıra: madde "Açık kalanlar (14.12 öğleden sonra)").
