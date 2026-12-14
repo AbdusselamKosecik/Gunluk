@@ -11,8 +11,15 @@ Sahibi üç yeni uygulamanın (Depo, Garson, Saha) App Store ve Google Play'e ko
 - **Derleme:** `62156f0d` bitti: <https://expo.dev/artifacts/eas/tE7iWz_WvS_TPfzxMfuhfaAGHAMAlqzRMCG3HZVlMDs.apk> (cihazda açılmadı)
 - **Commit:** `b06760f` — chore: EAS proje kimligi
 
+### 2. Uygulamaya özel simge
+- **Neden:** dört uygulamada simge aynıydı, telefonda ve mağazada ayırt edilmiyordu.
+- **Ne yapıldı:** V logosu aynı, zemin ve işaret farklı (#43297A, konum iğnesi); açılış ekranı rengi de değişti. Üretici: `Saas_mobile/scripts/app-icons.py` (`79c747a`).
+- **Doğrulama:** önizlemeye bakıldı, expo-doctor 20/20.
+- **Commit:** `623c888`
+
 ## Açık kalanlar
 - Gerçek cihazda deneme (hiç yapılmadı), mağaza ekran görüntüleri, canlıda örnek verili inceleme hesabı.
 - Gizlilik sayfası yalnız VuoApp Mobil'i anlatıyor; bu uygulamanın verileri eklenmeli.
-- Simge dört uygulamada aynı; ayırt edilir simge gerekir.
+- Yeni simge ilk APK'da yok; sonraki derlemede gelir.
+- Örnek veri: sahibi onayladı, canlıda `app_test` web girişi bekleniyor.
 - App Store / Play kaydı açılmadı, mağazaya bir şey gönderilmedi.
