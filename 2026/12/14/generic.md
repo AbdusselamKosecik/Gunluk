@@ -17,10 +17,15 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Ne yapıldı:** Geliştirici kaydını ve son "Create app" onayını kullanıcı yaptı; form Claude ile dolduruldu. Uygulama: `Uzman Adres Mesaj`, kullanım durumu: "Connect with customers through WhatsApp".
 - **Sonuç / doğrulama:** Uygulama panosu açılıyor, durumu "Yayınlanmamış". WhatsApp Yöneticisi'nde açılan hesapta kayıtlı numara yok.
 
+### 3. Ev numarasını ekleme denemesi
+- **Neden:** API'nin ev numarası üzerinden çalışması isteniyor.
+- **Ne yapıldı:** WhatsApp Yöneticisi > Telefon Numarası Ekle; görünen ad "Uzman Adres", kategori "Profesyonel Hizmetler" ile numara girildi.
+- **Sonuç / doğrulama:** Eklenemedi. Meta hatası #2388103: numara başka bir WhatsApp hesabında kullanımda, hesaplar arası taşıma desteklenmiyor. Doğrulama araması yapılmadı. İşletmedeki ikinci WhatsApp hesabında ("Uzman Adres - Vuo") çevrimdışı bir 0850 numarası var; ev numarası orada değil.
+
 ## Kararlar
 - WhatsApp doğrulaması için SIP gerekmiyor; kod sesli aramayla alınacak.
 - Hat PC'den kullanılacaksa öneri: FXO girişli SIP adaptörü (ör. Grandstream HT813).
 
 ## Açık kalanlar / sonraki adım
-- Ev numarasını ekleme ve sesli aramayla doğrulama.
+- Ev numarasının bağlı olduğu WhatsApp hesabını bulup kaldırmak ya da başka numara seçmek; sonra sesli aramayla doğrulama.
 - Ödeme yöntemi, webhook, ilk mesaj testi, uygulamayı yayınlama, işletme doğrulaması.
