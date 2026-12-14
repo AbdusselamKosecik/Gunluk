@@ -58,3 +58,7 @@ Sahadan yine "yavaş" şikâyeti. Soru: sebep ne, index gerekiyor mu? (Önceki: 
 - Önceki durum: INSERT n=1428, ort. 72,8 ms, max 2844, satır başına 97 mantıksal / 11,6 fiziksel okuma.
 - 09:45–10:00 çay molası olduğundan hemen ölçülemedi; mola sonrası izleniyor.
 - Geri alma: script'in altındaki REBUILD komutları.
+- **Sonuç (10:01–10:15, mola sonrası, n=168):** ort. 72,8 → 40,2 ms; max 688 ms (önce 2844); satır başına fiziksel okuma 11,6 → 5,8,
+  mantıksal 97 → 80. Okutma akışı normal (208 okutma, 17 kişi). Günlük rapor 2 kez çalıştı, ort. 2,7 sn (önce 4,4; n küçük).
+  Çekince: 14 dakikalık örnek; düşüşün bir kısmı önbelleğin ısınmasından olabilir. Doğrudan index etkisi = mantıksal okumadaki düşüş.
+- Sonraki adım: 1–2 hafta sonra kullanım istatistiğine bakıp kalan 12 index'e karar vermek (SQL yeniden başlarsa istatistik sıfırlanır).
