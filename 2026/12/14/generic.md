@@ -67,3 +67,12 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Güncelleme:** `server.mjs`'i `~/prod/wp/`'ye kopyala, compose'ta `WP_VERSION` artır, deploy webhook'unu çağır.
 - **Geri dönüş:** compose yedeğini geri koy, ardından sunucuda `docker rm -f wp-webhook` (webhook `--remove-orphans` kullanmıyor).
 - **Açık:** `APP_SECRET` boş, o yüzden henüz hiçbir mesaj kabul edilmiyor. Meta'da webhook adresi, uygulamanın yayınlanması ve gerçek mesaj denemesi yapılmadı.
+
+## Webhook Meta'ya bağlandı, test olayı alındı (22:20)
+- **Ne yapıldı:** App Secret ve token'ı kullanıcı prod'daki `~/prod/wp/.env` dosyasına girdi, webhook'u Meta panelinde kullanıcı kaydetti. Servis deploy webhook'u ile yeniden oluşturuldu; VuoApp container'ları yeniden başlamadı.
+- **Sonuç / doğrulama:** Meta panelindeki `messages` > Test > Send to server olayı `data/mesajlar.jsonl` dosyasına düştü. Gerçek mesaj henüz denenmedi.
+- **Öğrenilen:**
+  - Panelde webhook'un kayıtlı olması yetmiyor. WhatsApp hesabının uygulamaya aboneliği boştu; `POST /{WABA_ID}/subscribed_apps` gerekiyor, `GET` aynı adresle kontrol edilir.
+  - Önceden not alınan WABA kimliği bu API'de çalışmıyor ("not supported for this WhatsApp Business Account"). Doğru kimlik Business ayarlarındaki WhatsApp hesabı adresinde `selected_asset_id`.
+  - Sunucuda `.env` düzenlemek gerçek terminal ister. Yarım kalan nano'ya `kill -HUP` gönderilince yazılanlar `.env.save` dosyasına kaydedildi.
+- **Açık:** Uygulama yayınlanmadan gerçek mesaj gelmez. Yayın için gizlilik politikası adresi gerekiyor; sitedeki sayfada yalnız başlık var, metin yok.
