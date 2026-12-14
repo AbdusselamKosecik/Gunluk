@@ -27,10 +27,17 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
 - **Ne yapıldı:** Kullanıcının açtığı ekrandan Meta Business ayarları okundu (değişiklik yok).
 - **Sonuç / doğrulama:** Numara "Uzmanadres" portföyünde, durumu "Bağlandı", sınır 250 müşteri/24 saat, ortak olarak Manychat tam erişimli. Aynı portföyde WhatsApp kullanım durumu kurulu, yayınlanmamış "WS" uygulaması var.
 
+### 5. Manychat ortaklığı kaldırıldı
+- **Neden:** Kullanıcı istedi; numara doğrudan Cloud API ile kullanılacak.
+- **Ne yapıldı:** Meta Business Ayarlar > WhatsApp hesapları > Ortaklar > Manychat > Yönet > Erişimi kaldır.
+- **Sonuç / doğrulama:** Sayfa yenilendi: 0 ortak, numara hâlâ "Bağlandı". "WS" uygulamasının Send message bölümünde ev numarası gönderen olarak seçili geliyor. Henüz token üretilmedi, mesaj gönderilmedi.
+
 ## Kararlar
+- Numara silinmeyecek; mevcut "WS" uygulaması kullanılacak. "Uzman Adres Mesaj" uygulamasına gerek kalmadı.
 - WhatsApp doğrulaması için SIP gerekmiyor; kod sesli aramayla alınacak.
 - Hat PC'den kullanılacaksa öneri: FXO girişli SIP adaptörü (ör. Grandstream HT813).
 
 ## Açık kalanlar / sonraki adım
-- Manychat kullanılıyor mu, karar verilecek. Öneri: numarayı silmeden mevcut "WS" uygulaması üzerinden kullanmak.
+- WS uygulamasında token üretmek (token repoya yazılmayacak) ve ilk mesajı denemek.
+- Manychat panelindeki otomasyon ve abonelik ayrıca kapatılacaksa kullanıcı yapacak.
 - Ödeme yöntemi, webhook, ilk mesaj testi, uygulamayı yayınlama, işletme doğrulaması.
