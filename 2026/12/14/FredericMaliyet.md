@@ -33,6 +33,11 @@ Yeni pano 13 Aralık'ta `main`'e alındı (`82c36b8`). Kullanıcı, Eylül 2026'
 - **Paket:** `FredericMaliyet/bin/Release/net9.0-windows/publish/win-x64/FredericMaliyet-20261214-eylul.zip`
 - **Commit:** `1a5ba72`, `5ca7901` (sekme başlıkları kısaltıldı: 5. Eylül 2026, 6. Muhasebe farkı)
 
+### 4. "Doküman güncellenmemiş" bildirimi
+- **Neden:** Yeni sürüm geçici klasöre yayınlanıp yalnızca `FredericMaliyet-20261214-eylul.zip` içine konmuştu; `publish/win-x64/FredericMaliyet.exe` 13 Aralık sürümü olarak kalmıştı.
+- **Ne yapıldı:** Zip'teki exe klasöre kopyalandı (hash aynı), çalıştırıldı, 8 doküman sekmesi görüldü. Kod değişikliği yok, `5ca7901` zaten GitLab'da.
+- **Ders:** Paket çıkarınca klasördeki exe de güncellenmeli. Yeni sekmeler yalnızca `-eylul` zip'inde; `20261210`, `20261213` ve `20261214` zip'leri eski.
+
 ## Kararlar
 - Gerçek Eylül bölüm toplamları kullanıcı isteğiyle koda ve exe'ye girdi; kişi ücreti yok.
 - Hesap kuralı değiştirilmedi: muhasebe onayı bekleniyor.
