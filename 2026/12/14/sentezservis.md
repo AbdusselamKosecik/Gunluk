@@ -1,0 +1,44 @@
+# sentezservis — 2026-12-14
+
+## Bağlam
+E-fatura mutabakatı (CRS ↔ Sentez) yalnızca CRS'ten yola çıkıyordu: "CRS'te var, Sentez'de yok" görülüyor, tersi
+görülmüyordu. Kullanıcı: Sentez'de EInvoiceGuid'i olup CRS'te olmayanlar da listelensin; her gece 12'de bütün şirketlerin
+son 15 günlük giden faturaları kontrol edilip üç kategoride mail atılsın. (Oturum `modasimaislemler` klasöründe açıldı,
+iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
+
+## Yapılanlar
+
+### 1. Önce ölçüm (canlı, yalnız okuma)
+- 29.11–13.12 giden: 01 = 131, 03 = 2.205, 04 = 16.042 CRS kaydı. 04, 20.000'lik liste tavanına yakın.
+- Yön kuralı: `ReceiptType >= 100` yalnız CRS giden kutusunda (120/122/126/138/139), `< 100` yalnız gelen kutusunda (1/3/22).
+- `QueryOutboxInvoiceStatus` / `QueryInboxInvoiceStatus` ETTN ile tarihsiz sorulabiliyor. Öbekte hiçbirini tanımazsa CRS
+  hata döner ("Durum bilgisi alınacak fatura bulunamadı"); bir kısmını tanırsa yalnız onları döndürür.
+
+### 2. Yeni durum `crsteYok`
+- `FaturaKarsilastirici`: Sentez'de aralıktaki, ETTN'i dolu, iptal/silinmiş olmayan faturalar çekilir; CRS listesinde
+  olmayanlar `CrsIstemcisi.TaninanlarAsync` ile doğrudan sorulur. Başka tarihte duran belge "yok" sayılmaz, uyarıda sayısı yazar.
+- Mevcut `DurumlariSorAsync` KULLANILMADI: bütün hataları yutuyor, kesintide her fatura "CRS'te yok" görünürdü.
+- CRS listesi gün gün çekilir; gün sonu 23:59:59.999. Eşleştirme saf `Eslestir` metoduna ayrıldı.
+- Ekran (`FaturaSayfasi.tsx`), Excel ve API'ye yeni sekme/sayaç/satır eklendi.
+
+### 3. Gece işi `fatura-mutabakat`
+- `FaturaMutabakatJob.cs` (cron `0 0 * * *`, parametreler `gun`=15 ve `alicilar`), `FaturaMutabakatMaili.cs` (konu + gövde),
+  `BildirimServisi.FaturaMutabakatiAsync`, `Program.cs` kaydı.
+- Bölümler: 1) farklılıklar (tutar/KDV + mükerrer), 2) Sentez'de olup CRS'te olmayanlar, 3) CRS'te olup Sentez'de olmayanlar.
+  Bölüm başına 200 satır.
+
+### Doğrulama
+- .NET 896/896, web 110/110, tsc ve Host derlemesi temiz. 8 yeni test (`FaturaMutabakatTestleri.cs`).
+- Gerçek kod canlı veriyle koşturuldu, mail gönderilmedi: 13 kayıt, hepsi kategori 2 (01: 3, 03: 10, 04: 0).
+  01: 00000773, 00000780, 00002764. 03: 00000006-08 (tip 139), 00333062, 00333214-217, 00333230, 00333235.
+- Süre: 01 3 sn, 03 13 sn, 04 86 sn.
+- **Commit:** `81867e7` — CRS fis kontrolu: Sentez'de olup CRS'te olmayanlar + her gece 00:00 uc kategorili mail
+
+## Kararlar
+- Aralık dünde biter: 00:00'da bugün boştur; gündüz elle çalıştırmada gönderilmemiş günlük faturalar eksik görünmesin.
+- Fark olmasa da mail gider (mahsup/PDKS ile aynı kural). Bir şirkete bakılamazsa konuda yazar; hiçbirine bakılamazsa iş tekrar denenir.
+- Alıcı boşsa genel liste (`Eposta:Alicilar`).
+
+## Açık kalanlar / sonraki adım
+- **Canlıya kurulmadı**; kurulmadan gece maili başlamaz. Gerçek mail gönderimi denenmedi.
+- 13 faturanın CRS'e neden gitmediği araştırılmadı.
