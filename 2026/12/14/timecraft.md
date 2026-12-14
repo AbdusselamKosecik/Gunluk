@@ -35,3 +35,28 @@
 ## Açık kalanlar (güncel)
 - Kurulum maddesi kapandı. Etüt #313'te beden/SPI/kesme yeniden girilecek ve kalıcılığı kontrol edilecek.
 - Sunucuda DataProtection anahtarları kalıcı değil: her yeniden başlatmada web oturumları düşer.
+
+### 3. Dikim: gönderilen süre model kartlarında eski kalıyordu — kod hazır, CANLIYA KURULMADI
+- **Neden:** 13.12 tasarımı onayda yalnız operasyon kartını (`Erp_Process`) yazıyordu. Kullanıcı kararı (14.12): süre işlemin geçtiği bütün modellere de yazılsın.
+- **Canlı tespit (salt okunur):** 189.543 dikim rota satırının hepsinde `Erp_InventoryWorkStudy.StandartTime1` = kart (bizim dışımızda bir program taşıyor;
+  SQL job/trigger/SP değil, `UpdatedAt`'i değiştirmiyor, bulunamadı). Eski kalan alan `StandartTimeActual`: 118.127 satırda karttan farklı.
+  Etütten bugüne kadar tek gönderim var: 1293-6 (0,5814; 8 modelin 7'sinde 0,6632, birinde 0,1548).
+- **Ne yapıldı:** `EtutSentezSync.WriteRoutesAsync`: `StandartTime1` = `StandartTimeActual` = SMV, `UD_SMV/UD_SMVF` = SMV × oran; onayla aynı transaction.
+  Eski değerler aynı UPDATE'in OUTPUT'u ile yeni `UZM_ETUT_RouteTimeLog` tablosuna (geri dönüş). Web onay ekranı kaç modelin değişeceğini gösterir.
+- **Tek seferlik:** `doc/sql/2026-12-14-gonderilen-dikim-surelerini-modellere-yaz.sql` (`@Uygula=0` listeler) → daha önce gönderilenler (1293-6).
+- **Kapsam dışı:** Sentez ekranından ya da web Operasyon Düzenle/GSD'den değişen kartlar modellerdeki Actual'a taşınmaz.
+- **Etkisi:** mobileverimlilik hedef süreyi `StandartTimeActual*60`'tan okur; kurulumdan sonra gönderilen işlemlerde hedef hemen değişir.
+
+### 4. Tablet: fotoğrafı yakınlaştırıp işaretleme (1.2.0)
+- **Neden:** küçük parçada sabit fotoğrafta iki noktayı tutturmak mümkün değildi.
+- **Ne yapıldı:** `domain/PhotoZoom.kt` (koordinat hesabı), `MediaTabs.kt`: iki parmakla %100–%800 yakınlaştır/kaydır, − / + / Sığdır düğmeleri, tek parmak
+  eskisi gibi işaretler; %200 üstünde 4096 px kopya yüklenir. İşaretler normalize koordinatla saklandığından sunucu ve eski kayıtlar değişmez.
+- **Doğrulama:** iki projede 125/125 (5'i gerçek LocalDB'de), tablet birim testleri; LocalDB + emülatör uçtan uca: %633'te 60 px'lik parçanın uçları
+  1–2 px sapmayla kaydedildi. Gerçek tablette denenmedi. Deneme DB'si silindi.
+- **Commit:** timecraft `e533cbb`, timecraft_Washing `a23db5c`
+- **Çıktılar:** `X:\Gitlab\fredericTr\EtutVision-debug-20261214-v1.2.apk`, `EtutWashing-debug-20261214-v1.2.apk`, `timecraft-publish-20261214b`
+- **Derleme notu:** `jdk-21.0.8` bozuk; `JAVA_HOME="/c/Program Files/Android/openjdk/jdk-21.0.13.1"`.
+
+## Açık kalanlar (14.12 öğleden sonra)
+- Canlı kurulum onay bekliyor. Sıra: 1) `etut_schema.sql` içinden yalnız `UZM_ETUT_RouteTimeLog` (tablo yoksa onay hata verir)
+  2) 81'e `timecraft-publish-20261214b` (TimeCraft.dll/.exe/.pdb) 3) tek seferlik betik 4) APK. 84'ün güncellenmesi gerekmez (davranışı aynı).
