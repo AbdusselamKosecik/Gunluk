@@ -41,6 +41,16 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
 - **Doğrulama:** .NET 897/897 (yeni test: parametresiz doğrulamada dört adres geliyor).
 - **Commit:** `61911a6` — CRS fis kontrolu: gece mailinin varsayilan alicilari tanimlandi
 
+### 5. Sipariş planlama: yalnız açık ve 01.12.2026 sonrası
+- **Neden:** Kullanıcı: "siparis-planlama da sadece acik siparisler ve 01.12.2026 dan sonrakiler gelsin".
+- **Ölçüm (salt okuma):** canlı SentezCore2026'da kurala uyan 145 sipariş (01: 2, 03: 56, 04: 87); tam sevkli ya da satırı kapalı
+  olan yok, yani mevcut açık koşulu (`IsClosed/IsCancelled/IsDeleted = 0`) doğru. SentezCore2026Test'te son sipariş 24.09.2026.
+- **Ne yapıldı:** `PlanlamaSql.IlkSiparisTarihi = "20261201"` (dahil) ortak `AcikSiparis` koşuluna girdi; liste, sayaç, otomatik aday ve
+  yazım aynı kurala uyar. Eski sipariş yazılmak istenirse atlama nedeni "Sipariş planlama başlangıç tarihinden eski."
+- **Dokunulan:** `SiparisPlanlama/PlanlamaSql.cs`, `PlanlamaDeposu.cs`, `PlanlamaKurallari.cs`, `SiparisPlanlamaSayfasi.tsx` (açıklama), doküman, test.
+- **Doğrulama:** .NET 898/898, web 110/110, Host derlemesi temiz. Ekran tarayıcıda denenmedi.
+- **Commit:** `ae22980` — Siparis planlama: yalniz 01.12.2026 ve sonrasi acik siparisler
+
 ## Kararlar
 - Aralık dünde biter: 00:00'da bugün boştur; gündüz elle çalıştırmada gönderilmemiş günlük faturalar eksik görünmesin.
 - Fark olmasa da mail gider (mahsup/PDKS ile aynı kural). Bir şirkete bakılamazsa konuda yazar; hiçbirine bakılamazsa iş tekrar denenir.
@@ -49,3 +59,7 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
 ## Açık kalanlar / sonraki adım
 - **Canlıya kurulmadı**; kurulmadan gece maili başlamaz. Gerçek mail gönderimi denenmedi.
 - 13 faturanın CRS'e neden gitmediği araştırılmadı.
+- Canlı sunucu (ms.uzmanadres.com) `77ea6af` (18.11) sürümünde; bugünün işleri kurulmadı.
+- Sipariş planlama `EntegrasyonBaglantiCumlesi`'ni okur; yerel ayarda test ERP. Sunucudaki ayar görülmedi. Test ise yeni sürümde liste BOŞ gelir.
+  Bağlantıyı pazaryeri sipariş/cari aktarımı da kullanıyor: canlıya çevirmek onları da canlıya yazdırır.
+- Canlıda `Erp_WarehouseLocationTotal` 0 satır (testte 15.384): depo yerleri kurulana kadar "Depo yeri" boş kalır.
