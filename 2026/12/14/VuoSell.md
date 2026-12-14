@@ -27,12 +27,18 @@ WhatsApp hattı (wp.vuo.app) mesaj almaya hazırlandıktan sonra kullanıcı, `a
 - **Ayar:** `pc/.env` repoda yok; WhatsApp token'ı prod'daki `.env`'den ekrana yazılmadan kopyalandı.
 - **Doğrulama:** Go testleri geçti; uçtan uca denemede talep dosyaya yazıldı, CRM'e istek gitmedi.
 
+### 5. Bot PC'de canlı, herkese açık (23:41)
+- `agy` girişi container'da yapıldı, ilk gerçek cevap 23:34'te gitti (mesajdan 11 sn sonra).
+- Kullanıcı numara kısıtlamasını kaldırttı: `pc/.env` içinde `BOT_OPEN=1`. Yeniden kısıtlamak için `0` yapıp `docker compose --env-file pc/.env -f pc/compose.yml up -d vuosell`.
+- Bot cevap vermezse nedenini (listede değil, ekibe devredilmiş) loga yazıyor.
+- **Açık:** gizlilik sayfasında Google'a aktarım hâlâ yazmıyor.
+
 ## Kararlar
 - Siparişler VuoApp CRM'e müşteri adayı olarak yazılır; bot fiyat vermez, siparişi kesinleştirmez.
 - `agy` araçsız ve sırsız, ayrı container'da çalışacak; model çağrısı tek arayüzün arkasında kalacak.
 
 ## Açık kalanlar / sonraki adım
 - VuoApp `CreateLead` ucuna API anahtarı izni ve yayını.
-- PC denemesi: container'da `agy` girişi (kullanıcı), diğer deneme numaraları, gerçek konuşma.
+- PC denemesi: gerçek konuşmalara göre üslup düzeltmesi.
 - Ertelenenler: VuoApp bağlantısı, e-posta, prod kurulumu.
 - Gizlilik politikası canlıya çıkmadan güncellenmeli (Google'a aktarım).
