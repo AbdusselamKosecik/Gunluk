@@ -88,3 +88,16 @@
 - **Paket:** `d9e644a` temiz kopyasından `-p:RuntimeFrameworkVersion=10.0.12` ile `X:\Gitlab\fredericTr\timecraft-publish-20261214c`;
   canlıdaki `timecraft-publish-20261214`'ten kök DLL'lerde tek fark `TimeCraft.dll` (sha256 `64c8f32e…`).
 - **Kalan:** kullanıcı onayı + sunucu şifresi → 1) RouteTimeLog tablosu 2) 81'e TimeCraft.dll/.exe/.pdb.
+
+### 8. Canlı kurulum: timecraft (81) `d9e644a`
+- **Onay:** kullanıcı 14.12 17:57'de şifreyi vererek onayladı.
+- **DB (192.168.1.22 / SentezLive):** `doc/sql/etut_schema.sql` içinden yalnız `UZM_ETUT_RouteTimeLog` oluşturuldu (boş). Başka bölüm çalıştırılmadı.
+- **Kurulum:** WinRM; `timecraft-publish-20261214c` → `C:\Deploy\timecraft-d9e644a`; app_offline → havuz durdur → yalnız `TimeCraft.dll/.exe/.pdb` → başlat. Ayarlar ve App_Data aynı.
+- **Doğrulama:** 81 giriş 200, DLL özeti paketle aynı; canlı `api/etut/operations` 3671 işlem (1xxx 2843, 2xxx 763, 3xxx 65); olay günlüğünde yeni hata yok. 84 açık.
+  Onay (karta + modellere yazma) canlıda DENENMEDİ: gerçek süreleri değiştirir.
+- **Geri dönüş:** `C:\Deploy\timeCraft-yedek-20261214-1758` içindeki 3 dosya site klasörüne kopyalanır, havuz yeniden başlatılır. Tablo kalabilir.
+
+## Açık kalanlar (güncel, madde 8 sonrası)
+- Tek seferlik `doc/sql/2026-12-14-gonderilen-dikim-surelerini-modellere-yaz.sql` çalıştırılmadı: 1293-6 modellerde hâlâ eski StandartTimeActual.
+- Tabletlere v1.2 APK (fotoğraf yakınlaştırma) kurulmadı. 84 `8ea611e`'de (yalnız uyarı metni farkı).
+- İlk gerçek 2000'li/1000'li onaydan sonra `UZM_ETUT_RouteTimeLog` ve model süreleri kontrol edilecek.
