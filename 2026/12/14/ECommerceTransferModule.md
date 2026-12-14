@@ -61,3 +61,24 @@ Shopify siparişinden açılan cari adresinde uzun adres kesiliyor, il/ilçe ço
 ### Açık kalanlar (14.12 ikinci tur)
 - Onay bekliyor: önce il/ilçe listesinde arama, sonra Groq; 429'da bekleyip tekrar deneme.
 - Karar bekliyor: 250 üstü için sayfalama; boş `ECMCurrentAccountCode`.
+
+### 5. İl/ilçe önce kartlarda, sonra Groq; limit yönetimi; sayfalama
+- **Neden:** Yoğun dakikada Groq limiti aşılabilir (dakikada 22 yeni cari görüldü); 429'da AI tüm aktarım için kapanıyordu; 250'den fazla sipariş alınmıyordu. Kullanıcı önerilen sırayı onayladı.
+- **Ne yapıldı:**
+  - `ShopifyAddressScanner`: (1) Shopify `city` + `address2` kartlarla birebir eşleşirse o; (2) adres metninde sondan ilk il + o ile bağlı tek ilçe. Mahalle/cadde/bina adları ilçe sayılmaz, "Merkez" yalnızca il adının yanındaysa sayılır. **Metinde il yoksa karar vermez.** Birden çok ihtimalde null.
+  - Yalnızca bulunamayan adres Groq'a gider (bulunanın metni gönderilmez). Groq da bulamazsa eski düzen (Shopify alanları ayrı ayrı).
+  - `ShopifyAiAddressFinder`: 429'da `retry-after` ≤ 15 sn ise bekleyip bir kez dener; uzunsa o saate kadar AI atlanır, sonra yeniden açılır. Başka hatada art arda 3'te kapanır.
+  - `LoadOrders` + `ShopifyPaging`: `Link` başlığındaki `rel="next"` izlenir (aynı sunucu ve https şartı), en çok 100 sayfa. Devam sayfası alınamazsa eldeki siparişlerle sürer ve loga yazar.
+- **Dokunulan dosyalar:** `Services/Shopify/` altında `ShopifyAddressScanner.cs`, `ShopifyAiAddressFinder.cs`, `ShopifyPaging.cs` (yeni), `GroqAddressParser.cs`, `ShopifyGetOrderService.cs`; `ECommerceTransferModule.csproj`
+- **Sonuç / doğrulama:** Derleme 0 hata. Metin taraması 5.591 gerçek adreste (yalnızca yerelde, cevap anahtarı mevcut kartlar): il hiç yanlış değil; karar verdiğinde %99,3-99,7 doğru; kalan ~%59-72 kararsız. İlk sürüm il yokken ilçeden il tahmin ediyordu, 82 adreste ili yanlış buldu, kaldırıldı. Limit ve sayfalama mantığı sahte yanıtlarla 11 testten geçti; gerçek 429, gerçek çok sayfalı Shopify yanıtı ve Sentez içi aktarım denenmedi.
+- **Commit:** `bd014a8`
+
+### 6. ECMCurrentAccountCode neden boş (bulundu, değiştirilmedi)
+- SQL Agent görevi **Cari MailM** (192.168.1.3, açık, her saat) şirket 2/5/7'de SpecialCode'u Trendyol, Hepsiburada, Morhipo, Shopify, AMAZON, web, amazon, amazon-tr olan carilerde (TPN% hariç) `ECMCurrentAccountCode = NULL` yapıyor, ayrıca `IsSendMail=1`. Önceki hali `Cari Mail` 2023-12-13'ten beri var, şimdi kapalı.
+- Sonuç: saat başı geçince aynı müşteriye yeni cari açılıyor. Aynı e-postayla birden fazla kartı olan ~3.600 Shopify müşterisi var.
+- **Görev kapatılmadan önce:** modül kayıtlı carinin adresini güncellemiyor; görev kapatılırsa taşınan müşterinin siparişi eski adresle açılır. Önce adres konusu kararlaştırılmalı.
+
+### Düzeltme ve açık kalanlar
+- Bugün 08:00 aktarımındaki 236 adresten yalnızca 36'sı il ile bitiyor, Line3 hiç dolu değil: o bilgisayarda büyük ihtimalle eski DLL çalışıyor. Yeni DLL dağıtılmalı.
+- 3. bölümdeki "250 sipariş uyarısı" kaldırıldı, yerini sayfalama aldı.
+- Karar bekliyor: Cari MailM görevi ve tekrar gelen müşterinin adresi.
