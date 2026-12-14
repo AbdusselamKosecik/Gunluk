@@ -40,12 +40,18 @@ WhatsApp hattı (wp.vuo.app) mesaj almaya hazırlandıktan sonra kullanıcı, `a
 - **Ölçüm:** cevap başına ~12 bin token, bunun ~9,6 bini `agy`'nin kendi yükü. Haftalık kota gün içinde %100'den %41'e indi; büyük kısmı denemelerden. Örnek konuşmaların tamamını çalıştırmak kotayı bitirebilir, `senaryo "ad"` ile tek tek çalıştır.
 - **Doğrulama:** testler geçti, 5 örnek konuşmada 0 sorun.
 
+### 7. Ücretsiz model: Groq desteği (00:05)
+- **Neden:** `agy` haftalık kotası bitiyor, kullanıcı Groq gibi ücretsiz model sordu.
+- **Araştırma:** Groq limit sayfasındaki tabloda `gpt-oss-120b` ve `qwen3.8-27b` için günde 100 istek, dakikada 8 bin, günde 200 bin token (tablonun ücretsiz plana ait olduğu sayfada açık değil, ikincil kaynaklar aynı rakamı ücretsiz plan için veriyor). Groq varsayılan olarak içeriği saklamıyor. Gemini ücretsiz katmanı için ikincil kaynaklar verinin eğitimde kullanılabildiğini yazıyor. Yerel Gemma 4-8 token/sn, yavaş.
+- **Ne yapıldı:** `internal/agent/openai.go` (OpenAI uyumlu istemci ve sıralı deneme). `pc/.env` içinde `LLM_KEY` doluysa önce Groq modelleri, sonra `agy`.
+- **Doğrulama:** testler geçti. Gerçek Groq anahtarıyla denenmedi.
+
 ## Kararlar
 - Siparişler VuoApp CRM'e müşteri adayı olarak yazılır; bot fiyat vermez, siparişi kesinleştirmez.
 - `agy` araçsız ve sırsız, ayrı container'da çalışacak; model çağrısı tek arayüzün arkasında kalacak.
 
 ## Açık kalanlar / sonraki adım
-- `agy` kotası herkese açık bot için yetmeyebilir; Gemini API anahtarına geçiş kararı kullanıcıda.
+- Groq anahtarı (kullanıcı), sonra Türkçe kalitesini ve gerçek limitleri dene.
 - VuoApp `CreateLead` ucuna API anahtarı izni ve yayını.
 - PC denemesi: gerçek konuşmalara göre üslup düzeltmesi.
 - Ertelenenler: VuoApp bağlantısı, e-posta, prod kurulumu.
