@@ -76,3 +76,9 @@ Ev telefonu (operatör VoIP hattı) üzerine WhatsApp Cloud API kurmak; ayrıca 
   - Önceden not alınan WABA kimliği bu API'de çalışmıyor ("not supported for this WhatsApp Business Account"). Doğru kimlik Business ayarlarındaki WhatsApp hesabı adresinde `selected_asset_id`.
   - Sunucuda `.env` düzenlemek gerçek terminal ister. Yarım kalan nano'ya `kill -HUP` gönderilince yazılanlar `.env.save` dosyasına kaydedildi.
 - **Açık:** Uygulama yayınlanmadan gerçek mesaj gelmez. Yayın için gizlilik politikası adresi gerekiyor; sitedeki sayfada yalnız başlık var, metin yok.
+
+## Otomatik silme ve gizlilik politikası taslağı (22:30)
+- **Neden:** WS uygulamasını yayınlamak gizlilik politikası istiyor. Metindeki "en fazla 1 yıl saklanır" ifadesinin gerçekten doğru olması gerekiyordu.
+- **Ne yapıldı:** `server.mjs` açılışta ve günde bir kez `RETENTION_DAYS` (365) gününü aşan mesajları siliyor; kayıtlara `received` (alınma zamanı) eklendi. `WP_VERSION` 2 ile prod'a alındı. Taslak: `whatsapp-webhook` reposunda `docs/gizlilik-politikasi.html`.
+- **Sonuç / doğrulama:** 6/6 test; `/health` 200, app.vuo.app 200. Meta'nın 2017 tarihli örnek mesajı ilk açılışta silindi (beklenen).
+- **Açık:** Unvan, açık adres ve e-postayı kullanıcı tamamlayıp metni siteye koyacak; sonra WS yayınlanacak ve gerçek mesaj denenecek. Sitede `/cerez-politikasi/` ve `/kullanim-sartlari/` 404, `/kvkk/` bir blog yazısına gidiyor.
