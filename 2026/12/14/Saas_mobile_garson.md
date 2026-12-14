@@ -8,7 +8,7 @@ Sahibi üç yeni uygulamanın (Depo, Garson, Saha) App Store ve Google Play'e ko
 - **Ne yapıldı:** `npx eas-cli@latest init --non-interactive --force` ile `@tekbirsoft/vuoapp-garson` açıldı. Aracın app.json'a eklediği gereksiz `asyncRoutes` ve izin satırları alınmadı, yalnız `projectId` kaldı.
 - **Komut:** `npx eas-cli@latest build -p android --profile apk --non-interactive --no-wait` (imza anahtarı Expo'da üretildi, sunucu canlı).
 - **Doğrulama:** typecheck, testler, expo-doctor 20/20, core:check temiz. Sunucu uçları canlıda (girişsiz istek 401).
-- **Derleme:** `9862eb9d` (günlük yazılırken sürüyordu)
+- **Derleme:** `9862eb9d` bitti: <https://expo.dev/artifacts/eas/aqDPrmBPF0pAvqxaGNJ_WLPOwttiv6-4TL9eOWLMmG8.apk> (cihazda açılmadı)
 - **Commit:** `00afeed` — chore: EAS proje kimligi
 
 ## Açık kalanlar
