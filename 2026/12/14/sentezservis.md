@@ -65,6 +65,14 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
 - Aralık, EGUID'li: giren 69 / 278 / 4.339; girmeyen 8 / 77 / 8.608. Girmeyenlerin biri hariç hepsi satırdan (`OrderReceiptItemId`) Trendyol siparişine bağlı.
   Trendyol'a başka yoldan gidip gitmediği bilinmiyor. Kod değiştirilmedi, kullanıcıya soruldu.
 
+### 8. Canlı ayar: `SentezServis:Baglantilar:FisAktarim`
+- **Neden:** Açılışta "tanımlı değil" uyarısı veriyordu; kullanıcı eklenmesini istedi.
+- **Ne yapıldı:** Sunucudaki `C:\Program Files\SentezServis\appsettings.json`'a eklendi: Entegrasyon cümlesinin aynısı, Database=**SentezCore2026Test**,
+  Application Name=SentezServis-FisAktarim. Canlıya çevrilmedi: 18.11 günlüğündeki koşulun (test faturasını Sentez'de açıp kaydet, toplam değişmesin)
+  yapıldığına dair kayıt yok. Önceki ayar dosyası: `yedek-2026-12-14-77ea6af\appsettings.once-fisaktarim.json`.
+- **Doğrulama:** Servis yeniden başlatıldı (8 sn); açılışta bağlantı uyarısı yok, yani Logo ve PDKS dahil bütün roller açılıyor.
+  Kalem aktarma ekranda denenmedi.
+
 ## Kararlar
 - Aralık dünde biter: 00:00'da bugün boştur; gündüz elle çalıştırmada gönderilmemiş günlük faturalar eksik görünmesin.
 - Fark olmasa da mail gider (mahsup/PDKS ile aynı kural). Bir şirkete bakılamazsa konuda yazar; hiçbirine bakılamazsa iş tekrar denenir.
