@@ -21,11 +21,18 @@ WhatsApp hattı (wp.vuo.app) mesaj almaya hazırlandıktan sonra kullanıcı, `a
 - **Öğrenilen:** `--json-schema` ile cevap `structured_output` alanında gelir. Linux container'da giriş: `agy login --no-browser`.
 - WhatsApp'tan deneme cevabı API tarafından kabul edildi; 141006 ödeme hatası gelen mesaja cevabı engellemedi.
 
+### 4. Yalnız log ve PC'de deneme kurulumu (23:35)
+- **Neden:** Kullanıcı e-postayı, VuoApp bağlantısını, gizlilik ekini ve prod kurulumunu erteledi; bot PC'de 2-3 kişiyle denenecek.
+- **Ne yapıldı:** Talep ve devirler `talepler.jsonl` dosyasına yazılıyor (365 gün sonra silinir). `VuoSell/pc/`: compose, `giris.cmd` (agy girişi), `baslat.cmd`, `kopru.mjs`. Köprü prod'daki webhook dosyasını SSH ile izler; prod'da değişiklik yok, PC internete açılmıyor.
+- **Ayar:** `pc/.env` repoda yok; WhatsApp token'ı prod'daki `.env`'den ekrana yazılmadan kopyalandı.
+- **Doğrulama:** Go testleri geçti; uçtan uca denemede talep dosyaya yazıldı, CRM'e istek gitmedi.
+
 ## Kararlar
 - Siparişler VuoApp CRM'e müşteri adayı olarak yazılır; bot fiyat vermez, siparişi kesinleştirmez.
 - `agy` araçsız ve sırsız, ayrı container'da çalışacak; model çağrısı tek arayüzün arkasında kalacak.
 
 ## Açık kalanlar / sonraki adım
 - VuoApp `CreateLead` ucuna API anahtarı izni ve yayını.
-- Canlı kurulum: sunucuda `agy` girişi, CRM anahtarı, SMTP bilgisi; önce yalnız izinli numara.
+- PC denemesi: container'da `agy` girişi (kullanıcı), diğer deneme numaraları, gerçek konuşma.
+- Ertelenenler: VuoApp bağlantısı, e-posta, prod kurulumu.
 - Gizlilik politikası canlıya çıkmadan güncellenmeli (Google'a aktarım).
