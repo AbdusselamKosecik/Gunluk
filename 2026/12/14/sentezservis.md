@@ -34,10 +34,17 @@ iş `X:\Gitlab\Modasima\sentezservis` deposunda.)
 - Süre: 01 3 sn, 03 13 sn, 04 86 sn.
 - **Commit:** `81867e7` — CRS fis kontrolu: Sentez'de olup CRS'te olmayanlar + her gece 00:00 uc kategorili mail
 
+### 4. Gece mailinin alıcıları
+- **Neden:** kullanıcı dört alıcı verdi; kurulumdan sonra elle ayar gerekmesin.
+- **Ne yapıldı:** `FaturaMutabakatJob.VarsayilanAlicilar` sabiti, `alicilar` parametresinin `DefaultValue`'su oldu. Zamanlanmış
+  çalıştırma parametresiz koşar, `ParametreDogrulayici` varsayılanı doldurur. Arayüzden değiştirilebilir. API dokümanı güncellendi.
+- **Doğrulama:** .NET 897/897 (yeni test: parametresiz doğrulamada dört adres geliyor).
+- **Commit:** `61911a6` — CRS fis kontrolu: gece mailinin varsayilan alicilari tanimlandi
+
 ## Kararlar
 - Aralık dünde biter: 00:00'da bugün boştur; gündüz elle çalıştırmada gönderilmemiş günlük faturalar eksik görünmesin.
 - Fark olmasa da mail gider (mahsup/PDKS ile aynı kural). Bir şirkete bakılamazsa konuda yazar; hiçbirine bakılamazsa iş tekrar denenir.
-- Alıcı boşsa genel liste (`Eposta:Alicilar`).
+- Alıcılar (kullanıcı kararı): yagmur.demir, naciye.akkaya, sibel.tasdelen, bt @modasima.com.tr. Alan boşsa genel liste değil bu dörtlü.
 
 ## Açık kalanlar / sonraki adım
 - **Canlıya kurulmadı**; kurulmadan gece maili başlamaz. Gerçek mail gönderimi denenmedi.
