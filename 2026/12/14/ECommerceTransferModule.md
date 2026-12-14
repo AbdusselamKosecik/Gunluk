@@ -82,3 +82,13 @@ Shopify siparişinden açılan cari adresinde uzun adres kesiliyor, il/ilçe ço
 - Bugün 08:00 aktarımındaki 236 adresten yalnızca 36'sı il ile bitiyor, Line3 hiç dolu değil: o bilgisayarda büyük ihtimalle eski DLL çalışıyor. Yeni DLL dağıtılmalı.
 - 3. bölümdeki "250 sipariş uyarısı" kaldırıldı, yerini sayfalama aldı.
 - Karar bekliyor: Cari MailM görevi ve tekrar gelen müşterinin adresi.
+
+### 7. Dağıtım için Release DLL
+- **Neden:** Kullanıcı aktarım bilgisayarlarına yüklemek için DLL istedi.
+- **Ne yapıldı:** `bd014a8` temiz kaynaktan Release derlendi. Kod değişmedi.
+- **Komutlar:**
+  ```bash
+  dotnet build ECommerceTransferModule.csproj -c Release --no-incremental
+  ```
+- **Çıktı:** `X:\GitHub\Sentez-Core\Outputs\Release\net6.0-windows\ECommerceTransferModule.dll` (3.951.104 bayt, SHA256 `cf77d3d4…9b3626f`). `Outputs\Debug` altındaki DLL 02:10 tarihli, eski; dağıtılmamalı.
+- **Sonuç / doğrulama:** 0 hata; yeni sınıflar DLL içinde, API anahtarı yok. Sentez içinde denenmedi, hiçbir bilgisayara kopyalanmadı.
