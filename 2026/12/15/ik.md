@@ -29,3 +29,20 @@
 - Mali müşavir teyidi: emekli SGDP işçi payı %7,5, SGDP işveren %24,75, yemek kartı istisnaları, Nisan 2026 yemek istisnası.
 - 2027 asgari ücret ve dilimleri; 2027 dini bayramları tahmini.
 - Yok: saatlik/yarım gün izin, denkleştirme, MUHSGK gönderimi; vardiya saati değişikliği tarihli değil.
+
+### 2. Canlı kurulum: ik + kontrolpanosu + portal (192.168.1.4, MDSMHYPERV)
+- **Neden:** Kullanıcı alan adlarını açıp "diğer yere kurar mısın" dedi. (Yukarıdaki "canlıya kurulmadı" artık geçersiz.)
+- **Erişim:** Techtsio VPN KAPALI olmalı; WinRM + `hyperv04.cred`.
+- **Ne yapıldı:**
+  - Servisler (NetworkService): `ModasimaIk` C:\ModasimaIk\app :8090, `ModasimaKontrolPanosu` C:\ModasimaKontrolPanosu\app :8098, `ModasimaPortal` C:\ModasimaPortal\app :8099. Sunucuda .NET 10 yok → self-contained paket.
+  - SQL 192.168.1.4: veritabanı `ModasimaIk` (SIMPLE); `modasima_ik` (ModasimaIk db_owner, zkbiotime okuma), `modasima_pano` (ikisini okuma).
+  - SQL 192.168.1.3 (ADAMOSRV): `modasima_okur` (SentezCore2026 ve SentezServices okuma). Kullanıcı onayıyla SentezServis ayarındaki sa bir kez kullanıldı. Şifreler yalnız sunucudaki `appsettings.Production.json` ve `.env` içinde.
+  - nginx: ms-p, ms-ik, ms-x blokları; yedek `C:\nginx\conf\nginx.conf.yedek-20261215`. `-s reload` "Access is denied" → `Restart-Service nginx` (5,5 sn).
+  - Giriş artık Meta_UserRoles'a da bakar. Paketler: `C:\Kurulum\modasima-20261215`.
+- **Sonuç / doğrulama:** ms, ms-p, ms-ik, ms-x → 200. Pano 22/22 canlıda çalıştı. Gerçek kullanıcıyla giriş DENENMEDİ: Sentez'de 01 rolü yoktu, kullanıcı ekliyor.
+- **Geri dönüş:** üç servisi durdur/sil, nginx yedeğini geri koy, nginx'i yeniden başlat.
+- **Commit:** ik `dccf5dc`, kontrolpanosu `2076691`, portal `f905a11`
+
+### Açık (kurulum sonrası)
+- `ModasimaIk` veritabanının yedek planında olup olmadığına bakılmadı.
+- ms-ik ve ms-x internete açık; Cloudflare Access önerildi.

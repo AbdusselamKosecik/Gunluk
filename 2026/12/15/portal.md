@@ -29,3 +29,6 @@ Modfex portalının Modasima uyarlaması (üçüncü adım).
 - **Bulgu:** Techtsio Forti SSL VPN açıkken 192.168.0.0/16 oraya gidiyor; 192.168.1.4 ping'e cevap veriyor ama BAŞKA makine (yalnız 443 açık; 81 ve 5985 kapalı). Hiçbir şey kurulmadı. Erişim yolu: VPN kapalı/Modasima VPN'i açık, WinRM, `hyperv04.cred`.
 - **Ne yapıldı:** "Sipariş Planlama" kartı kaldırıldı (ekran canlıda yok, 14.12 kararı).
 - **Commit:** `68d81cf`
+
+### 4. Canlıya kuruldu
+- `ModasimaPortal` :8099, ms-p.uzmanadres.com → 200. Ayrıntı `ik.md` madde 2. **Commit:** `f905a11`
