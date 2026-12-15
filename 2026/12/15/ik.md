@@ -55,3 +55,11 @@
 - **Kararlar:** Elle saat PDKS'nin yerine geçer ama PDKS kaydı görünür kalır; dakika değil saat girilir. Zimmet yeniden yazılmaz, SentezServis'tekine bağlanır.
 - **Açık:** Kullanıcının aşama 1 onayı; çalışan girişi yöntemi; tehlike sınıfı ve çalışan sayısı.
 - **Commit:** `217c4f6`
+
+### Plan genişletildi (kod yazılmadı)
+- **Neden:** Kullanıcı Sentez bağlantısının kalkmasını ve çalışan uygulaması, departman bazlı/genel eğitim planı, otomatik ders planı (bitişe 30 gün kala, X kişilik), banka promosyonu, görüşme planlama, ramak kala, öneri yarışması, yemek kartı, şef/müdür onayı, mesai talebi istedi.
+- **Ne yapıldı:** Plana bölüm 3 (ayrıntılar) eklendi, liste ve aşamalar güncellendi. Koddan doğrulandı: Sentez'e tek bağ giriş ekranı (`Api/Oturum.cs`).
+- **Kararlar:** Kendi kullanıcı sistemi 1. aşamada; önce ilk yönetici hesabı denenir, sonra Sentez girişi kapanır. Zimmet SentezServis'e bağlanmaz, İK içinde olur (önceki karar değişti). Ders planı taslak üretir, İK onaylar. Çalışan uygulaması ayrı adreste, telefonda tarayıcıdan.
+- **Dokunulan dosyalar:** `docs/plan-tek-ik-uygulamasi.md`
+- **Açık:** 1. aşama için kullanıcı onayı; onay yolu, eğitim listesi, çalışan sayısı ve tehlike sınıfı.
+- **Commit:** `4cc00ec`
