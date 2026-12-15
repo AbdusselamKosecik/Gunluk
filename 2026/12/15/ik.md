@@ -46,3 +46,12 @@
 ### Açık (kurulum sonrası)
 - `ModasimaIk` veritabanının yedek planında olup olmadığına bakılmadı.
 - ms-ik ve ms-x internete açık; Cloudflare Access önerildi.
+
+### Plan: elle puantaj ve tek İK uygulaması (kod yazılmadı)
+- **Neden:** Kullanıcı puantajda ilk giriş/son çıkışı görüp elle düzenlemek, İK'nın tamamını tek uygulamada toplamak istiyor; önce plan ve araştırma istedi.
+- **Ne yapıldı:** Puantaj kodu, veritabanı şeması ve Modfex IKManager README'si okundu; mevzuat ve İK yazılımlarının kapsamı web'den araştırıldı. Plan yazıldı: puantaj tasarımı, A-I arası özellik listesi (durum, gerek, aşama), 6 aşama, kaynak tablosu.
+- **Dokunulan dosyalar:** `docs/plan-tek-ik-uygulamasi.md`, `README.md`
+- **Bulgular:** KVKK 2026/921: parmak izi/yüz ile mesai takibi uygun değil, PDKS yöntemi kontrol edilecek (`verify_type`; VPN açık olduğu için bakılamadı). 7578 sayılı Kanun: doğum 24 hafta, babalık 10 gün; programda süre denetimi yok.
+- **Kararlar:** Elle saat PDKS'nin yerine geçer ama PDKS kaydı görünür kalır; dakika değil saat girilir. Zimmet yeniden yazılmaz, SentezServis'tekine bağlanır.
+- **Açık:** Kullanıcının aşama 1 onayı; çalışan girişi yöntemi; tehlike sınıfı ve çalışan sayısı.
+- **Commit:** `217c4f6`
