@@ -45,5 +45,5 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - Çalışan alan adı (ör. ms-c) açılınca nginx bloğu + `servis-kur.ps1 -CalisanAlanAdi`.
 - Departman şef/müdürleri, tehlike sınıfı, 2027 yasal değerleri girilecek.
 - Belge metinleri avukata, hediye/promosyon vergisi mali müşavire sorulacak.
-- PDKS doğrulama yöntemi (KVKK 2026/921) için cihaz raporuna bakılacak.
+- **PDKS yüz tanıma kullanıyor görünüyor:** son 60 günün 358 okutmasının hepsi `verify_type=15` (bildiğim ZKTeco kodunda yüz). Cihazdan teyit edilecek; KVKK 2026/921 gereği avukata sorulup karta geçiş düşünülecek.
 - Yedek planı ve ikinci PDKS (192.168.1.3:8095) açık.
