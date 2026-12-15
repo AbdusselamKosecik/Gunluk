@@ -32,3 +32,13 @@ Modfex portalının Modasima uyarlaması (üçüncü adım).
 
 ### 4. Canlıya kuruldu
 - `ModasimaPortal` :8099, ms-p.uzmanadres.com → 200. Ayrıntı `ik.md` madde 2. **Commit:** `f905a11`
+
+### 5. Ana adres portala (hazır, canlıya ALINMADI)
+- **Neden:** Kullanıcı isteği: `ms` ana proje (portal), `ms-p` servis projesi (SentezServis) olsun.
+- **Ne yapıldı:** SentezServis kartı `ms-p`'ye alındı. `site/app.js` → `site/portal.js` (SentezServis de `/app.js` sunuyor, `ms`'te önbellekte karışabilirdi). `deploy/adres-degistir.ps1`: nginx.conf'ta `ms` → portal dosyaları 8099, `/api/` SentezServis 81, kalan her yol 302 ile `ms-p`'de aynı yola; `ms-p` → 81. Yedek alır, `nginx -t`, servisi yeniden başlatır, yanıtları denetler, beklenen gelmezse geri koyar.
+- **Dokunulan dosyalar:** `site/*`, `deploy/adres-degistir.ps1`, `README.md`
+- **Sonuç / doğrulama:** Canlı ayarın önceki kayıttan çıkarılan kopyasıyla yerel nginx 1.28'de dokuz istek doğru yere gitti. Betiğin yeniden başlatma/denetim/geri alma bölümü denenmedi. Forti VPN açık olduğu için sunucuya ulaşılamadı (5985 kapalı).
+- **Canlıya alma sırası:** VPN kapalı → `publish\portal-20261215-1757.zip` sunucuya, `servis-kur.ps1` → hemen ardından `adres-degistir.ps1` → README'deki "YAPILMADI" notunu kaldır.
+- **Karar:** `/api/` `ms`'te açık kalır: sunucu ajanları oraya yazıyor olabilir, yönlendirmede HttpClient yetki başlığını düşürür.
+- **Bakılacak:** SentezServis canlı ayarında `TabanAdres` (maildeki linkler) ve nginx `ms.access.log`'da `/api/ajan` istekleri.
+- **Commit:** `9a834cf`
