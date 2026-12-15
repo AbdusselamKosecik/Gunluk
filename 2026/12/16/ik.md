@@ -59,6 +59,11 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Geri dönüş:** `C:\nginx\conf\nginx.conf.yedek-20261216-005941`, `C:\ModasimaIk\yedek\appsettings-once-ikc.json`.
 - **Commit:** `3f5b945`
 
+### 9. Canlıda ilk yönetici hesabı
+- **Neden:** Kullanıcı hesabı benim açmamı istedi.
+- **Ne yapıldı:** `POST /api/oturum/kurulum` ile `abdus` hesabı açıldı; şifre rastgele üretildi, yalnız kullanıcının Windows hesabının okuyabildiği yerel dosyada (burada yazılmaz). Kullanılmış kurulum kodu dosyaları silindi.
+- **Sonuç / doğrulama:** Canlıda çıkış + giriş çalıştı, personel/meta/hesap/denetim 200; girişsiz 401; `kurulumGerekli:false`.
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
