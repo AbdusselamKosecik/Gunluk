@@ -1,0 +1,49 @@
+# ik — 2026-12-16
+
+## Bağlam
+Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamaların bitirilmesini, çok kolay kullanılmasını, kanun maddelerinin ilgili alanlarda görünmesini istedi. İSG uzmanı ve hekim çalışan da olabilir, dışarıdan da.
+
+## Yapılanlar
+
+### 1. Arka uç
+- **Neden:** Sentez bağlantısı kalkacak, İK'nın tamamı tek uygulamada olacak.
+- **Ne yapıldı:**
+  - Kendi kullanıcı sistemi: PBKDF2 şifre, 8 rakamlı 7 günlük ilk giriş kodu, isteğe bağlı TOTP, kilitlenme, her istekte hesap kontrolü. Roller: calisan, isg, hekim, ik, yonetici; şef/müdür/vekil departman kartında.
+  - Elle ilk giriş/son çıkış (`PuantajSaat`): PDKS kaydının yerine geçer, PDKS kaydı durur. Saati yazılmayan "elle tutulan" kişi varsa bordro kilitlenmez.
+  - Talep ve onay zinciri, saatlik izin, mesai (270 saat, 18 yaş, kısmi süre denetimi), avans taksiti, masraf.
+  - 31 defter tek tanımdan (`Veri/Modul.cs`): tablo, API, ekran, yetki, kanun kodu.
+  - Eğitim: otomatik ders taslağı, yoklama; görüşme dilimleri + .ics; promosyon, hediye, yemek kartı, toplu zam, banka listesi; hatırlatma merkezi; hazır belgeler; rapor; KVKK.
+- **Dokunulan dosyalar:** `src/ModasimaIk/{Api,Is,Hesap,Veri}`, `db/tablolar/003_tam_ik.sql`, `Program.cs`
+- **Commit:** `412ccf1`
+
+### 2. Ekranlar
+- **Ne yapıldı:** Yönetim ekranı yenilendi ("Ne yapmak istiyorsun?" araması, bugün bakılacaklar). Çalışan telefon uygulaması (`calisan.html`): ekranda tek soru, sesli okuma, telefona eklenebilir. Kanun rozetleri ve Kanun rehberi (`Hesap/Kanun.cs`).
+- **Commit:** `c48ac38`, `4fe7171`
+
+### 3. Denemeler
+- **Komutlar:**
+  ```bash
+  dotnet test tests/ModasimaIk.Tests     # 71/71
+  bash tests/dene.sh                     # ornek-veri.py + tam-ik.py -> TAMAM
+  ```
+- Tarayıcıda 74 yönetim sayfası, isg/hekim/ik menüleri ve bütün çalışan ekranları gezildi; zararlı HTML metni çalışmadı. Eski sürümün veritabanından yükseltme ve sahte PDKS denendi.
+
+### 4. Canlı kurulum (192.168.1.4)
+- **Erişim:** VPN kapalı, WinRM.
+- **Yedek:** SQL varsayılan yedek klasöründe `ModasimaIk-20261216-0032.bak`; uygulama `C:\ModasimaIk\yedek\app-20261216-0032`. `RESTORE VERIFYONLY` yetki olmadığı için çalışmadı, yedek CHECKSUM ile alındı.
+- **Komut:** `servis-kur.ps1 -Kaynak C:\ModasimaIk\paket\ModasimaIk-20261216-0032`
+- **Sonuç:** ms-ik açılıyor, 10 personel ve 310 puantaj günü yerinde. Yönetici hesabı henüz YOK; kurulum kodu sunucuda `C:\ModasimaIk\kurulum-kodu.txt` ve kullanıcının profil klasöründe.
+- **Geri dönüş:** servisi durdur, yedek klasörü geri kopyala, başlat (yeni tablolar eski sürüme zarar vermez; Sentez girişi ayarları dosyada duruyor).
+
+## Kararlar
+- Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
+- Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
+- Anket sonucu 5 cevaptan önce görünmez.
+
+## Açık kalanlar / sonraki adım
+- Kullanıcı ilk yönetici hesabını açacak, kod dosyalarını silecek.
+- Çalışan alan adı (ör. ms-c) açılınca nginx bloğu + `servis-kur.ps1 -CalisanAlanAdi`.
+- Departman şef/müdürleri, tehlike sınıfı, 2027 yasal değerleri girilecek.
+- Belge metinleri avukata, hediye/promosyon vergisi mali müşavire sorulacak.
+- PDKS doğrulama yöntemi (KVKK 2026/921) için cihaz raporuna bakılacak.
+- Yedek planı ve ikinci PDKS (192.168.1.3:8095) açık.
