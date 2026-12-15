@@ -35,6 +35,12 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Sonuç:** ms-ik açılıyor, 10 personel ve 310 puantaj günü yerinde. Yönetici hesabı henüz YOK; kurulum kodu sunucuda `C:\ModasimaIk\kurulum-kodu.txt` ve kullanıcının profil klasöründe.
 - **Geri dönüş:** servisi durdur, yedek klasörü geri kopyala, başlat (yeni tablolar eski sürüme zarar vermez; Sentez girişi ayarları dosyada duruyor).
 
+### 5. Kanun maddeleri alan alan, erişilebilirlik
+- **Neden:** Ölçüm 15 ekranda kanun maddesi olmadığını, defterlerde yalnız sayfa başında durduğunu gösterdi.
+- **Ne yapıldı:** Bütün menü ekranlarına ve bütün defter formlarının ilgili alanlarına kanun kodu kondu; 6331 md. 13 rehbere eklendi. 📖 düğmesi etiketi kendine bağladığı için alan adına dokununca kanun penceresi açılıyordu: etiketlere `for` verildi. Kontrast ve kontrol adları düzeltildi.
+- **Sonuç / doğrulama:** 71/71 birim testi, iki senaryo TAMAM; Lighthouse erişilebilirlik 95 -> 100 (ana sayfa). Canlıya `ModasimaIk-20261216-0043` kuruldu; önceki sürüm `C:\ModasimaIk\yedek\app-once-ModasimaIk-20261216-0043`.
+- **Commit:** `79a3bf1`
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
