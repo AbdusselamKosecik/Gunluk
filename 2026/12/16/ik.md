@@ -72,6 +72,12 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Sonuç / doğrulama:** 71/71 birim testi, iki senaryo TAMAM, ekran tarayıcıda denendi. Canlı: `ModasimaIk-20261216-0115`, veritabanı yedeği `ModasimaIk-20261216-0118.bak`, 10 personel korundu.
 - **Commit:** `4d4b8e3`
 
+### 11. Deneme çalışanı ve kullanım kılavuzu
+- **Neden:** Kullanıcı ms-ikc'ye girip denemek ve örnek verili bir HTML doküman istedi.
+- **Ne yapıldı:** Canlıda sicil `DENEME`, kullanıcı `deneme` (personel Id 11; gerçek kişi değil, şifre burada yazılmaz). İşe giriş 01.12.2025, ücret girilmedi. `docs/kullanim-kilavuzu.html`: yerel örnek veriden 36 resimli, tek dosya.
+- **Dikkat:** Deneme kaydı ücretsiz olduğu için bordroya alınmaz ama puantajda ve çalışan sayısında görünür. Deneme bitince işe giriş tarihi silinir ve hesap kapatılır.
+- **Commit:** `25ef4b7`
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
