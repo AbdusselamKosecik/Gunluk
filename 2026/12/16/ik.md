@@ -41,6 +41,12 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Sonuç / doğrulama:** 71/71 birim testi, iki senaryo TAMAM; Lighthouse erişilebilirlik 95 -> 100 (ana sayfa). Canlıya `ModasimaIk-20261216-0043` kuruldu; önceki sürüm `C:\ModasimaIk\yedek\app-once-ModasimaIk-20261216-0043`.
 - **Commit:** `79a3bf1`
 
+### 6. Çalışan uygulaması kullanım ölçümü
+- **Neden:** "Çok kolay olsun" isteği ölçülmemişti.
+- **Ne yapıldı:** 390 px telefon boyutunda 64 ekran adımı ölçüldü. Kanun düğmeleri 36 px'ti, 46 px oldu; 15 px altı yazılar büyütüldü; soru adımlarına eksik kanun maddeleri kondu.
+- **Sonuç / doğrulama:** Taşma, düşük kontrast, 44 px altı düğme yok. Yıllık izin isteği 6 dokunuş. Lighthouse erişilebilirlik 100 (çalışan ana ekranı). Gerçek telefon ve gerçek kişiyle deneme YAPILMADI.
+- **Commit:** `0dd1483`
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
