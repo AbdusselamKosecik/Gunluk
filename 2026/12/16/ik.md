@@ -52,6 +52,13 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Ne yapıldı:** İlgili ekranlara kondu. Birim testi artık iki yönü de denetler: ekrandaki her kod rehberde, rehberdeki her kod ekranda. 67 yönetim ekranında kontrast ölçüldü, yıldız rengi koyulaştı.
 - **Commit:** `ad45182` (canlıya kuruldu)
 
+### 8. Çalışan adresi: ms-ikc.uzmanadres.com
+- **Neden:** Kullanıcı alan adını açtı; çalışanlar yönetim ekranını hiç görmesin.
+- **Ne yapıldı:** nginx'e ms-ik bloğunun eşi eklendi (8090), `CalisanAlanAdi` ayarı yazıldı. Bu adreste yönetim ekranı ve API'si 404. Giriş kodu kâğıdında çalışana bu adres yazar; ilk kurulum bu adreste kapalı.
+- **Sonuç / doğrulama:** ms-ikc/ → calisan.html, /api/personel 404; diğer adresler 200.
+- **Geri dönüş:** `C:\nginx\conf\nginx.conf.yedek-20261216-005941`, `C:\ModasimaIk\yedek\appsettings-once-ikc.json`.
+- **Commit:** `3f5b945`
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
@@ -59,7 +66,6 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 
 ## Açık kalanlar / sonraki adım
 - Kullanıcı ilk yönetici hesabını açacak, kod dosyalarını silecek.
-- Çalışan alan adı (ör. ms-c) açılınca nginx bloğu + `servis-kur.ps1 -CalisanAlanAdi`.
 - Departman şef/müdürleri, tehlike sınıfı, 2027 yasal değerleri girilecek.
 - Belge metinleri avukata, hediye/promosyon vergisi mali müşavire sorulacak.
 - **PDKS yüz tanıma kullanıyor görünüyor:** son 60 günün 358 okutmasının hepsi `verify_type=15` (bildiğim ZKTeco kodunda yüz). Cihazdan teyit edilecek; KVKK 2026/921 gereği avukata sorulup karta geçiş düşünülecek.
