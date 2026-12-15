@@ -47,6 +47,11 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Sonuç / doğrulama:** Taşma, düşük kontrast, 44 px altı düğme yok. Yıllık izin isteği 6 dokunuş. Lighthouse erişilebilirlik 100 (çalışan ana ekranı). Gerçek telefon ve gerçek kişiyle deneme YAPILMADI.
 - **Commit:** `0dd1483`
 
+### 7. Kullanılmayan kanun maddeleri
+- **Neden:** 4857 md. 34, 49, 57 ve 6098 md. 426 yalnız rehberdeydi, ekran başlığı ya da alanında yoktu.
+- **Ne yapıldı:** İlgili ekranlara kondu. Birim testi artık iki yönü de denetler: ekrandaki her kod rehberde, rehberdeki her kod ekranda. 67 yönetim ekranında kontrast ölçüldü, yıldız rengi koyulaştı.
+- **Commit:** `ad45182` (canlıya kuruldu)
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
