@@ -63,3 +63,9 @@
 - **Dokunulan dosyalar:** `docs/plan-tek-ik-uygulamasi.md`
 - **Açık:** 1. aşama için kullanıcı onayı; onay yolu, eğitim listesi, çalışan sayısı ve tehlike sınıfı.
 - **Commit:** `4cc00ec`
+
+### Plana İSG paneli eklendi (kod yazılmadı)
+- **Neden:** Kullanıcı İSG sorumlusuna da panel gerektiğini söyledi; ramak kala, kaza ve eğitimi o takip edecek.
+- **Karar:** Ayrı program değil, aynı uygulamada rol. Ücret ve bordro görmez; sağlık ayrıntısını yalnız işyeri hekimi görür. Panel 2. aşamada, ramak kala ve saha kullanımı 3. aşamada.
+- **Dokunulan dosyalar:** `docs/plan-tek-ik-uygulamasi.md` (bölüm 3.9)
+- **Commit:** `06f52f6`
