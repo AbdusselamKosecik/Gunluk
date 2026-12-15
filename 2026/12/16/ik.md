@@ -64,6 +64,14 @@ Plan hazırdı (`docs/plan-tek-ik-uygulamasi.md`). Kullanıcı bütün aşamalar
 - **Ne yapıldı:** `POST /api/oturum/kurulum` ile `abdus` hesabı açıldı; şifre rastgele üretildi, yalnız kullanıcının Windows hesabının okuyabildiği yerel dosyada (burada yazılmaz). Kullanılmış kurulum kodu dosyaları silindi.
 - **Sonuç / doğrulama:** Canlıda çıkış + giriş çalıştı, personel/meta/hesap/denetim 200; girişsiz 401; `kurulumGerekli:false`.
 
+### 10. Şirket şeması: hiyerarşi, şef/müdür, tehlike sınıfı
+- **Neden:** Kullanıcı departman hiyerarşisini ve işe göre tehlike sınıfını uygulamadan girmek istedi.
+- **Ne yapıldı:** `db/tablolar/004_sema.sql` (Departman.UstId, IsKodu, IsAdi, TehlikeSinifi, AyriIsyeri; `vw_DepartmanZincir`, `vw_DepartmanYetki`), `js/sema.js` ekranı, `GET /api/sema`. Tanımlar'daki departman sekmesi ve ayarlardaki tehlike sınıfı buraya taşındı.
+- **İş listesi:** `https://www.mevzuat.gov.tr/mevzuatmetin/yonetmelik/9.5.16909-Ek.xlsx` → `wwwroot/veri/isler.json` (6 haneli 2141 iş; RG 1/4/2026-33211 dahil, mülga satırlar hariç). Tebliğ değişirse yeniden üretilir.
+- **Kurallar:** Boş şef/müdür üstten gelir; müdürün kendi isteği bir üst müdüre gider. Ayrı işyeri işaretli değilse departmanın sınıfı şirketinkinin altına inmez (6331 md. 9, Tebliğ md. 2). Muayene tarihi kişinin departmanına, İSG eğitimi uyarısı katılan departmanların en yükseğine bakar. Önceden kaydedilmiş muayene tarihleri değişmez.
+- **Sonuç / doğrulama:** 71/71 birim testi, iki senaryo TAMAM, ekran tarayıcıda denendi. Canlı: `ModasimaIk-20261216-0115`, veritabanı yedeği `ModasimaIk-20261216-0118.bak`, 10 personel korundu.
+- **Commit:** `4d4b8e3`
+
 ## Kararlar
 - Dışarıya (banka, kart firması, SGK) hiçbir şey otomatik gitmez. E-posta özeti varsayılan kapalı.
 - Adsız ramak kalada kişi, saat ve dosya sahibi hiçbir yere yazılmaz.
