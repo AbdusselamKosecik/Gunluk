@@ -16,3 +16,10 @@ Modfex portalının Modasima uyarlaması (üçüncü adım).
 ## Açık kalanlar / sonraki adım
 - Sunucuya kurulmadı; uygulamaların 192.168.1.4'te olacağı varsayıldı.
 - 192.168.1.4'teki PDKS'nin web portu bilinmediği için kartı yok.
+
+### 2. Alan adları
+- **Neden:** Uygulamalar internetten de açılacak; portal dışarıdan `alanadı:port` bağlantısı üretiyordu.
+- **Ne yapıldı:** `uygulamalar.json`'a `alan`. Önerilen adlar: ms-p → 8099 (portal), ms-ik → 8090, ms-x → 8098; ms zaten SentezServis :81. DNS/Cloudflare kayıtlarını kullanıcı açacak.
+- **Dokunulan dosyalar:** `site/app.js`, `site/uygulamalar.json`, `README.md`
+- **Sonuç / doğrulama:** Node ile iki ana makine adı için üretilen adresler doğru; alan adları henüz açılmadığı için canlı denenmedi.
+- **Commit:** `1ef853e`
