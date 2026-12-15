@@ -34,6 +34,24 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Sonuç / doğrulama:** PNG boyutları denetlendi, iOS ikonunda saydamlık yok; sayfa Chrome'da görüntülendi. Mağazalara yükleme ve marka araştırması yapılmadı.
 - **Commit:** `cabc984`
 
+### 4. `sunucu/iyzico` — iyzico Abonelik API istemcisi (Rust)
+- **Neden:** Aylık yinelenen ödeme iyzico Abonelik ürünüyle alınacak; sunucunun ürün/plan/ödeme formu/webhook için bir istemciye ihtiyacı var.
+- **Ne yapıldı:** docs.iyzico.com okundu (sayfaların sonuna `.md` eklenince ham markdown + OpenAPI gelir). Yeni crate `iyzico` yazıldı:
+  - Kimlik doğrulama IYZWSv2: `imza = hex(HMAC-SHA256(secret, randomKey + uriPath + gövde))`, `Authorization: IYZWSv2 base64("apiKey:K&randomKey:R&signature:imza")`, `x-iyzi-rnd: R`. Sandbox'ta denendi: `uriPath` sorgu dizgisini içermez (içerirse 401 kod 8), GET'te gövde boş dizgidir.
+  - Uçlar: `GET/POST /v2/subscription/products`, `GET/POST /v2/subscription/products/{ref}/pricing-plans` (MONTHLY, 1, RECURRING), `POST /v2/subscription/checkoutform/initialize` (`subscriptionInitialStatus=ACTIVE`), `GET /v2/subscription/checkoutform/{token}`, `GET /v2/subscription/subscriptions/{ref}`, `POST …/{ref}/cancel`.
+  - Webhook: `X-IYZ-SIGNATURE-V3 = hex(HMAC-SHA256(secret, merchantId + secret + iyziEventType + subscriptionReferenceCode + orderReferenceCode + customerReferenceCode))`. Olaylar: `subscription.order.success`, `subscription.order.failure`.
+  - Aynı adlı plan farklı fiyat/para/periyotla varsa sessizce kullanılmaz, `Hata::Bicim` döner (iyzico'da plan fiyatı değişmez).
+- **Dokunulan dosyalar:** `sunucu/iyzico/Cargo.toml` (geçici boş `[workspace]` tablosu var), `sunucu/iyzico/src/lib.rs`, `sunucu/iyzico/examples/dene.rs`, `sunucu/iyzico/.gitignore`, `sunucu/iyzico/Cargo.lock`
+- **Komutlar:** Yerel Windows (windows-gnu) derleyemiyor (`dlltool.exe` yok); Linux sunucuda Docker ile derlenir:
+  ```bash
+  tar -czf - --exclude=iyzico/target -C sunucu iyzico | ssh vuo@<sunucu> 'mkdir -p /opt/timeart/iyzico-src && cd /opt/timeart/iyzico-src && rm -rf iyzico && tar -xzf -'
+  ssh vuo@<sunucu> "docker run --rm -e IYZICO_API_KEY=... -e IYZICO_SECRET=... -e IYZICO_URL=https://sandbox-api.iyzipay.com -v /opt/timeart/iyzico-src:/src -v timeart_cargo:/usr/local/cargo/registry -v timeart_iyzico_target:/hedef -e CARGO_TARGET_DIR=/hedef -w /src/iyzico rust:1-bookworm cargo run --example dene"
+  # testler: aynı komut, sonu `cargo test`
+  ```
+  Anahtarlar yalnızca ortam değişkeni olarak verilir, dosyaya yazılmaz.
+- **Sonuç / doğrulama:** `cargo test` 8/8 geçti. Sandbox'ta kimlik doğrulama çalışıyor (`/payment/bin/check` 200 success). Ancak bütün `/v2/subscription/*` uçları, girdi ne olursa olsun, HTTP 422 `{"status":"failure","errorCode":"100001","errorMessage":"Sistem hatası"}` dönüyor; örnek "ürün" adımında bu hatayla duruyor. Ürün/plan/form uçtan uca DOĞRULANAMADI. Büyük olasılıkla sandbox işyerinde (3431151) abonelik eklentisi açık değil (iyzico SSS: sandbox'ta kayıtlı e-posta iletilince açılır) — bu bir çıkarım, iyzico 100001'in anlamını belgelemiyor.
+- **Commit:** `96a8b3c` — sunucu/iyzico: iyzico Abonelik API istemcisi
+
 ## Kararlar
 - Logo: kum saati. Renkler: mavi `#2456D6`, mercan `#FF7A59`, lacivert `#14233F`. Font: Google Sans (kullanıcı onayladı).
 - Time Art, `ik` ve `vuo-app/TimeArt` projelerinden bağımsız; onlardan marka ya da kod taşınmaz (kullanıcı).
@@ -44,3 +62,5 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 ## Açık kalanlar / sonraki adım
 - TÜRKPATENT'te ad ve logo benzerlik araması yapılmalı.
 - Hedef kullanıcı ve kapsam henüz konuşulmadı.
+- iyzico: sandbox işyerinde abonelik eklentisinin açılması istenmeli (entegrasyon@iyzico.com'a kayıtlı e-posta ile); açılınca `examples/dene.rs` yeniden koşulup ürün + plan + token doğrulanmalı. Webhook imza başlığı (`X-IYZ-SIGNATURE-V3`) da ayrıca açtırılmalı; hesapta 3DS zorunluluğu varsa kaldırılmalı.
+- `sunucu/iyzico/Cargo.toml` içindeki boş `[workspace]` silinip crate `sunucu/Cargo.toml` üyelerine eklenecek.
