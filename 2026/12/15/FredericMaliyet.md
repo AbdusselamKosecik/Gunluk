@@ -25,3 +25,18 @@ Dosyalar: masaüstü `kontrol\Muhasebecinin.xlsx` ve `kontrol\İş emri 91280- t
 - Muhasebe dört satırı düzeltecek, ya da ortak olmalarını istiyorsa Sentez'de masraf yerini değiştirecek.
 - Kullanıcının "Dikimde 1000'den 4999'a kadar olacakmış" notu netleşmedi (neyin aralığı olduğu sorulacak).
 - Doküman "7. Muhasebe farkı" sekmesi 10 Aralık dosyasına göre yazılı; muhasebenin yeni dosyasına göre güncellenebilir.
+
+## Ek: 91280 farkındaki satırların fiş bilgileri (akşam)
+- **Neden:** Muhasebe "satırdan neden alıyorsun" diye sordu; tablo, alan ve fiş numarasıyla cevap istendi.
+- **Ne yapıldı:** Sentez'den salt okunur sorgu (`Erp_GLReceipt` + `Erp_GLReceiptItem` + `Erp_CostCenter`). Program tutarı `Erp_GLReceiptItem.Debit`, bölümü `CostCenterId` alanından alır.
+- **Sonuç:**
+
+| Fiş no | Fiş RecId | Tarih | Belge | Satır RecId | Hesap | Tutar | Sentez | Muhasebe Excel'i |
+|---|---|---|---|---|---|---|---|---|
+| 00000022 | 314396 | 30.09.2026 | Diğer 00000145 (fatura değil, 180.01.008'den gider aktarımı) | 1351782 | 730.05.009 | 4.776,09 | 30 Kesim | ortak |
+| 00000019 | 313221 | 03.09.2026 | RT02026000001057 | 1344003 / 1344004 (biri) | 730.05.006 | 1.060,57 | 30 Kesim | ortak |
+| 00000025 | 315628 | 30.09.2026 | RT02026000001142 | 1359294 | 730.05.006 | 215,22 | 50 Yıkama | ortak |
+| 00000015 | 312962 | 03.09.2026 | KRD2026000017383 | 1341632 | 730.05.008 | 150,00 | 40 Dikim 1 | Dikim 1, ama 730.05.009 |
+
+- **Düzeltme:** RT02026000001142'de toplam 4 değil 12 borç satırı var; 215,22 TL'lik olanlar 4 tane.
+- Kod değişikliği yok.
