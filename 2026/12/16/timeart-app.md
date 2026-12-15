@@ -52,6 +52,18 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Sonuç / doğrulama:** `cargo test` 8/8 geçti. Sandbox'ta kimlik doğrulama çalışıyor (`/payment/bin/check` 200 success). Ancak bütün `/v2/subscription/*` uçları, girdi ne olursa olsun, HTTP 422 `{"status":"failure","errorCode":"100001","errorMessage":"Sistem hatası"}` dönüyor; örnek "ürün" adımında bu hatayla duruyor. Ürün/plan/form uçtan uca DOĞRULANAMADI. Büyük olasılıkla sandbox işyerinde (3431151) abonelik eklentisi açık değil (iyzico SSS: sandbox'ta kayıtlı e-posta iletilince açılır) — bu bir çıkarım, iyzico 100001'in anlamını belgelemiyor.
 - **Commit:** `96a8b3c` — sunucu/iyzico: iyzico Abonelik API istemcisi
 
+### 5. `sunucu/iyzico` — standart ödeme formu (abonelik eklentisi gerektirmez)
+- **Neden:** Sandbox işyerinde abonelik uçları 100001 ile kapalı; aylık ödeme, eklenti olmadan standart ödeme formuyla da alınabilsin.
+- **Ne yapıldı:** `Sepet`, `TekForm`, `TekSonuc` ile `tek_odeme_formu` ve `tek_odeme_sonucu` eklendi (var olan hiçbir öğe değişmedi).
+  - Başlatma: `POST /payment/iyzipos/checkoutform/initialize/auth/ecom`; `conversationId = basketId = sepet_id`, `price = paidPrice`, tek `basketItems` kalemi (`itemType VIRTUAL`, `category1 "Abonelik"`), `enabledInstallments [1]`, `paymentGroup SUBSCRIPTION` (sandbox kabul etti), `buyer.id = e-posta`. Yanıt: `token`, `checkoutFormContent`, `paymentPageUrl`, `tokenExpireTime 1800`.
+  - Sonuç: `POST /payment/iyzipos/checkoutform/auth/ecom/detail` gövde `{"token": …}`. Ödenmemiş token `status failure, errorCode 5122` döner → hata değil, `odendi=false`.
+  - Yanıt imzası: `hex(HMAC-SHA256(secret, alanlar ":" ile birleşik))`. Başlatma: `conversationId:token`. Sonuç: `paymentStatus:paymentId:currency:basketId:conversationId:paidPrice:price:token`; fiyatlarda sondaki sıfırlar atılır (`990.00000000` → `990`), istekte conversationId yoksa o parça boş dizgidir. İkisi de sandbox'ta gerçek yanıtlarla doğrulandı.
+  - `examples/dene.rs` iki akışı bağımsız koşar; `IYZICO_TOKEN=<token>` verilirse yalnızca o tokenın sonucunu sorgular.
+- **Dokunulan dosyalar:** `sunucu/iyzico/src/lib.rs`, `sunucu/iyzico/examples/dene.rs`
+- **Komutlar:** bir önceki maddedeki tar + ssh + docker komutları (`cargo test`, `cargo run --example dene`).
+- **Sonuç / doğrulama:** `cargo test` 10/10. Sandbox: token ve `https://sandbox-cpp.iyzipay.com?token=…&lang=tr` alındı; ödenmemiş sorgu `odendi=false` (5122). Ödeme sayfasında test kartı 5528790000000008 (12/30, 123) ile ödendi; iyzico tarayıcıyı geri çağrı adresine `POST application/x-www-form-urlencoded`, gövde `token=<token>` ile yönlendirdi; ardından `tek_odeme_sonucu` → `odendi=true, odeme_id=39406362, tutar=990, sepet_id=ta-deneme-1`. Başarısız kartla dönen yanıt biçimi denenmedi.
+- **Commit:** `df7a166` — sunucu/iyzico: standart ödeme formu
+
 ## Kararlar
 - Logo: kum saati. Renkler: mavi `#2456D6`, mercan `#FF7A59`, lacivert `#14233F`. Font: Google Sans (kullanıcı onayladı).
 - Time Art, `ik` ve `vuo-app/TimeArt` projelerinden bağımsız; onlardan marka ya da kod taşınmaz (kullanıcı).
@@ -64,3 +76,4 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - Hedef kullanıcı ve kapsam henüz konuşulmadı.
 - iyzico: sandbox işyerinde abonelik eklentisinin açılması istenmeli (entegrasyon@iyzico.com'a kayıtlı e-posta ile); açılınca `examples/dene.rs` yeniden koşulup ürün + plan + token doğrulanmalı. Webhook imza başlığı (`X-IYZ-SIGNATURE-V3`) da ayrıca açtırılmalı; hesapta 3DS zorunluluğu varsa kaldırılmalı.
 - `sunucu/iyzico/Cargo.toml` içindeki boş `[workspace]` silinip crate `sunucu/Cargo.toml` üyelerine eklenecek.
+- iyzico standart form yinelenen tahsilat yapmaz: her ay yeni form/ödeme gerekir (ya da kart saklama eklentisi). `odendi` dolandırıcılık denetimini içermez; `ham.fraudStatus` (1 onaylı, 0 incelemede, -1 ret) ayrıca bakılmalı.
