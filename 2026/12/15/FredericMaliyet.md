@@ -40,3 +40,4 @@ Dosyalar: masaüstü `kontrol\Muhasebecinin.xlsx` ve `kontrol\İş emri 91280- t
 
 - **Düzeltme:** RT02026000001142'de toplam 4 değil 12 borç satırı var; 215,22 TL'lik olanlar 4 tane.
 - Kod değişikliği yok.
+- **Kanıt Excel'i:** `Masaüstü\kontrol\91280-fark-kaniti.xlsx` (repoda değil, gerçek mali veri). Sayfalar: 1 Cevap, 2 Nerede (dört kayıt), 3 Hesap (formüllü: fazla tutar × 0,0025053), 4 Fişlerin tamamı (40 satır), 5 Sorgu. Python/openpyxl ile üretildi, formüller Syncfusion ile hesaplatılıp doğrulandı (15,16). Excel COM bu oturumda açılmadı (0x80080005), dosya Excel'de açılarak denenmedi.
