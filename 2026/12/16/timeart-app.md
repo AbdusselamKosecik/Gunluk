@@ -169,6 +169,20 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Sonuç / doğrulama:** canlıda smoke 416/416 "ALL OK". Pusula ve QR'lı yaka kartı baskısı canlıda ekran görüntüsüyle görüldü. Mobil: `tsc`, `expo-doctor` 20/20, web dışa aktarma temiz; cihazda denenmedi (izin istemleri, Android ön plan servisi, arka plan konumu, kuyruk, PDF paylaşma doğrulanmadı).
 - **Commit:** `d7a3844`, `bdfe414`
 
+### 13. Bordro dışı ödemeler, platform yönetimi, çoklu şirket üyeliği, ana sayfa panoları, demo şirket
+- **Neden:** Kullanıcı: elden verilen yol parası ve yurt dışı harcırahı kayıt altına alınsın, "ödemelerde parametrik olsun: bordroya dahil et, prim bordrosuna dahil et"; pbxtr'deki gibi şirket listesi, kullanıcıları düzenleme ve kullanıcıya bürünme; danışman olarak birden çok şirkette çalışabilme; ana sayfaya daha fazla pano; demo şirket.
+- **Ne yapıldı:**
+  - **Bordro dışı ödemeler** (`008_allowances.sql`, `allowances.rs`, çekirdek `allowance.rs`; web `allowances/`, `print/allowances.tsx`): tür (`destination`: `off_payroll` | `salary_payroll` | `bonus_payroll`, vergili/sigortalı/orantılı kutuları, `show_on_payslip`), atama (kişi bazında hedef ezme), dönem için hazırla → taslak → ödendi (makbuz no yıllık sıra), mahsup (fiş, bakiye, kapatma; kalan için isteğe bağlı borç kaydı), `/me/allowances`, makbuz/dönem listesi/ekstre/mahsup formu baskıları. Paket: `allowances.notes` (TR, EG; yalnız "mali müşavire teyit ettirin" hatırlatması, rakam yok).
+  - **Kimlik ayrımı** (`009_identity.sql`, `identity.rs`): `user_account` → `membership` olarak yeniden adlandırıldı (kimlikler korunur), e-posta/şifre `login_account`'a taşındı, `user_account` salt-okunur görünüm olarak kaldı. `GET/POST /me/tenants`, `POST /session/tenant`, `GET /me/overview`; var olan e-posta başka şirkete eklenince üyelik oluşur; web'de şirket seçici, değiştirici, `/companies`.
+  - **Platform konsolu** (`platform.rs`, web `platform/`): `/api/platform/*` (yetkisize 404): pano, şirketler (askıya alma, yumuşak silme, 30 gün sonra kalıcı silme), kullanıcılar, bürünme (neden zorunlu, 60 dk, ayrı `ta_as` çerezi, şirketin işlem kaydına düşer, şifre/e-posta/API anahtarı/ödeme değiştirilemez, 2FA şart, şirket `allow_support_access` ile kapatabilir), platform işlem kaydı. Yönetici yalnız `PLATFORM_ADMIN_EMAILS`'teki ve postayla doğrulanmış adres. TOTP (`core/totp.rs`), sır `APP_SECRET_KEY` ile AES-256-GCM.
+  - **Panolar** (`dashboards.rs`, web `charts.tsx`, `pages/dashboard.tsx`): `/dashboard/{overview,attendance,people,pay,leave}`, 60 sn önbellek; ana sayfa sekmeli, dönem ve departman süzgeci adreste; elle çizilmiş SVG grafikler ve "veriyi göster" tablosu.
+  - **Düzeltme:** `social_security_base` artık tavan sonrası matrah (300.000 brütte 297.270); tavansız tutar `social_security_earnings`.
+  - **Demo şirket** (canlı): "Demo Tekstil A.S." (TR), 3 departman, 08:30–18:30 vardiya, 6 personel (asgari ücret brüt; 60/80/100/180/300 bin net anlaşmalı), 1 Ocak–15 Aralık 2026 giriş-çıkış (2.832 okuma, tatiller hariç), Ocak–Kasım bordroları hesaplı (taslak). Betikler: scratchpad `demo/seed.py`, `demo/net.py`.
+- **Komutlar:** sunucu `.env`'ine `PLATFORM_ADMIN_EMAILS` ve `APP_SECRET_KEY=$(openssl rand -base64 32)` eklendi; `pg_dump` → `backup/before-009.sql.gz`, `before-dashboards.sql.gz`; `bash deploy/deploy.sh all`; `bash server/e2e.sh` (001–007 üstüne göç sınaması, derleme kabında).
+- **Sonuç / doğrulama:** göç canlıda sorunsuz (demo girişi çalışıyor); çekirdek 84 test; derleme kabında 533 denetim; canlıda bordro dışı ödemeler ve ücret panosu ekran görüntüsüyle görüldü. Platform konsolu canlıda görülmedi (henüz yönetici hesabı yok).
+- **Tuzaklar:** 009'dan sonra eski ikili çalışmaz (geri dönüş yalnız yedekten). Bir smoke koşusu 10 şirket açar = saatlik kayıt sınırı. Windows'ta python çıktısında Türkçe harf bozulur; karşılaştırma `ascii()` ile.
+- **Commit:** `c6837ff`, `aa9bb57`
+
 ## Kararlar
 - "İki bordro" = aynı kayıtlı ücretin maaş ve prim bordrosu olarak iki belgesi; yasal kesintiyi atlayan ya da kayıt dışı tutar tutan bordro yapılmaz (benim kararım; kullanıcıya soruldu, yanıt bekleniyor).
 - Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
@@ -184,6 +198,8 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - Mevcut mobil uygulama reposu `vuo-app/TimeArt` taşınmadı, yerinde duruyor (kullanıcı yeni boş proje seçti).
 
 ## Açık kalanlar / sonraki adım
+- Platform yöneticisi: kullanıcı `PLATFORM_ADMIN_EMAILS`'teki adresle kayıt olacak; posta çalışmadığı için hesabı veritabanında elle doğrulanmış işaretlemem gerekecek; sonra 12+ karakter şifre ve 2FA.
+- `APP_SECRET_KEY` yalnız sunucu `.env`'inde; kullanıcı bir kopyasını saklamalı (kaybolursa 2FA sırları okunamaz).
 - Mobil şoför modu gerçek telefonda denenmeli (özellikle Android arka plan konumu); iOS izin metni yalnız İngilizce.
 - Mailjet: anahtarlar sunucu `.env`'ine konmadı, gönderen/alan adı doğrulanmadı; posta gitmiyor.
 - 9 dildeki yeni çeviriler (yaklaşık 1500 anahtar) makine çevirisi; anadili biri okumalı.
