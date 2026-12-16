@@ -64,7 +64,31 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Sonuç / doğrulama:** `cargo test` 10/10. Sandbox: token ve `https://sandbox-cpp.iyzipay.com?token=…&lang=tr` alındı; ödenmemiş sorgu `odendi=false` (5122). Ödeme sayfasında test kartı 5528790000000008 (12/30, 123) ile ödendi; iyzico tarayıcıyı geri çağrı adresine `POST application/x-www-form-urlencoded`, gövde `token=<token>` ile yönlendirdi; ardından `tek_odeme_sonucu` → `odendi=true, odeme_id=39406362, tutar=990, sepet_id=ta-deneme-1`. Başarısız kartla dönen yanıt biçimi denenmedi.
 - **Commit:** `df7a166` — sunucu/iyzico: standart ödeme formu
 
+### 6. Uygulamanın tamamı: Rust sunucu, 13 ülke paketi, React arayüz, tanıtım, yayın
+- **Neden:** Kullanıcı sormadan, yayınlanacak şekilde yapılmasını istedi: Rust, React, React Native, çok kiracılı, 13 ülkenin kanunları parametrik, iyzico ile aylık ödeme, tanıtım + `app.` alan adı, PDKS Excel/yerel aktarıcı. Örnek alınan projeler: `Modasima/ik`, `modfex-apparel/IKManager`, `modfex-apparel/ik`.
+- **Sunucu:** Kullanıcı hedefi 217.131.14.59'dan **217.131.14.60**'a çevirdi (.59 canlı vuo, dokunulmadı). `vuo` şifresiyle bir kez girilip SSH anahtarı eklendi, `vuo` docker grubuna alındı. Her şey `/opt/timeart`.
+- **DNS (Cloudflare API):** `timeart.app`, `www`, `app` → A 217.131.14.60, proxy kapalı (sertifikayı Caddy alıyor).
+- **Ne yapıldı:**
+  - `ulkeler/*.json`: TR, EG, SY, SA, GB, FR, DE, RU, IT, GE, AZ, AM, PK. Biçim `dokumanlar/ulke-paketi.md`. Değerler web kaynaklarından derlendi, kaynak adresleri pakette; 8 ülke `teyit_gerekli`.
+  - `sunucu/cekirdek`: paket okuma ve birleştirme, parametrik bordro (kümülatif / yıllık / aylık vergi, eşik-taban-tavanlı primler, sabit tutarlı kesinti, netten brüte), tazminat, puantaj (vardiya, çalışma günleri, haftalık/günlük mesai eşiği).
+  - `sunucu/api`: axum + sqlx + PostgreSQL. Oturum (Argon2, çerez ya da Bearer), kiracı ayrımı, tek tanımdan kaynak uçları, PDKS dosyası (xlsx/xls/csv) ve cihaz ucu, izin, bordro, kilit, yasal değer ezme, pano, iyzico ödeme.
+  - `web/uygulama` (yönetim + çalışan sayfası), `web/tanitim`, `web/ortak` (11 dil, RTL).
+  - `yayin/`: docker-compose (postgres, api, caddy), Caddyfile, `uzak.sh` (sunucuda derleme), `yayinla.sh`, `yedek.sh` (cron 03.15, 14 gün).
+- **Komutlar:**
+  ```bash
+  bash yayin/uzak.sh cargo test -p cekirdek     # yerel Rust (windows-gnu) derleyemiyor: dlltool/as yok
+  bash yayin/yayinla.sh                         # sunucu + web
+  bash sunucu/duman.sh                          # canlıda 45 denetim
+  ```
+- **Sonuç / doğrulama:** 6 birim testi; 13 paket yüklenip bordro hesaplıyor; duman testi 45/45 (kiracı yalıtımı dahil); tarayıcıda kayıt, puantaj, pusula, yasal değer düzenleme, Arapça görünüm; iyzico sandbox'ta test kartıyla 990 TL ödeme → abonelik aktif. Deneme şirketleri (`duman-…@example.com`) veritabanında durabilir; silme komutu `sunucu/duman.sh` başında.
+- **Tuzaklar:** Caddy `./web` klasörüne bağlı; klasörü yeniden adlandırınca eski içerik sunulur (betik alt klasörleri yerinde değiştiriyor). Windows curl Türkçe harfli gövdeyi bozuyor (duman testinde ASCII). iyzico `.test` uzantılı e-postayı reddediyor. calamine 0.26 güncel zip ile derlenmiyor (0.40).
+- **Commit:** `280f1d6` ve öncesi (`71f1f9c`, `cfce83c`, `c8eb9e8`, `75883cd`)
+
 ## Kararlar
+- Sunucu .60; .59 canlı vuo sunucusudur, dokunulmaz (kullanıcı).
+- Paketler (benim belirlediğim): Başlangıç 990 TL / 25 kişi, İşletme 2.490 / 100, Kurumsal 5.990 / 300; 14 gün deneme.
+- iyzico: abonelik eklentisi kapalı olduğu için standart ödeme formuyla aylık ödeme (`IYZICO_ABONELIK=0`); eklenti açılınca 1 yapılır.
+- Kiracı ayrımı: tek veritabanı, her tabloda `kiraci_id`.
 - Logo: kum saati. Renkler: mavi `#2456D6`, mercan `#FF7A59`, lacivert `#14233F`. Font: Google Sans (kullanıcı onayladı).
 - Time Art, `ik` ve `vuo-app/TimeArt` projelerinden bağımsız; onlardan marka ya da kod taşınmaz (kullanıcı).
 - Diller: tr, en, fr, bg, ar, de, it, ka, az, hy, ur (kullanıcı).
@@ -72,6 +96,8 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - Mevcut mobil uygulama reposu `vuo-app/TimeArt` taşınmadı, yerinde duruyor (kullanıcı yeni boş proje seçti).
 
 ## Açık kalanlar / sonraki adım
+- Tam liste: `dokumanlar/kapsam.md` bölüm 6. En önemlileri: ülke paketlerinin yerel uzmanla teyidi, e-posta servisi (parola sıfırlama yok), iyzico canlı anahtarları ve abonelik eklentisi, mobil mağaza yayını, yerel PDKS aktarıcısı, KVKK metinleri.
+- Bu konuşmada geçen Cloudflare token'ı, `vuo` şifresi ve iyzico sandbox anahtarları döndürülmeli.
 - TÜRKPATENT'te ad ve logo benzerlik araması yapılmalı.
 - Hedef kullanıcı ve kapsam henüz konuşulmadı.
 - iyzico: sandbox işyerinde abonelik eklentisinin açılması istenmeli (entegrasyon@iyzico.com'a kayıtlı e-posta ile); açılınca `examples/dene.rs` yeniden koşulup ürün + plan + token doğrulanmalı. Webhook imza başlığı (`X-IYZ-SIGNATURE-V3`) da ayrıca açtırılmalı; hesapta 3DS zorunluluğu varsa kaldırılmalı.
