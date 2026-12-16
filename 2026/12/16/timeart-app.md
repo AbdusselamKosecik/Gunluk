@@ -214,3 +214,14 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - iyzico: sandbox işyerinde abonelik eklentisinin açılması istenmeli (entegrasyon@iyzico.com'a kayıtlı e-posta ile); açılınca `examples/dene.rs` yeniden koşulup ürün + plan + token doğrulanmalı. Webhook imza başlığı (`X-IYZ-SIGNATURE-V3`) da ayrıca açtırılmalı; hesapta 3DS zorunluluğu varsa kaldırılmalı.
 - `sunucu/iyzico/Cargo.toml` içindeki boş `[workspace]` silinip crate `sunucu/Cargo.toml` üyelerine eklenecek.
 - iyzico standart form yinelenen tahsilat yapmaz: her ay yeni form/ödeme gerekir (ya da kart saklama eklentisi). `odendi` dolandırıcılık denetimini içermez; `ham.fraudStatus` (1 onaylı, 0 incelemede, -1 ret) ayrıca bakılmalı.
+
+### 14. Platform yöneticisi hesabının etkinleştirilmesi
+- **Neden:** Kullanıcı `abdusselam@timeart.app` ile kayıt oldu; e-posta gönderimi (Mailjet) henüz kurulu olmadığı için adres doğrulama bağlantısı gidemiyor, dolayısıyla `platform_admin` bayrağı kendiliğinden verilmiyordu.
+- **Ne yapıldı:** Canlı veritabanında hesabın `email_verified_at` alanı dolduruldu ve `platform_admin = true` yapıldı. Adres sunucudaki `.env` içinde `PLATFORM_ADMIN_EMAILS` listesinde zaten vardı, bu yüzden sunucunun açılıştaki eşitlemesi bayrağı geri almaz.
+- **Dokunulan dosyalar:** yok (yalnız canlı veri).
+- **Komutlar:**
+  ```bash
+  ssh vuo@217.131.14.60 "cd /opt/timeart && docker compose exec -T db psql -U timeart -d timeart -c \"update login_account set email_verified_at = now(), platform_admin = true where email = 'abdusselam@timeart.app'\""
+  ```
+- **Sonuç / doğrulama:** Sorgu 1 satır döndürdü: `platform_admin = t`, `password_strong = t`; sistemde toplam 1 yönetici. İki adımlı doğrulama henüz açık değil (bürünme için şart). `/platform` ekranı tarayıcıda tarafımdan görülmedi.
+- **Commit:** yok (kod değişmedi).
