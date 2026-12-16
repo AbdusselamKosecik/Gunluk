@@ -107,6 +107,28 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Tuzak:** `to_jsonb(i)` left join boşken null yerine nesne dönebilir → `case when konu = 'izin'`. Serbest metinli jsonb tarihini `::date` yapmadan önce CASE ile biçim denetlenir (planlayıcı AND sırasını değiştirebilir).
 - **Commit:** `34c6144`, `61a0a65`
 
+### 9. İngilizce adlandırma (çekirdek, paketler, API, veritabanı, web, mobil) ve API anahtarları
+- **Neden:** Kullanıcı: "Veri tabanı alanlarını Türkçe değil İngilizce yapalım, isimlendirmeler ve sayfa isimleri de İngilizce olsun; bir de API kaydı alabilsin arkadaşlar."
+- **Ne yapıldı:** Sözlük `docs/naming.md` (bağlayıcı; terimler, sabit değerler, klasörler) yazıldı, sonra sırayla dört ajan:
+  1. `sunucu/cekirdek` → `server/core` (crate `timeart_core`: `pack`, `payroll`, `timesheet`), `ulkeler` → `countries` (13 paketin bütün anahtarları ve kodları İngilizce; sayılar birebir), `dokumanlar` → `docs`.
+  2. `server/api` (`accounts`, `hr`, `resources`, `workflow`, `billing`; `registers.json`), tek migration `001_init.sql`, İngilizce yollar/alanlar/hata kodları (`{"error": kod}`), `yayin` → `deploy` (`deploy.sh [server|web|all]`, `remote.sh`, `backup.sh`), `server/smoke.sh`. Sözleşme: `docs/api.md` (eski → yeni yol tablosu sonunda).
+  3. `web/uygulama|tanitim|ortak` → `web/app|landing|shared`; tarayıcı yolları `/login /signup /me /approvals /requests /employees /organization /org-chart /tasks /timesheet /shift-plan /leave /training /payroll /raises /registers/:code /reports /legal-values /users /billing /audit-log /settings`; dil anahtarları İngilizce (788 × 11), `ta_lang`, `?lang=`.
+  4. `mobil` → `mobile`; onay sekmesi onay zincirine bağlandı (`GET /approvals`, `POST /approvals/{id}/decision`, ret nedeni), izin geri çekme.
+- **API anahtarı:** tablo `api_key` (SHA-256 özeti saklanır); `GET/POST/DELETE /api/api-keys` (yalnız yönetici), anahtar `tak_` + 48 hex, bir kez gösterilir, rol admin|hr, `Authorization: Bearer tak_…`. Anahtar; anahtar üretemez/iptal edemez, parola ve ödeme uçlarına giremez. Ekran: Ayarlar → API keys.
+- **Canlı geçiş (elle, çünkü çalışma ağacında başka ajanın yarım sunucu işi vardı):**
+  ```bash
+  bash deploy/remote.sh cargo build --release -p api      # ikili sunucuda /opt/timeart/next/bin'e alındı
+  # sunucuda: pg_dump → backup/before-english-rename.sql.gz; api durdur;
+  # psql: drop schema public cascade; create schema public;   (yalnız 16 duman-% deneme hesabı vardı)
+  # .env: DB_PAROLA→DB_PASSWORD, IYZICO_UYE_NO→IYZICO_MERCHANT_ID, IYZICO_ABONELIK→IYZICO_SUBSCRIPTION
+  # yeni docker-compose.yml, Caddyfile, backup.sh, countries/, bin/timeart, web/app, web/landing
+  # crontab: yedek.sh → backup.sh ; docker compose up -d ; docker compose restart caddy
+  BASE=https://app.timeart.app bash server/smoke.sh
+  ```
+- **Tuzaklar:** `bin/timeart` root'a ait olduğu için `cp` üzerine yazamadı → önce `rm -f`. Caddyfile tek dosya olarak bağlandığından dosya değişince `caddy reload` eski içeriği gördü → `docker compose restart caddy` gerekti. Tablo adı `record` PostgreSQL sözde türüyle çakıştığı için `register_record`.
+- **Sonuç / doğrulama:** `cargo test` çekirdek 16, iyzico 10; canlıda `smoke.sh` 98/98 "ALL OK" (15'i API anahtarı); tarayıcıda 23 sayfa hatasız, ham anahtar ve taşma yok; web `tsc` ve `build` temiz; mobil `tsc`, `expo-doctor` 20/20, `expo export` temiz (cihazda denenmedi).
+- **Commit:** `2b53053`, `2abadbd`, `69b2d99`, `ca95896`
+
 ## Kararlar
 - Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
 - Kullanıcı kararı (16.12, sabah): veritabanı alanları, adlandırmalar ve sayfa adları İngilizce olacak. Sözlük: `docs/naming.md`.
@@ -121,7 +143,9 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - Mevcut mobil uygulama reposu `vuo-app/TimeArt` taşınmadı, yerinde duruyor (kullanıcı yeni boş proje seçti).
 
 ## Açık kalanlar / sonraki adım
-- Tam liste: `dokumanlar/kapsam.md` bölüm 6. En önemlileri: ülke paketlerinin yerel uzmanla teyidi, e-posta servisi (parola sıfırlama yok), iyzico canlı anahtarları ve abonelik eklentisi, mobil mağaza yayını, yerel PDKS aktarıcısı, KVKK metinleri.
+- Kullanıcı isteği (16.12): IKManager'daki özellikler ve arayüz incelikleri, PDKS cihaz tarafı hariç. Döküm: `docs/reference/ikmanager-inventory.md`. Sıra: 1) personel kartı, sigorta akışı, sözleşme, belge/dosya, geçmiş, pano uyarıları 2) vardiya dönemleri, zaman bankası, ikame tatil, izin hakedişi 3) kalem kataloğu, borç, disiplin, çift bordro, çıktılar 4) kapı defteri, servis haritası, Excel aktarımı, şoför takibi.
+- Kullanıcı isteği: Ayarlar/yasal değerlerdeki JSON kutuları yerine form/tablo düzenleyici; giriş ve kayıt ekranı bölünmüş (Metronic tarzı) düzen.
+- Tam liste: `docs/scope.md` bölüm 6. En önemlileri: ülke paketlerinin yerel uzmanla teyidi, e-posta servisi (parola sıfırlama yok), iyzico canlı anahtarları ve abonelik eklentisi, mobil mağaza yayını, yerel PDKS aktarıcısı, KVKK metinleri.
 - Bu konuşmada geçen Cloudflare token'ı, `vuo` şifresi ve iyzico sandbox anahtarları döndürülmeli.
 - TÜRKPATENT'te ad ve logo benzerlik araması yapılmalı.
 - Hedef kullanıcı ve kapsam henüz konuşulmadı.
