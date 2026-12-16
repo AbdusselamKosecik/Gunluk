@@ -84,7 +84,32 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Tuzaklar:** Caddy `./web` klasörüne bağlı; klasörü yeniden adlandırınca eski içerik sunulur (betik alt klasörleri yerinde değiştiriyor). Windows curl Türkçe harfli gövdeyi bozuyor (duman testinde ASCII). iyzico `.test` uzantılı e-postayı reddediyor. calamine 0.26 güncel zip ile derlenmiyor (0.40).
 - **Commit:** `280f1d6` ve öncesi (`71f1f9c`, `cfce83c`, `c8eb9e8`, `75883cd`)
 
+### 7. Ülke paketlerinde "yok" yazan kurallar: motor genişletildi, 12 paket dolduruldu
+- **Neden:** Kullanıcı kapsam tablosundaki "yok"ları (SGDP, teşvik, BES, vergi sınıfı, dayanışma zammı, kilise vergisi, yıllık prim sınırı, eyalet primi…) sordu ve "olmayanları ekleyelim parametrik" dedi.
+- **Ne yapıldı (motor, `sunucu/cekirdek`):** `kisi_alanlari` (personel kartında sorulan alanlar; `personel.bordro_ozel` jsonb), satırlarda `kosul`, `kisi_kurallari` (koşula göre değer yaması; `kod`lu diziler koda göre birleşir), `kisi_varsayilan` (şirket geneli), sigortada `yillik_tavan` + `tavan_ustu_*`, vergide `oran_alani`, `indirim_alani`, `indirim_azalma`, `kademeli_dilimler`, `mahsup`, `bolen`, `yil_basi_ay`; ek vergide `matrah: gelir_vergisi | sigorta_matrahi`, `esik` + `gecis_oran`, `tavan`, `oran_alani`; `isveren_indirimleri` (asgari ücrete göre azalan indirim, üslü). Biçim: `dokumanlar/ulke-paketi.md` son iki bölüm.
+- **Paketler (iki araştırma ajanı, kaynak adresleri paketlerde):** TR emekli/SGDP, teşvik (5510 2 puan / imalat 5 puan / 6111), BES %3; GB kişisel indirim alanı, 100 bin £ azalması, İskoçya dilimleri, öğrenim kredisi; RU yıllık sınır 2.979.000 + %15,1; EG gelire göre dilim takımları; SA GOSI matrahı alanı ve yeni sistem oranları; PK eyalet primleri; DE vergi sınıfları, Soli, kilise vergisi, PV çocuk; FR taux neutre ızgarası, kişisel stopaj oranı, RGDU; IT detrazioni, bölge/belediye ek vergisi; GE/AM emeklilik seçimi; AZ sektör. SY değişmedi (kaynak bulunamadı). İngiltere `yillik` yöntemde kaldı (motorun kümülatifi dilimleri n/12 bölmüyor).
+- **Düzeltme:** asgari ücret istisnası kişiden bağımsız hesaplanır (emeklide %7,5 ile fazla istisna çıkıyordu).
+- **Sonuç / doğrulama:** `bash yayin/uzak.sh cargo test -p cekirdek` → 16 test; ajanların elle hesapladığı örnekler (`tests/ulke_ozel.rs`) gerçek motorda tuttu (RU'da iş kazası primi 1.000 eklendi).
+- **Commit:** `61393d4` (motor), `34c6144` (paketler + API)
+
+### 8. İleri özellikler: onay zinciri, toplu zam, eğitim planlama ve diğerleri
+- **Neden:** Kullanıcı "şef–müdür onay zinciri, toplu zam, eğitim planlama ve örnek projelerdeki ileri özellikler" istedi. Örnek projeler bir ajanla tarandı: asıl kaynak `Modasima/ik` (onay zinciri, zam, eğitim planlayıcı, hatırlatma); `IKManager` bordro/PDKS ağırlıklı; `modfex-apparel/ik` boş iskelet.
+- **Ne yapıldı (sunucu, `sunucu/api/src/ileri.rs`, `migrations/003_ileri.sql`):**
+  - Onay zinciri: `onay_adim` tablosu; talep türü başına sıra (`kiraci.ayar.onay`, varsayılan izin/mesai şef→müdür, avans/masraf müdür→İK). Şef/müdür/vekil departmanda tutulur, boşsa üst departmandan devralınır. Kişisi olmayan, talep sahibinin kendisi olan ya da art arda aynı kişiye düşen adım atlanır; hiç kalmazsa İK. Yönetimin onayı sondur. Ret nedeni zorunlu. Onaycı izindeyse ya da `onay_gun` (2) aşılırsa vekil/müdür karar verebilir. Adım tek `update … where durum = 'bekliyor'` ile sahiplenilir.
+  - Talepler (`talep`): fazla mesai, avans, masraf. Onaylanan avans N taksit `girdi` kesintisi, masraf vergisiz kazanç olarak ilk kilitsiz aya yazılır (`ayar.bordroya_yaz`).
+  - Bildirim (`bildirim`), `GET /bildirim` bekleyen onay sayısını da verir.
+  - Toplu zam: `/zam/onizle`, `/zam`, `/zam/{id}/geri-al`; `ucret_gecmisi`. Bordro, dönemin son gününde yürürlükteki ücreti kullanır; ileri tarihli zam saatlik görevle karta işlenir.
+  - Eğitim: `egitim`, `egitim_oturum`, `egitim_katilim`; ihtiyacı olanları ekleme, kontenjan, yoklama, geçerlilik, durum matrisi.
+  - Vardiya planı (`vardiya_plan`, haftalık dönüşüm), görev şablonu (`gorev`), hatırlatma listesi, rapor.
+  - Defterlerden `egitim`, `avans`, `masraf` çıkarıldı (yerlerine gerçek modüller geldi).
+- **Arayüz (`web/uygulama`):** üst bar (logo, sol üstte kullanıcı bilgisi ve menüsü, zil, bayraklı dil menüsü), açık renk yan menü; yeni sayfalar `sayfalar/onay.tsx`, `sayfalar/ileri.tsx`; her listede CSV dışa aktarma; personel kartında paketin kişi alanları ve ücret geçmişi; Ayarlar'da onay zinciri ve görev şablonu.
+- **Sonuç / doğrulama:** `bash sunucu/duman.sh` → 84 denetim "HEPSİ TAMAM" (yeni 39: zincir sırası, yetkisiz karar 403, çift karar 409, nedensiz ret 400, avans 3 taksit, zam öncesi ay eski ücret, geri alma, kontenjan, matris, plan, kiracı yalıtımı). Tarayıcıda 14 sayfa hatasız, ham anahtar ve taşma yok.
+- **Tuzak:** `to_jsonb(i)` left join boşken null yerine nesne dönebilir → `case when konu = 'izin'`. Serbest metinli jsonb tarihini `::date` yapmadan önce CASE ile biçim denetlenir (planlayıcı AND sırasını değiştirebilir).
+- **Commit:** `34c6144`, `61a0a65`
+
 ## Kararlar
+- Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
+- Kullanıcı kararı (16.12, sabah): veritabanı alanları, adlandırmalar ve sayfa adları İngilizce olacak. Sözlük: `docs/naming.md`.
 - Sunucu .60; .59 canlı vuo sunucusudur, dokunulmaz (kullanıcı).
 - Paketler (benim belirlediğim): Başlangıç 990 TL / 25 kişi, İşletme 2.490 / 100, Kurumsal 5.990 / 300; 14 gün deneme.
 - iyzico: abonelik eklentisi kapalı olduğu için standart ödeme formuyla aylık ödeme (`IYZICO_ABONELIK=0`); eklenti açılınca 1 yapılır.
