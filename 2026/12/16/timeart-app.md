@@ -225,3 +225,25 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
   ```
 - **Sonuç / doğrulama:** Sorgu 1 satır döndürdü: `platform_admin = t`, `password_strong = t`; sistemde toplam 1 yönetici. İki adımlı doğrulama henüz açık değil (bürünme için şart). `/platform` ekranı tarayıcıda tarafımdan görülmedi.
 - **Commit:** yok (kod değişmedi).
+
+### 15. Demo veri, kalıcı silme, Servis kategorisi, yasal değerlerde sekmeler, rakip araştırması
+- **Neden:** Kullanıcı yeni açılan şirkete ülkesine göre demo veri yüklemek, şirketi fiziksel silmek, ServisPlanlama ekranlarını "Servis" başlığı altında görmek, yasal değerleri sekme sekme açmak ve rakiplerle karşılaştırma istedi.
+- **Ne yapıldı:**
+  - `POST /platform/tenants/{id}/demo-data`: şirketin adı yazılır; kullanıcı, anahtar, ödeme ve işlem günlüğü dışındaki her şey silinir. 13 kişi (asgari ücretin 1, 1,5, 2, 2,5, 3–10, 20 katı), giriş çıkışlar, izin, 2 servis, biten ayların bordrosu yazılır. İlk kişi brüt, diğerleri onun netinin katı (net anlaşmalı). IT, SA, GE'de temsilî tutar (1500, 4000, 1000). Yarım gün tatillerde 13:00'e kadar çalışılır; yoksa devamsızlık sayılıyordu.
+  - `purge` artık `immediate` ve `delete_accounts` alıyor; önce abonelik iptal edilir.
+  - Servis: göç `010_transport.sql`, pano, harita ve hesap (OSRM'ye yalnız durak ve işyeri konumu gider, ev konumu gitmez), servis personeli, günlük geliş, geç gelme raporu (Excel), otomatik öneri.
+  - Yasal değerler: 10 sekme, dar sayı kutuları.
+  - timeart.app: rakip adı geçmeyen "ayrı dosyalar yerine tek program" bölümü; "yerel aktarıcı" ve "her satırda kanun maddesi" iddiaları düzeltildi.
+  - Rakip adlı satış notu: özel sayfa https://claude.ai/artifact/22EQx31S3vDN4bidjn6PHj
+- **Dokunulan dosyalar:** `server/api/src/demo.rs`, `platform.rs`, `transport.rs`, `transport/`, `server/core/src/transport.rs`, `server/api/migrations/010_transport.sql`, `web/app/src/transport/`, `platform/index.tsx`, `pages/legal.tsx`, `legal/editor.tsx`, `web/landing/src/`, `docs/api.md`, `server/e2e.sh`, `server/smoke.sh`
+- **Komutlar:**
+  ```bash
+  bash deploy/remote.sh cargo build -p api && bash deploy/remote.sh bash e2e.sh all
+  bash deploy/deploy.sh all
+  BASE=https://app.timeart.app bash server/smoke.sh
+  ```
+- **Sonuç / doğrulama:** Derleme ortamında 551 denetim geçti, yalnız beklenen 2 iyzico hatası kaldı; demo veri 13 ülkede denendi. Yedek `backup/before-010.sql.gz`. Canlıda Yasal değerler ve Servisler ekranlarına bakıldı. Platform konsolundaki düğmeler ve OSRM süreleri tarayıcıda görülmedi.
+- **Commit:** `8479255` ve ardından gelen yasal değerler düzeltmesi.
+
+## Kararlar (ek)
+- Sitede ve yazılı teklifte rakip adı geçmez (Ticari Reklam Yönetmeliği md. 8/1-a).
