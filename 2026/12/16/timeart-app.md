@@ -147,6 +147,18 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Tuzak:** canlıda Caddy `X-Content-Type-Options` başlığını ikinci kez ekliyor; smoke denetimi tekil saymalı.
 - **Commit:** `e3202e6`, `54de7fc`, `0d25108`, `bf22da5`, `58b45b2`, `2f9458a`
 
+### 11. IKManager özellikleri 3. ve 4. grup, baskı sistemi, puantaj ve izin ekranları
+- **Neden:** IKManager'daki özelliklerin kalanı; kullanıcı ayrıca baskıların (pusula, personel kartı, yaka kartı) yetersiz olduğunu söyledi.
+- **Ne yapıldı:**
+  - **Sunucu 3. grup** (`005_pay.sql`; `payroll.rs`, `pay_items.rs`, `loans.rs`, `discipline.rs`, `outputs.rs`; çekirdekte `pay.rs`, `discipline.rs`): ücret kalemi kataloğu (`pay_item_type`, hazır 27 tür), kişiye özel sabit kalem (0 = ödeme), aylık kalemleri toplu yazma (`/pay-items/bulk`, satır bazlı hata), devamsızlık ölçeği, avans/borç (`loan`, taksit tavanı paketten, devir), disiplin (ihlal cetveli, dosya durum makinesi, paketten süre/tavan denetimleri, öneri, dönemlik kesinti defteri), maaş + prim bordrosu (`payroll.kind`; prim bordrosundaki her yasal satır = hesap(maaş+prim) − hesap(maaş)), net yuvarlama satırı, imza takibi, sigorta geriye dönük prim taksitleri, sekiz çıktı ucu + `/me/payslip`. Paket: `currency_denominations`, `loans`, `discipline` (EG).
+  - **Sunucu 4. grup** (`006_gate_transport.sql`; `gate.rs`, `transport.rs`, `import_export.rs`, `drivers.rs`): `security` rolü (yalnız `/gate/*`), kapı defteri ve imzalı webhook, ev konumu + durak/hat + en yakın 5 durak, personel xlsx dışa/içe aktarma (şablon, kuru çalıştırma farkı, tek işlemde uygulama), şoför cihazı/görev/konum (saklama süresi, saatlik silme). Bağımlılık: `rust_xlsxwriter`, `hmac`.
+  - **Web:** `time/` (ızgara, gün penceresi, vardiya dönemleri, zaman bankası, izin sekmeleri), `pay/` (bordro, kalemler, borçlar, sabit kalemler), `discipline/`, `print/` (`/print/:document`: pusula 1–2/A4 ve toplu, imza föyü, banka listesi, kupür dökümü, özetler, beş disiplin belgesi, personel özeti, CR80 yaka kartı Code128 ile, kimlik kartı), `export/xlsx.ts` (kendi yazıcımız), `gate/`, `transport/`, `drivers/`, `map/` (Leaflet + OSM, tembel yüklenir), `employee/import.tsx`. Dil dosyaları 2287 anahtar × 11. Ana paket 443 kB.
+- **Kararlar:** kayıt dışı/yasal kesintiyi atlayan bordro seçeneği yok; işverenin işçi sigorta payını üstlenmesi (paket izin vermediği için) yok; disiplin günleri vergiden sonra düşülür.
+- **Komutlar:** her sunucu grubundan önce `pg_dump` (`/opt/timeart/backup/before-005.sql.gz`, `before-006.sql.gz`), sonra `bash deploy/deploy.sh server`, `bash deploy/deploy.sh web`, `BASE=https://app.timeart.app bash server/smoke.sh`.
+- **Sonuç / doğrulama:** çekirdek 63 test; canlıda smoke 401/402 (düşen: 2001 noktalı konum paketi denetimi, Windows'ta uzun gövde komut satırında kırpılıyor gibi; Linux kabında geçiyor). Ekranlar ajanlarca tarayıcıda gerçek veriyle denendi (baskılar PDF'e alınıp incelendi). Doğrulanmayan: xlsx'in gerçek Excel'de açılması, 9 dildeki çeviriler, webhook'un başarılı teslimi.
+- **Tuzaklar:** kayıt ucu saatte 10 hesapla sınırlı; art arda smoke koşuları 429'a düşer ve yüzlerce ilgisiz hata gösterir. `npm run build` bir kez segfault verdi, yeniden çalıştırınca geçti.
+- **Commit:** `17b1a04`, `ac82938`, `903dedc`, `3e08369`, `b69a465`
+
 ## Kararlar
 - "İki bordro" = aynı kayıtlı ücretin maaş ve prim bordrosu olarak iki belgesi; yasal kesintiyi atlayan ya da kayıt dışı tutar tutan bordro yapılmaz (benim kararım; kullanıcıya soruldu, yanıt bekleniyor).
 - Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
