@@ -39,3 +39,10 @@ Demo veri, Servis ve yasal değer sekmeleri önceki gün yayına alındı. Kulla
 - **Ne yapıldı:** Sunucu `.env` dosyasına `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAIL_FROM=no-reply@timeart.app` kondu (değerler yalnız sunucuda). Mailjet'e `*@timeart.app` göndereni API ile eklendi; sahiplik `https://timeart.app/421fd78017cfca8b8df9a43666a36e7c.txt` dosyasıyla sağlandı, durum Active. DKIM OK.
 - **Dokunulan dosyalar:** `web/landing/public/421fd78017cfca8b8df9a43666a36e7c.txt`
 - **Açık:** SPF kaydında Mailjet yok. Olması gereken: `v=spf1 include:spf.onlarksuite.com include:spf.mailjet.com -all`. DMARC kaydı yok.
+
+### 3. Tanıtım sayfasının güncellenmesi
+- **Neden:** timeart.app yeni modülleri anlatmıyordu.
+- **Ne yapıldı:** Dört özellik kartı (işe alım ve CV okuma, personel servisi, yol parası ve harcırah, birden çok şirket), karşılaştırmaya işe alım satırı, giriş metni; 11 dil.
+- **Dokunulan dosyalar:** `web/landing/src/main.tsx`, `web/landing/src/locales/*.json`, `web/landing/index.html` (simge listesi)
+- **Komutlar:** `bash deploy/deploy.sh web`
+- **Sonuç / doğrulama:** Türkçe sayfa canlıda görüldü. SPF kaydı düzeldi (Mailjet + Lark). LinkedIn dönüş adresi artık kabul ediliyor, giriş sayfası açılıyor; gerçek hesapla tam akış denenmedi.
