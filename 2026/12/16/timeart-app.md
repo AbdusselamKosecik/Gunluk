@@ -159,6 +159,16 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Tuzaklar:** kayıt ucu saatte 10 hesapla sınırlı; art arda smoke koşuları 429'a düşer ve yüzlerce ilgisiz hata gösterir. `npm run build` bir kez segfault verdi, yeniden çalıştırınca geçti.
 - **Commit:** `17b1a04`, `ac82938`, `903dedc`, `3e08369`, `b69a465`
 
+### 12. Sunucu düzeltmeleri, web/mobil uyumu, mobil yeni özellikler ve şoför modu
+- **Neden:** web ajanlarının bulduğu sözleşme eksikleri; şoför etkinleştirmesinin şirketler arası kilitlenebilmesi; mobilin yeni özelliklere uyarlanması.
+- **Ne yapıldı:**
+  - **Sunucu** (`007_fixes.sql`): konum noktası içinde kaldığı göreve yazılır (±5 dk payı yalnız görev dışı noktada); `tenant.company_code` (6 karakter) ve `POST /driver/activate {company_code, employee_no, code}`, kilit (şirket, sicil) + IP başına; `has_photo`; `/me` → `tenant.gate_webhook_secret_set`; `created_by` vb. artık `{id, name}`; çıktılarda `disabled` süzgeci; `company.payslips_per_page`; paket metinlerinde dil (`laws`, `national_id.names`; sıra `?lang=`, `Accept-Language`, kullanıcı, kiracı); `SIGNUP_RATE_LIMIT` ortam değişkeni; smoke gövdeleri dosyadan (`--data-binary @dosya`), ilk kayıtta 429 görürse net mesajla durur.
+  - **Web:** `userName()` yardımcı işlevi, her istekte `Accept-Language`, şirket kodu ekranı, yaka/kimlik kartında QR (`print/qr.tsx`, kendi kodlayıcımız), pusula ayarı şirket ayarından.
+  - **Mobil** (`mobile/`): pusula (`/me/payslip`, paylaş/yazdır), izin ayrıntıları, talepler, profil, parolamı unuttum, bildirimler, şoför modu (`src/driver.ts`: etkinleştirme, görev, arka plan konumu, çevrimdışı kuyruk, bilgilendirme ekranı). Bağımlılıklar: expo-location, expo-task-manager, expo-print, expo-sharing, expo-file-system.
+- **Komutlar:** `pg_dump` → `backup/before-007.sql.gz`; `bash deploy/deploy.sh all`; `BASE=https://app.timeart.app bash server/smoke.sh`.
+- **Sonuç / doğrulama:** canlıda smoke 416/416 "ALL OK". Pusula ve QR'lı yaka kartı baskısı canlıda ekran görüntüsüyle görüldü. Mobil: `tsc`, `expo-doctor` 20/20, web dışa aktarma temiz; cihazda denenmedi (izin istemleri, Android ön plan servisi, arka plan konumu, kuyruk, PDF paylaşma doğrulanmadı).
+- **Commit:** `d7a3844`, `bdfe414`
+
 ## Kararlar
 - "İki bordro" = aynı kayıtlı ücretin maaş ve prim bordrosu olarak iki belgesi; yasal kesintiyi atlayan ya da kayıt dışı tutar tutan bordro yapılmaz (benim kararım; kullanıcıya soruldu, yanıt bekleniyor).
 - Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
@@ -174,6 +184,11 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - Mevcut mobil uygulama reposu `vuo-app/TimeArt` taşınmadı, yerinde duruyor (kullanıcı yeni boş proje seçti).
 
 ## Açık kalanlar / sonraki adım
+- Mobil şoför modu gerçek telefonda denenmeli (özellikle Android arka plan konumu); iOS izin metni yalnız İngilizce.
+- Mailjet: anahtarlar sunucu `.env`'ine konmadı, gönderen/alan adı doğrulanmadı; posta gitmiyor.
+- 9 dildeki yeni çeviriler (yaklaşık 1500 anahtar) makine çevirisi; anadili biri okumalı.
+- `docs/scope.md` ve README yeni özelliklere göre güncellenmeli.
+- Çalışanın kendi saatlik izni / zaman bankası / borcu için `/me` uçları yok; `/me` içinde şoför bayrağı yok.
 - Kullanıcı isteği (16.12): IKManager'daki özellikler ve arayüz incelikleri, PDKS cihaz tarafı hariç. Döküm: `docs/reference/ikmanager-inventory.md`. Sıra: 1) personel kartı, sigorta akışı, sözleşme, belge/dosya, geçmiş, pano uyarıları 2) vardiya dönemleri, zaman bankası, ikame tatil, izin hakedişi 3) kalem kataloğu, borç, disiplin, çift bordro, çıktılar 4) kapı defteri, servis haritası, Excel aktarımı, şoför takibi.
 - Kullanıcı isteği: Ayarlar/yasal değerlerdeki JSON kutuları yerine form/tablo düzenleyici; giriş ve kayıt ekranı bölünmüş (Metronic tarzı) düzen.
 - Tam liste: `docs/scope.md` bölüm 6. En önemlileri: ülke paketlerinin yerel uzmanla teyidi, e-posta servisi (parola sıfırlama yok), iyzico canlı anahtarları ve abonelik eklentisi, mobil mağaza yayını, yerel PDKS aktarıcısı, KVKK metinleri.
