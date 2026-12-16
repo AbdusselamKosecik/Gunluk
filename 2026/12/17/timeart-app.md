@@ -33,3 +33,9 @@ Demo veri, Servis ve yasal değer sekmeleri önceki gün yayına alındı. Kulla
 ## Açık kalanlar / sonraki adım
 - LinkedIn'de dönüş adresi: `https://app.timeart.app/api/careers/linkedin/callback`; sonra gerçek girişle deneme ve secret'ın yenilenmesi.
 - Rıza metni hukukçu onayı; gerçek CV'lerle deneme; Mailjet anahtarları.
+
+### 2. E-posta gönderimi (Mailjet)
+- **Neden:** Doğrulama, şifre sıfırlama, davet ve aday postaları gitmiyordu.
+- **Ne yapıldı:** Sunucu `.env` dosyasına `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAIL_FROM=no-reply@timeart.app` kondu (değerler yalnız sunucuda). Mailjet'e `*@timeart.app` göndereni API ile eklendi; sahiplik `https://timeart.app/421fd78017cfca8b8df9a43666a36e7c.txt` dosyasıyla sağlandı, durum Active. DKIM OK.
+- **Dokunulan dosyalar:** `web/landing/public/421fd78017cfca8b8df9a43666a36e7c.txt`
+- **Açık:** SPF kaydında Mailjet yok. Olması gereken: `v=spf1 include:spf.onlarksuite.com include:spf.mailjet.com -all`. DMARC kaydı yok.
