@@ -129,7 +129,26 @@ Kullanıcı GitHub'da TimeArt için ayrı bir kuruluş ve içinde yeni bir proje
 - **Sonuç / doğrulama:** `cargo test` çekirdek 16, iyzico 10; canlıda `smoke.sh` 98/98 "ALL OK" (15'i API anahtarı); tarayıcıda 23 sayfa hatasız, ham anahtar ve taşma yok; web `tsc` ve `build` temiz; mobil `tsc`, `expo-doctor` 20/20, `expo export` temiz (cihazda denenmedi).
 - **Commit:** `2b53053`, `2abadbd`, `69b2d99`, `ca95896`
 
+### 10. IKManager özellikleri 1. ve 2. grup, e-posta, yeni giriş ekranı, yasal değer düzenleyici
+- **Neden:** Kullanıcı: "IKManager'daki özellikler ve güzellikleri istiyorum, PDKS hariç"; "ayarlardaki JSON'lar için düzenleme ekranı (GUI)"; giriş/kayıt ekranı Metronic tarzı bölünmüş; her rol profilini görsün ve şifresini değiştirsin; Mailjet ile posta.
+- **Ne yapıldı (hepsi parametrik: yasal sınırlar ülke paketinde isteğe bağlı anahtar, şirket tercihi kiracı ayarında):**
+  - Döküm `docs/reference/ikmanager-inventory.md` (18 bölüm; ajanlar buradan okuyor).
+  - **Sunucu 1. grup** (`002_people.sql`; `people.rs`, `files.rs`, `history.rs`; çekirdekte `national_id.rs`): personel kartı alanları, fotoğraf, kimlik no çözme (`GET /national-id/decode`, paket `national_id.decode`), sigorta giriş akışı none→applied→active|exempt (paket `enrolment`; EG'de işçi payı yalnız aktifken kesilir), sözleşmeler (`/contracts`, her sözleşme `salary_history` satırı yazar; ay içi ücret değişiminde takvim gününe göre bölme), belge türleri + personel belgeleri, sürümlü dosya deposu (bytea, 20 MB, içerikten tür, SHA-256 tekilleştirme, sandbox başlıkları), alan bazlı değişiklik geçmişi ve "şu tarihteki hâli", pano `alerts` (10 grup) + `stats`. Paket anahtarları: `age_limits`, `enrolment`, `annual_raise`, `absence`, `disabled_quota` (EG; TR'de yalnız yaş ve engelli kotası).
+  - **Sunucu 2. grup** (`004_time.sql`; `shifts.rs`, `time_bank.rs`, `leave.rs`): tarihli vardiya dönemleri ve saatli molalar, vardiya atama ve 0–6 çözümleme sırası (`GET /shifts/resolve`), puantaj kuralları (okuma penceresi, tek okuma, mesai eşiği/yuvarlama, engelli kısaltması, elle puantaj), zaman bankası defteri, izin türü öznitelikleri ve uyarılar, aylık hakediş (saatlik görev), açılış bakiyeleri, saatlik izin, silinen izin arşivi, ikame tatil, ızgara için `GET /timesheet/day`.
+  - **E-posta** (`003_password_reset.sql`, `mail.rs`): `POST /api/password-reset`, `/confirm`; kullanıcı açılınca davet bağlantısı. `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAIL_FROM` sunucu `.env`'inde yoksa posta gitmez (henüz yok; gönderen/alan adı Mailjet'te doğrulanmalı).
+  - **Web:** bölünmüş giriş/kayıt (`pages/auth.tsx`), `/forgot-password`, `/reset-password`, `/profile`; yasal değerler şema tabanlı düzenleyici (`legal/schema.ts`, `legal/editor.tsx`, `pages/legal.tsx`); personel listesi (`pages/employees.tsx`), sekmeli kart `/employees/:id/:tab` (`employee/*.tsx`), `files.tsx` (FileBox), pano (`pages/dashboard.tsx`), Ayarlar → belge türleri. Dil dosyaları 1248 anahtar × 11.
+- **Komutlar:**
+  ```bash
+  bash deploy/deploy.sh server     # her sunucu grubundan sonra
+  bash deploy/deploy.sh web
+  BASE=https://app.timeart.app bash server/smoke.sh    # 287 denetim, ALL OK
+  ```
+- **Sonuç / doğrulama:** çekirdek 38 test; canlıda smoke 287/287; ekranlar canlıda ekran görüntüsüyle görüldü (giriş, yasal değerler, personel kartı). Doğrulanmayan: 9 dildeki yeni çeviriler (makine çevirisi), gerçek posta gönderimi, mobil cihazda deneme.
+- **Tuzak:** canlıda Caddy `X-Content-Type-Options` başlığını ikinci kez ekliyor; smoke denetimi tekil saymalı.
+- **Commit:** `e3202e6`, `54de7fc`, `0d25108`, `bf22da5`, `58b45b2`, `2f9458a`
+
 ## Kararlar
+- "İki bordro" = aynı kayıtlı ücretin maaş ve prim bordrosu olarak iki belgesi; yasal kesintiyi atlayan ya da kayıt dışı tutar tutan bordro yapılmaz (benim kararım; kullanıcıya soruldu, yanıt bekleniyor).
 - Onay zincirinde şef/müdür/vekil kişide değil departmanda tutulur (Modasima/ik'teki gibi); benim seçimim.
 - Kullanıcı kararı (16.12, sabah): veritabanı alanları, adlandırmalar ve sayfa adları İngilizce olacak. Sözlük: `docs/naming.md`.
 - Sunucu .60; .59 canlı vuo sunucusudur, dokunulmaz (kullanıcı).
