@@ -46,3 +46,4 @@ Demo veri, Servis ve yasal değer sekmeleri önceki gün yayına alındı. Kulla
 - **Dokunulan dosyalar:** `web/landing/src/main.tsx`, `web/landing/src/locales/*.json`, `web/landing/index.html` (simge listesi)
 - **Komutlar:** `bash deploy/deploy.sh web`
 - **Sonuç / doğrulama:** Türkçe sayfa canlıda görüldü. SPF kaydı düzeldi (Mailjet + Lark). LinkedIn dönüş adresi artık kabul ediliyor, giriş sayfası açılıyor; gerçek hesapla tam akış denenmedi.
+- **Ek:** Uygulama mağazalarda olmadığı için "Çalışan için mobil uygulama" kartı "Telefondan kullanım" oldu (11 dil, yayında). Mağazaya çıkınca geri alınabilir.
