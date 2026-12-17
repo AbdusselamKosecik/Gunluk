@@ -24,3 +24,8 @@
 - **Ne yapıldı (`olustur.py`, metrik id'leri aynı):** devir_hizi_13h = SUM(AvgStock_13w)*91/SUM(NetSales_13w); devir_hizi_52h = AvgStock_52w*364/NetSales_52w; sevk = AvgStock_13w*91/(satış+kardeş net çıkış); stokta_kalma_gunu = ClosingStock*91/NetSales_13w; stok_yeterlilik = ClosingStock*28/NetSales_4w (gün). En hızlı 25 artık artan sıralı. Renk kuralları gün eşiklerine çevrildi.
 - **Kurulum:** Pano 5 + 29 grafik + 5 sahipsiz eski grafik (isim değişince kalan) + dataset 6 silindi, ZIP temiz import edildi.
 - **Sonuç:** Genel: satış devir süresi 2.613 gün, stokta kalma 2.453 gün, sevk bazlı 396 gün; 4 sekme hatasız.
+
+### 5. 90 gün altı sarı
+- **Neden:** Kullanıcı: 90 günün altı değerli, sarı olsun.
+- **Ne yapıldı:** Devir süresi ve stokta kalma günü: <90 SARI, >120 KIRMIZI, 90–120 renksiz (eski yeşil ve 90–120 sarı kaldırıldı). Tüm kurallara `useGradient: false` (gradyanda 0.05 opaklıkla görünmüyordu). Canlıda 3 tabloya `PUT /api/v1/chart/<id>`; `olustur.py` aynı.
+- **Sonuç:** 61 gün hücresi düz sarı, 197 düz kırmızı.
