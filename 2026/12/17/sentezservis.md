@@ -13,3 +13,8 @@
 - **Neden:** Kullanıcı: raporlar ürün değil renk/beden bazlı olmalı.
 - **Ne yapıldı:** `olustur.py`: `URUN` grubuna ColorCode, SizeCode eklendi; yeni `VARYANT` listesi (kod, ad, renk, beden) en hızlı/yavaş 25, ölü stok, tükenmek üzere tablolarında; trend grafiği kod+renk+beden serisi; `stoklu_urun` metriği InventoryVariantId sayar ("Stoklu Varyant"); 3. sekme adı "Renk / Beden Bazlı Devir Hızı". ZIP yeniden üretildi, aynı yöntemle overwrite import.
 - **Sonuç:** 4 sekmede hata yok; 3. sekme tablolarında Renk ve Beden kolonları görünüyor.
+
+### 3. Stokta kalma günü 90–120 sarı
+- **Ne yapıldı:** `olustur.py` URUN_RENK'e `≤ x ≤` 90–120 SARI (#F9A825) kuralı. ZIP import 200 döndü ama mevcut grafiklerin params'ını güncellemedi (changed_on değişmedi); 3 tabloya (Kategori/Grup Özeti, Renk/Beden Bazlı Devir, Varyant Bazlı Devir) `PUT /api/v1/chart/<id>` ile kural eklendi.
+- **Ders:** Superset'te bu sürümde overwrite import grafik params'ını her zaman yenilemiyor; değişiklikten sonra API'den params kontrol et.
+- **Sonuç:** 93/105/108 günlük hücreler sarı, >120 kırmızı.
