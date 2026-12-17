@@ -41,3 +41,7 @@
 - **İstek:** 4→5, 3→4, yeni 3 = aynısı ama yalnız renk (beden yok).
 - **Ne yapıldı:** `olustur.py`: `RENKLI` (kod, ad, renk) ve `URUN_RENKLI` listeleri; 3. sekme bloğu kopyalanıp grup listeleri ve grafik adları değiştirildi (adlar uuid5 kaynağı, benzersiz olmalı), trend grubu kod+renk. 35 grafik. Pano + grafikler + dataset silinip temiz import.
 - **Sonuç:** 5 sekme hatasız; 3. sekme tablosu: Ürün Kodu, Ürün Adı, Renk, Kategori, Grup, Stok, Yıllık Net Satış...
+
+### 8. Renk/beden ters eşlenmişti
+- **Bulgu:** Kullanıcı: renk kolonunda beden var. DB: ColorCode = 80B/38, SizeCode = SİYAH. `sql/01_InventoryWeeklyStock.sql` renk için Variant2Id, beden için Variant1Id kullanıyordu; doğrusu Variant1 = renk, Variant2 = beden.
+- **Ne yapıldı:** İki sorguda join'ler değiştirildi; 01 SQL canlıya uygulandı, `sp_RefreshInventoryWeeklyStock` + `sp_RefreshInventoryTurnoverWeekly`. 607.578 satır, stok 1.040.958, superset_okur yetkisi duruyor. Pano `?force=true` ile açıldı: renk sekmesinde TEN/BEYAZ/SİYAH.
