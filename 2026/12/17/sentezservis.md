@@ -49,3 +49,8 @@
 ### 9. Sayfa altı açıklamalar
 - **Ne yapıldı:** `olustur.py`: `ACIKLAMA` (sekmeye özel okuma notu) + `ORTAK` (kapsam, dönem, kardeş şirket, renk kuralı) + `TANIMLAR` (12 alanın anlamı ve formülü, markdown tablo); `dashboard_zip` her sekmenin sonuna 12 genişlik, 120 yükseklik MARKDOWN satırı ekler. Temiz import.
 - **Sonuç:** 1. sekmede açıklama kutusu 960 px, tablo içinde kesilmeden görünüyor.
+
+### 10. Son giriş gün, "Kaç Günlük Stok" geri
+- **Ne yapıldı:** `son_giristen_gun` = MAX(WeeksSinceLastIncoming)*7; yeni `gunluk_stok` = SUM(ClosingStock)*28/SUM(NetSales_4w) ("Kaç Günlük Stok (son 4 hafta hızıyla)"), <21 turuncu; ürün tablolarına ve tükenmek üzere tablolarına eklendi; açıklama tablosu güncellendi. Temiz import.
+- **Karar:** Yıllık hızla olan "Stokta Kalma Günü" ile güncel (4 hafta) hızla olan "Kaç Günlük Stok" ikisi birlikte duruyor; ikincisi güncel durumu gösterir.
+- **Sonuç:** 3. sekme örnek: 6025 TEN stok 3.208, yıllık net satış 9.379, devir 93 gün, stokta kalma 125, kaç günlük stok 240, son giriş 147 gün.
