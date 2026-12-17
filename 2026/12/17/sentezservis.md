@@ -70,3 +70,33 @@
   - `#Lines` artık yalnız 0 depoları (2,5,7) okur, varyant/ürün id'leri 01'e çevrilir, eşleşmeyen satır silinir (7.088 satır). CompanyId sonuçta sabit 2.
 - **Sonuç:** 609.315 satır. Stok 1.040.754 (03/04 depo 0 stokları ≈ 0: −533 / −736). Yıllık net satış 172 bin → 840 bin. Satış devir süresi 1.565 → 418 gün, kaç günlük stok 2.200 → 451, sell-through %25,8, iade %5,0, yıllık satış değişimi +%69. superset_okur yetkisi duruyor; pano yeniden kuruldu, açıklama metni güncellendi.
 - **Açık:** Şirketler arası net çıkış 68.868 kaldı (1,30 M çıkış vs 1,23 M giriş); fark, 03/04'ün 0 dışı depolarına giden sevkler veya eşleşmeyen satırlar olabilir, incelenmedi.
+
+### 13. Pazaryeri fiyat takibi (Trendyol / Hepsiburada, 30 dk'da bir)
+- **Neden:** Bizim ürünlerin her rengi için rakip ürünlerin birim fiyatı, kampanyaları ve reklam durumu izlensin. Değişince DB'ye yazılsın, Telegram'a bildirilsin, "bugün / bu hafta değişenler" raporunda görünsün.
+- **Keşif (gerçek sayfalar):**
+  - Trendyol düz HTTP ile geliyor. Veri `window["__envoy__SHARED_PROPS"]` içinde: `product.merchantListing.winnerVariant.price` (sellingPrice / discountedPrice / originalPrice), `promotions` (id, name), `campaign` (61 = "Tüm Ürünler", kampanya sayılmaz).
+  - Hepsiburada düz HTTP'ye **403** döner, tarayıcı şart. Veri: `productState.product` (prices, merchantName, campaignIds), `data-test-id="checkout-price"` ("Sepete özel fiyat"), kampanyalar ise `component=campaigns` olan `data-hbus` özniteliğinde (HTML-encoded JSON).
+  - Kampanya kutusu sunucuda çiziliyor ve bazen boş geliyor. Arka plan sekmesi de dolmuyor: `Page.bringToFront` ve odak öykünmesi gerekti.
+  - Reklam ürün sayfasında görünmüyor. Arama listesinde "Sponsorlu" (`data-testid=sponsor-text`) yalnızca mağaza vitrininde görüldü.
+- **Karar: Playwright yok.** Paket 241 MB, NuGet indirmesi zaman aşımına düştü ve her yayın paketine girerdi. Yerine `TarayiciKaziyici`: sunucudaki Edge `--headless=new --remote-debugging-port=0` ile, geçici profille başlıyor. Port `DevToolsActivePort` dosyasından okunuyor; `/json/new` (PUT) ile sekme açılıyor, ClientWebSocket üzerinden CDP (Page.navigate, Runtime.evaluate, Network.setUserAgentOverride ile "HeadlessChrome" gizleniyor).
+- **Ne yapıldı:**
+  - Migrasyon `025_fiyat_takibi.sql`: `fiyat_takip_urunleri` (grup = bizim ürünün bir rengi, bizim, paket_adedi, reklam_arama_adresi), `fiyat_takip_gozlemleri` (her okuma, hatalı olanlar da), `fiyat_takip_degisimleri`.
+  - `SayfaAyristirici` (saf): HTML'den `SayfaBilgisi`. Paket adedi addan ("2'li", "3 lü"). HB'de `campaignIds`'te görünmeyen kampanya varsa `SayfaOkunamadiException` atılıyor, gözlem yazılmıyor (sahte "kampanya bitti" olmasın).
+  - `DegisimBulucu`: birim fiyat (en iyi fiyat ÷ adet, 0,01 TL eşik), kampanya kimliğiyle eklendi/bitti, reklam (iki taraf da biliniyorsa), stok, satıcı. İlk okuma değişim üretmez.
+  - `FiyatTakipJob` (`fiyat-takibi`, `*/30 * * * *`, kuyruk `kazima`): okur, kaydeder, Telegram'a gruplu mesaj gönderir. Ardışık 3 hata olursa bir kez uyarı.
+  - `TelegramGonderici` + dağıtıcıda `telegram` kanalı (sendMessage, 4000 karakterde parçalama).
+  - `/api/fiyat-takibi` (urunler CRUD, degisimler?donem=bugun|hafta, gecmis) ve `/fiyat-takibi` ekranı (sekmeler, tür süzgeci, grup bazlı son durum, "Bize göre" yüzdesi, adres formu).
+  - `docs/fiyat-takibi.md`: kurulum notu.
+- **Dokunulan dosyalar:** `src/SentezServis.Core/FiyatTakibi/*`, `Bildirim/TelegramGonderici.cs`, `Bildirim/BildirimDagiticiServisi.cs`, `Ayarlar.cs`, `Data/Migrations/025_fiyat_takibi.sql`, `Host/Program.cs`, `Host/Api/FiyatTakipUclari.cs`, `tests/.../FiyatTakibiTestleri.cs`, `tests/.../Ornekler/FiyatTakibi/*.html` (gerçek sayfalardan küçültülmüş, kişisel veri ayıklanmış), `web/src/api/fiyatTakibi.ts`, `web/src/pages/FiyatTakibiSayfasi(.test).tsx`, `App.tsx`, `Layout.tsx`.
+- **Sonuç / doğrulama:** .NET 927, UI 114 test yeşil, tsc temiz. LocalDB `FiyatTakipDeneme` üzerinde gerçek 4 adresle uçtan uca 5 tur koşuldu:
+  - Pierre Cardin 2'li: 982,90 TL → birim 491,45.
+  - Koton: sepet 382,49 TL, "Sepette %15".
+  - HB Penti: sepete özel 764,15 TL, 2 kampanya.
+  - Değişimler ve Telegram kuyruğu doğru yazıldı. Değişmeyen turda 0 değişim. HB 5/5 dolu geldi.
+- **Commit:** `2eee060` — Pazaryeri fiyat takibi: Trendyol/Hepsiburada sayfalari 30 dk'da bir tarayiciyla kazinir
+
+## Açık kalanlar (fiyat takibi)
+- Canlı `appsettings.json`'a ELLE eklenecekler: `Telegram {Etkin, BotAnahtari}`, `FiyatTakibi {TelegramSohbetleri}` ve `KuyrukSinirlari.kazima=1`. Bot anahtarı ve sohbet kimliği kullanıcıdan bekleniyor. Telegram gönderimi canlıda hiç denenmedi.
+- Yayın paketi hazırlanmadı, canlıya kurulmadı. Canlı sunucuda Edge'in servis hesabıyla başlayabildiği doğrulanmalı.
+- Reklam (sponsorlu) tespiti genel bir sezgisel yöntem. Gerçek sponsorlu bir ürün kartında doğrulanmadı; listedeki sıra çalışıyor.
+- Takip listesi boş. Ekrandan bizim ürünler (renk renk) ve rakip adresleri girilmeli.
