@@ -29,3 +29,10 @@
 - **Neden:** Kullanıcı: 90 günün altı değerli, sarı olsun.
 - **Ne yapıldı:** Devir süresi ve stokta kalma günü: <90 SARI, >120 KIRMIZI, 90–120 renksiz (eski yeşil ve 90–120 sarı kaldırıldı). Tüm kurallara `useGradient: false` (gradyanda 0.05 opaklıkla görünmüyordu). Canlıda 3 tabloya `PUT /api/v1/chart/<id>`; `olustur.py` aynı.
 - **Sonuç:** 61 gün hücresi düz sarı, 197 düz kırmızı.
+
+### 6. Her şey yıllık (52 hafta)
+- **Neden:** Kullanıcı: 13 haftalıklar çıksın, her şey yıllık olsun; yıllık net satış unutulmasın.
+- **Ne yapıldı:** `sql/02_InventoryTurnoverViews.sql` view'ına 52h pencereler (GrossSales, Returns, Incoming, ExcludedOut/In, StartStock) ve `NetSales_52w_LY` eklendi. Canlıya pyodbc ile (`ErpBaglantiCumlesi`, appsettings'ten; anahtarlar UID/PWD'ye çevrilmeli, aksi halde "Login failed for user ''") GO bölümleriyle uygulandı, `EXEC dbo.sp_RefreshInventoryTurnoverWeekly`. 607.577 satır, superset_okur yetkisi duruyor. `olustur.py`: metrik id'leri yeniden adlandırıldı (devir_suresi, sevk_devir_suresi, net_satis_52h, iade_orani_52h, sell_through_52h, kardes_cikis_52h), 13h/4h metrikler ve stok yeterlilik kaldırıldı; ölü stok = 1 yılda satış yok; tükenmek üzere = stok × 364 < 21 × yıllık satış. Pano + 29 grafik + dataset silinip temiz import.
+- **Not:** Önce VPN açıktı, 192.168.1.3:1433 erişilemedi; kullanıcı kapatınca uygulandı.
+- **Sonuç:** Satış devir süresi 1.565 gün, stokta kalma 2.200, sevk bazlı 563, yıllık sell-through %8,4, iade %0,1, yıllık satış değişimi −%22; 4 sekme hatasız. Kapsam: şirket 2, depo '0' (01 SQL `WarehouseCode='0' AND CompanyId=2`).
+- **Commit:** `cb20298`, README.
