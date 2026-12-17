@@ -54,3 +54,9 @@
 - **Ne yapıldı:** `son_giristen_gun` = MAX(WeeksSinceLastIncoming)*7; yeni `gunluk_stok` = SUM(ClosingStock)*28/SUM(NetSales_4w) ("Kaç Günlük Stok (son 4 hafta hızıyla)"), <21 turuncu; ürün tablolarına ve tükenmek üzere tablolarına eklendi; açıklama tablosu güncellendi. Temiz import.
 - **Karar:** Yıllık hızla olan "Stokta Kalma Günü" ile güncel (4 hafta) hızla olan "Kaç Günlük Stok" ikisi birlikte duruyor; ikincisi güncel durumu gösterir.
 - **Sonuç:** 3. sekme örnek: 6025 TEN stok 3.208, yıllık net satış 9.379, devir 93 gün, stokta kalma 125, kaç günlük stok 240, son giriş 147 gün.
+
+### 11. Kaç günlük stok yıllık hızla
+- **Neden:** Kullanıcı: son 4 hafta değil son seneye göre; sezonluk firma değiliz.
+- **Ne yapıldı:** `gunluk_stok` (4 hafta) silindi; `stokta_kalma_gunu` (bugünkü stok × 364 / yıllık net satış) etiketi "Kaç Günlük Stok Var (stokta kalma günü)", KPI kutusu "Kaç Günlük Stok Var". Açıklama tablosu güncellendi. Dashboard'da artık 4 haftalık metrik yok. Temiz import.
+- **Not:** İlk denemede yama betiği assert'te durdu, pano o sırada silinmişti; düzeltilip birkaç dakika içinde yeniden yüklendi.
+- **Sonuç:** KPI 2.200 gün; 3. sekme sıralı (6025 TEN 9.379 ilk).
