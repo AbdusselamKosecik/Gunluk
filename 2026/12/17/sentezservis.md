@@ -36,3 +36,8 @@
 - **Not:** Önce VPN açıktı, 192.168.1.3:1433 erişilemedi; kullanıcı kapatınca uygulandı.
 - **Sonuç:** Satış devir süresi 1.565 gün, stokta kalma 2.200, sevk bazlı 563, yıllık sell-through %8,4, iade %0,1, yıllık satış değişimi −%22; 4 sekme hatasız. Kapsam: şirket 2, depo '0' (01 SQL `WarehouseCode='0' AND CompanyId=2`).
 - **Commit:** `cb20298`, README.
+
+### 7. Renk bazlı sekme
+- **İstek:** 4→5, 3→4, yeni 3 = aynısı ama yalnız renk (beden yok).
+- **Ne yapıldı:** `olustur.py`: `RENKLI` (kod, ad, renk) ve `URUN_RENKLI` listeleri; 3. sekme bloğu kopyalanıp grup listeleri ve grafik adları değiştirildi (adlar uuid5 kaynağı, benzersiz olmalı), trend grubu kod+renk. 35 grafik. Pano + grafikler + dataset silinip temiz import.
+- **Sonuç:** 5 sekme hatasız; 3. sekme tablosu: Ürün Kodu, Ürün Adı, Renk, Kategori, Grup, Stok, Yıllık Net Satış...
