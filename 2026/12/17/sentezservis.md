@@ -100,3 +100,14 @@
 - Yayın paketi hazırlanmadı, canlıya kurulmadı. Canlı sunucuda Edge'in servis hesabıyla başlayabildiği doğrulanmalı.
 - Reklam (sponsorlu) tespiti genel bir sezgisel yöntem. Gerçek sponsorlu bir ürün kartında doğrulanmadı; listedeki sıra çalışıyor.
 - Takip listesi boş. Ekrandan bizim ürünler (renk renk) ve rakip adresleri girilmeli.
+
+### 14. Fiyat takibi canlıya kuruldu
+- **Ne yapıldı:**
+  - Paket temiz worktree'den (HEAD `2eee060`) üretildi. 11-18 paketiyle karşılaştırıldı: dosya listesi aynı, menüde tek ek `/fiyat-takibi`.
+  - VPN açıldıktan sonra `deploy/uzaktan-yayimla.ps1 -Sunucu 192.168.1.4` çalıştırıldı. Get-Credential bir fonksiyonla ezildi; IPC$ için önce `net use` gerekti. Sonuç: KURULUM DOGRULANDI, `/api/surum` = 2026-12-17 17:27, derleme `2eee060`.
+  - Canlı SentezServices'te 025 migrasyonu çalışmış: 3 tablo var, `zamanlamalar` içinde `fiyat-takibi */30` etkin.
+  - 4 adres `fiyat_takip_urunleri`'ne eklendi (grup "Madrid Siyah-Ekru", bizim = Pierre Cardin).
+  - İlk turu hemen tetiklemek için `sonraki_tetik` şimdiye çekildi.
+- **Doğrulanamayan:** Canlıdaki ilk turun sonucu okunamadı; VPN kapandı (192.168.1.3 / 192.168.1.4 erişilemez). Bir sonraki oturumda kontrol: `SELECT * FROM calistirmalar WHERE is_anahtari='fiyat-takibi'` ve `fiyat_takip_gozlemleri`.
+- **Telegram:** Bot @kosecik_bot'un anahtarı geldi (getMe ok). getUpdates boş, yani chat id yok. Kullanıcı "botu bırak" dedi, ertelendi. Canlı appsettings'e Telegram bölümü yazılmadı.
+- **Not:** Yönetici parolası sohbete düz metin yazıldı. Değiştirilmesi önerildi.
