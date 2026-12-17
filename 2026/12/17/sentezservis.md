@@ -18,3 +18,9 @@
 - **Ne yapıldı:** `olustur.py` URUN_RENK'e `≤ x ≤` 90–120 SARI (#F9A825) kuralı. ZIP import 200 döndü ama mevcut grafiklerin params'ını güncellemedi (changed_on değişmedi); 3 tabloya (Kategori/Grup Özeti, Renk/Beden Bazlı Devir, Varyant Bazlı Devir) `PUT /api/v1/chart/<id>` ile kural eklendi.
 - **Ders:** Superset'te bu sürümde overwrite import grafik params'ını her zaman yenilemiyor; değişiklikten sonra API'den params kontrol et.
 - **Sonuç:** 93/105/108 günlük hücreler sarı, >120 kırmızı.
+
+### 4. Devir hızı ve stok yeterlilik gün oldu
+- **Neden:** Kullanıcı devir hızını gün olarak ve ürünün stokta kaç gün durduğunu görmek istedi; sonra stok yeterliliği de gün istedi.
+- **Ne yapıldı (`olustur.py`, metrik id'leri aynı):** devir_hizi_13h = SUM(AvgStock_13w)*91/SUM(NetSales_13w); devir_hizi_52h = AvgStock_52w*364/NetSales_52w; sevk = AvgStock_13w*91/(satış+kardeş net çıkış); stokta_kalma_gunu = ClosingStock*91/NetSales_13w; stok_yeterlilik = ClosingStock*28/NetSales_4w (gün). En hızlı 25 artık artan sıralı. Renk kuralları gün eşiklerine çevrildi.
+- **Kurulum:** Pano 5 + 29 grafik + 5 sahipsiz eski grafik (isim değişince kalan) + dataset 6 silindi, ZIP temiz import edildi.
+- **Sonuç:** Genel: satış devir süresi 2.613 gün, stokta kalma 2.453 gün, sevk bazlı 396 gün; 4 sekme hatasız.
