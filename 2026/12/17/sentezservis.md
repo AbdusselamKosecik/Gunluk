@@ -45,3 +45,7 @@
 ### 8. Renk/beden ters eşlenmişti
 - **Bulgu:** Kullanıcı: renk kolonunda beden var. DB: ColorCode = 80B/38, SizeCode = SİYAH. `sql/01_InventoryWeeklyStock.sql` renk için Variant2Id, beden için Variant1Id kullanıyordu; doğrusu Variant1 = renk, Variant2 = beden.
 - **Ne yapıldı:** İki sorguda join'ler değiştirildi; 01 SQL canlıya uygulandı, `sp_RefreshInventoryWeeklyStock` + `sp_RefreshInventoryTurnoverWeekly`. 607.578 satır, stok 1.040.958, superset_okur yetkisi duruyor. Pano `?force=true` ile açıldı: renk sekmesinde TEN/BEYAZ/SİYAH.
+
+### 9. Sayfa altı açıklamalar
+- **Ne yapıldı:** `olustur.py`: `ACIKLAMA` (sekmeye özel okuma notu) + `ORTAK` (kapsam, dönem, kardeş şirket, renk kuralı) + `TANIMLAR` (12 alanın anlamı ve formülü, markdown tablo); `dashboard_zip` her sekmenin sonuna 12 genişlik, 120 yükseklik MARKDOWN satırı ekler. Temiz import.
+- **Sonuç:** 1. sekmede açıklama kutusu 960 px, tablo içinde kesilmeden görünüyor.
