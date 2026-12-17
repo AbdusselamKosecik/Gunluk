@@ -60,3 +60,13 @@
 - **Ne yapıldı:** `gunluk_stok` (4 hafta) silindi; `stokta_kalma_gunu` (bugünkü stok × 364 / yıllık net satış) etiketi "Kaç Günlük Stok Var (stokta kalma günü)", KPI kutusu "Kaç Günlük Stok Var". Açıklama tablosu güncellendi. Dashboard'da artık 4 haftalık metrik yok. Temiz import.
 - **Not:** İlk denemede yama betiği assert'te durdu, pano o sırada silinmişti; düzeltilip birkaç dakika içinde yeniden yüklendi.
 - **Sonuç:** KPI 2.200 gün; 3. sekme sıralı (6025 TEN 9.379 ilk).
+
+### 12. Üç şirket birleşik (01 + 03 + 04, depo 0)
+- **Neden:** Kullanıcı: varyantın ana tanımı 01'de; 03 ve 04'teki satış/iade barkoda göre 01'dekilerle toplanacak; stok tek stok; tüm şirketlerde 0 depo.
+- **Şirketler:** Erp_Company RecId 2 = 01 Modasima, 5 = 03 Viumod, 7 = 04 Viuma (8/9/10 = 2027 kopyaları, kullanılmadı). Depo 0: 2 "İst. Merkez Mamul Toptan", 5 "İst. Merkez Mamul", 7 "Tokat Depo".
+- **Ne yapıldı (`sql/01_InventoryWeeklyStock.sql`):**
+  - `@ExcludedAccounts` şirket bazlı oldu (aynı kod başka şirkette başka cari): 2: 120.01.246, 120.01.004, 320.01.001, 120.01.048, 120.01.048-1; 5: 320.01.001, 120.01.003, 120.01.006, 320.01.004, PCLN-16149, PCLN-16243; 7: 320.01.001, 320.01.002, 320.02.001/002/003, 120.01.006. VIUMA INTERNATIONAL B.V. (yurt dışı) hariç tutulmadı.
+  - `#VarMap`: 01 varyantları kendine; 03/04 varyantları aynı barkodlu 01 varyantına (ilk eşleşme). Eşleme oranı: 5'te 4.481/4.499, 7'de 3.707/3.773 varyant.
+  - `#Lines` artık yalnız 0 depoları (2,5,7) okur, varyant/ürün id'leri 01'e çevrilir, eşleşmeyen satır silinir (7.088 satır). CompanyId sonuçta sabit 2.
+- **Sonuç:** 609.315 satır. Stok 1.040.754 (03/04 depo 0 stokları ≈ 0: −533 / −736). Yıllık net satış 172 bin → 840 bin. Satış devir süresi 1.565 → 418 gün, kaç günlük stok 2.200 → 451, sell-through %25,8, iade %5,0, yıllık satış değişimi +%69. superset_okur yetkisi duruyor; pano yeniden kuruldu, açıklama metni güncellendi.
+- **Açık:** Şirketler arası net çıkış 68.868 kaldı (1,30 M çıkış vs 1,23 M giriş); fark, 03/04'ün 0 dışı depolarına giden sevkler veya eşleşmeyen satırlar olabilir, incelenmedi.
