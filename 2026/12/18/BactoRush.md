@@ -379,3 +379,10 @@ Oyun oynanabilir ama "diyagram gibi": hücreler ~40 px, besinler nokta, seviye 1
 - Kolay ortalama süre (25.4) ve Kolay 76–150 zayıf bot (50/52) sınırlara yakın.
 - Hareket yalnızca koddan ve durağan karelerden değerlendirildi; sahibinin oynaması gerekiyor.
 - Rapor: `.superpowers/sdd/2026-12-18-oynanis/task-3-report.md` (git'te yok, .gitignore).
+
+## Görev 3 — İnceleme düzeltmeleri (fix round 1)
+- **Neden:** İnceleme iki önemli bulgu verdi: bozuk gameplay.json oyuncuyu seviye başlangıç penceresinde kilitliyordu; ColonySim olay teslimi iç içe Step / hata / Quit-Rally durumlarında olayları tekrar ya da sırasız veriyordu.
+- **Ne yapıldı:** LevelStartPopup düğmeleri önce bağlar, önizleme hatasında hedef satırını gizler (Oyna → cezasız Abort). Step teslim boyunca kilitli, kuyruk finally'de temizlenir, işleyiciden gelen olaylar sıranın sonuna eklenir. `eatRadius > cellRadius` doğrulaması; DishFx yeniden kullanımda sıfırlanır; ipucu testi sıkılaştırıldı, bölge tetikleyici testi eklendi. Test kancası `FailLoadForTests` artık kalıcı (önizleme + seviye).
+- **Dokunulan dosyalar:** `Assets/Game/Gameplay/{Sim/ColonySim.cs,Sim/Tuning.cs,DishFx.cs,DishView.cs,GameplayBootstrap.cs}`, `Assets/Game/UI/Popups/LevelStartPopup.cs`, testler.
+- **Sonuç:** Yeni testler önce kırmızı (EditMode 5 hata, PlayMode 1 hata); düzeltme sonrası EditMode 177/177, PlayMode 97/97.
+- **Commit:** bkz. BactoRush `main` son commit (Gorev 3 inceleme duzeltmeleri).
