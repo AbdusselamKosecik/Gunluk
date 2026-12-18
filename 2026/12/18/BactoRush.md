@@ -138,3 +138,12 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
 - **Sonuç / doğrulama:** RED 8/8 (UI kurulmadan), GREEN EditMode 86/86, PlayMode 16/16. Ekran görüntüleri 01–09 (tr+en), iki bakış turu (cam kenar, kart boşlukları, rozet genişliği düzeltildi).
 - **Dikkat:** `.gitignore`'daki `Build*/` `Editor/Builders` klasörünü yutuyordu; köke sabitlendi.
 - **Commit:** `a1b0af6` — Ana Sayfa ve seviye akisi
+
+### 7. Mağaza ve satın alma pencereleri (Görev 7) + Görev 6 inceleme düzeltmeleri
+- **Neden:** Mağaza sekmesi yer tutucuydu; sahte satın alma akışı (onay → bakiye), süreli teklif ve reklamsız gerekiyordu. İnceleme: çift dokunuşta aynı pencere üst üste açılıyordu.
+- **Ne yapıldı:** `StoreScreen` (test modu şeridi, kayan liste: 4 paket kartı + 6 ATP satırı, config sırası), `BundleCard`/`AtpPackRow`/`RewardChip` (ATP, virüs, sınırsız can süresi kutusu; `Bind(RewardKind, amount)`, `BindAll`), `NestedScrollRect` (dikey kaydır, yatay sürükleme sekme geçişine gider), `PurchaseConfirmPopup.Bind(product, onDone)`, `OfferPopup.Bind(EventDef)` (geri sayım, süre bitince kendini kapatır), `RemoveAdsPopup`, `ToastView` ("Hesabına eklendi"). `HomeScreen.RouteBadge` teklif ve reklamsız rozetlerini bağlar. Yeni sprite'lar: `coins_0..5` (paketle büyüyen bozuk para yığını), `icon_heart_inf`, `icon_check`. Düzeltmeler: `PopupManager.Show<T>` aynı tür açıksa onu döndürür; `LevelFlow.OnFinished` önce `CloseAll`; `GameplayLauncher.Launch` sahne yüklenemezse false döner, `GameSession.AbandonLevel` ile seviye cezasız bırakılır.
+- **Dokunulan dosyalar:** `Assets/Game/UI/{Store,Popups,Common}/*.cs`, `Assets/Game/Editor/Builders/{Store,PurchaseConfirm,Offer,RemoveAds}*Builder.cs`, `RewardChipBuilder.cs`, `ToastBuilder.cs`, `SpriteFactory.cs`, `ScreenshotTour.cs` (5 yeni durak, TourClock), `PopupManager.cs`, `LevelFlow.cs`, `GameplayLauncher.cs`, `GameSession.cs`, tr/en json, `Assets/Tests/PlayMode/{StoreTests,HomeFlowTests}.cs`
+- **Komutlar:** Görev 6 ile aynı (`RegenerateAll`, `CaptureAll`, `unity test` EditMode/PlayMode).
+- **Sonuç / doğrulama:** EditMode ve PlayMode hatasız; 9 mağaza testi + 2 yeni Home testi (RED görüldü: değişiklikler geri alınınca ikisi de düştü). Ekran görüntüleri 10–14 (tr+en); bakış turunda ATP tutarı/bozuk para çakışması, reklamsız satır boşlukları ve sonsuz-kalp simgesi düzeltildi.
+- **Kararlar:** Teklif ve reklamsız da onay penceresinden geçer (tek satın alma yolu). "Eklendi" geri bildirimi sahne düzeyinde toast.
+- **Commit:** `85ae8ed` — Gorev 6 inceleme duzeltmeleri; `76da2fd` — Magaza
