@@ -96,3 +96,9 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
 ## Açık kalanlar / sonraki adım
 - Ekran görevleri (kabuk ekranlar) bu id'leri ve anahtarları kullanacak.
 - Git uyarısı: çalışma kopyasında LF→CRLF uyarısı çıkıyor (`.gitattributes` / autocrlf); içeriğe etkisi yok, ayrıca incelenebilir.
+
+### 3b. Görev 3 düzeltme turu 1
+- **Neden:** "Dönem bitince toplanmamış ödüller yanar" = etkin pencere bitince; bekleme döneminde rozet gizli, hiçbir şey toplanamaz.
+- **Ne yapıldı:** `GameSession.ClaimStep` pencere etkin değilse false; `GetClaimableCount` 0. Önce 2 test yazıldı (RED 79/81), sonra düzeltme (GREEN 81/81).
+- **Dosyalar:** `Assets/Game/Core/GameSession.cs`, `Assets/Tests/EditMode/EventTests.cs`
+- **Commit:** `14d7752`
