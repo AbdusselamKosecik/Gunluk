@@ -251,3 +251,80 @@ Tam rapor: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-report.md`.
 
 ### Açık kalanlar
 - Kapsamlı yeniden inceleme (tek tur) bekleniyor. Unity bir kez test başlangıcında (render pipeline InitializeOnLoad) çöktü; testlerle ilgisiz.
+
+## Genel özet — işin başı, yöntem ve kararlar (kontrolcü oturumu)
+
+### Bağlam
+- **İstek:** "standart mobil oyun ekranları": mağaza, ana sayfa, süreli etkinlikler ("şu kadar kaldı"),
+  seviye gösterimi ve başlatma, sıralama. Örnekler `X:\GitHub\Abdusselam\New folder` içindeki 14 ekran
+  görüntüsü (başka bir oyuna ait); birebir değil, aynı işlevde ve göze hoş olması istendi.
+- Elde oyun yoktu; fikir: bakteri oyunu (besine yerleştir, virüsle geliştir, büyüt, çoğalt, seviye geç).
+- Sonradan eklenen istekler: Unity ile yapılması, İngilizce bir oyun adı, çoklu dil, işin ajanlara
+  dağıtılması ("opus, sonnet, haiku kim ne yaparsa; sen sadece kontrol et").
+
+### Yöntem (yeniden yapmak için)
+1. Örnek ekranlar incelendi, işlevler çıkarıldı (alt menü, üst bar, rozetler, başlat butonu, paketler,
+   sıralama, pencereler).
+2. Tasarım yazıldı: `BactoRush/docs/superpowers/specs/2026-12-18-kabuk-ekranlar-design.md`.
+   Bağımsız bir ajan "bununla plan yapılabilir mi" diye okudu; açıkları (rozet-pencere eşlemesi, oynanış
+   sözleşmesi, geliştirme malzemesi, etkinlik takvimi, reklam) tasarıma işlendi.
+3. Plan yazıldı: `BactoRush/docs/superpowers/plans/2026-12-18-kabuk-ekranlar.md` — 10 görev, her birinde
+   dosyalar, arayüz imzaları ve test adları.
+4. Her görev ayrı bir ajana verildi; bitince başka bir ajan inceledi; bulgular düzelttirildi. Kontrolcü
+   her görsel görevden sonra ekran görüntülerine baktı. En sonda tüm kod tabanı Opus'a inceletildi, tek
+   bir düzeltme turu yapıldı ve o da yeniden incelendi.
+
+| # | Görev | Model | Commit |
+|---|---|---|---|
+| 1 | Proje kurulumu ve depo | Sonnet | `301321a` |
+| 2 | Çekirdek temel: dil, biçimler, config, kayıt | Sonnet | `03676cd` |
+| 3 | Çekirdek kurallar: GameSession, sahte servisler | Sonnet | `8f99926`, `14d7752` |
+| 4 | İçerik: config.json ve dil dosyaları | Haiku | `1444c8c` |
+| 5 | Görsel temel ve kabuk | Opus | `2eb732f`, `ae87599` |
+| 6 | Ana Sayfa, başlat, oynanış yer tutucu, sonuç | Opus | `a1b0af6`, `85ae8ed` |
+| 7 | Mağaza, satın alma onayı, teklif, reklamsız | Sonnet | `76da2fd` |
+| 8 | Sıralama ve Lab | Sonnet | `9796cb3` |
+| 9 | Ayarlar (dil), Profil, Etkinlik penceresi | Sonnet | `2c93a27` |
+| 10 | Stres turu, iki dil × iki oran, cila | Opus | `b8446d8` |
+| — | Son inceleme düzeltmeleri | Opus | `967d394`, `c359ae3` |
+| — | Görsel kurallar notu | kontrolcü | `6d47c91` |
+
+İncelemeler Sonnet (görev incelemeleri), Haiku (küçük düzeltme incelemesi) ve Opus (genel inceleme) ile yapıldı.
+
+### Kararlar
+- **Motor:** Unity 6000.6.7f1, 2D URP, dikey. Önerim önce web prototipiydi; kullanıcı Unity'yi seçti.
+- **Arayüz:** uGUI + TextMeshPro (Unity rehberi yeni mobil oyun için bunu öneriyor).
+- **Ad:** "Bacto Rush" (çalışma adı; yalnızca `productName` içinde durur). Mağazaya çıkmadan marka
+  çakışması ayrıca kontrol edilmeli.
+- **Veri:** sayılar `Assets/Game/Resources/config.json`, metinler `Resources/i18n/tr.json` ve `en.json`.
+  Yeni dil = tek dosya (`lang.self`, `lang.system` anahtarları dahil).
+- **Görseller:** dış dosya yok; her şey `SpriteFactory` ile koddan üretiliyor. Yazı tipleri Paytone One
+  (başlık; Lilita One'da ğ, ş, İ eksikti) ve Poppins Bold (gövde), OFL.
+- **Para birimi ATP, ikinci kaynak virüs** (Lab'da harcanır). Zorluk: 10'un katı Zor, 5'in katı Normal.
+- **Etkinlikler** sabit bir başlangıca göre tekrar eden dönemlerde; etkin süre bitince toplanmamış ödül yanar.
+- **Reklam yok**; "Reklamsız" yalnızca bir bayrak saklar. Satın alma sahtedir ve ekranda "test modu" yazar.
+- **Oynanış sınırı:** `BactoRush.Gameplay.Api` derlemesindeki `GameplayLauncher`; gerçek oyun yalnızca
+  `Gameplay.unity` içeriğini değiştirir ve `Finish(kazandı)` çağırır.
+- **Son incelemeden gelen kural kararları:** başlanıp bitirilmeyen seviye sonraki açılışta kayıp sayılır;
+  Android geri tuşu pencereyi kapatır, pencere yoksa Ana Sayfa'ya döner, Ana Sayfa'da bir şey yapmaz;
+  varsayılan oyuncu adı dil dosyasından ("Oyuncu1234").
+- **Süreç kararları:** yeni ve boş depo olduğu için doğrudan `main`; inceleme N ile uygulama N+1 aynı
+  anda yürütüldü, düzeltmeler iki ajan aynı anda yazmasın diye sıraya kondu.
+
+### Sonuç / doğrulama
+- Depo: <https://github.com/AbdusselamKosecik/BactoRush> (özel), `main` = `6d47c91`.
+- Kontrolcünün kendi koşusu (2026-12-18): EditMode 103/103, PlayMode 63/63.
+- Ekran görüntüleri: `BactoRush/Screenshots/{tr,en}/{1080x1920,1080x2400}/` (22'şer durak) ve
+  `Screenshots/stress/` (16 harflik ad, 9 999 999 ATP, seviye 2565).
+- Genel inceleme: kritik bulgu yok; 13 bulgunun 13'ü giderildi.
+
+### Açık kalanlar / sonraki adım
+- Gerçek oynanış (bakteri yerleştirme, besin, çoğalma) — `Gameplay.unity`.
+- Gerçek satın alma, reklam, sunucu sıralaması (arayüzler hazır: `IStoreService`, `ILeaderboardService`).
+- Ses ve müzik (düğmeler yalnızca durumu saklıyor).
+- Cihazda deneme: Android build alınmadı; ad alanına gerçek klavyeyle yazma ve animasyonlar yalnızca
+  Editör'de/testte görüldü.
+- 1080×2400'de pencereler 1920 boyutunda kaldığı için biraz boşluklu.
+- Unity Editör bir kez proje açılışında çöktü (render-pipeline başlangıcı; proje kodundan değil).
+- Küçük bırakılanlar: geri alınan saatte sınırsız can süresi uzayabilir; `store` ve `store-top` tur
+  durakları aynı görüntüyü üretiyor.
