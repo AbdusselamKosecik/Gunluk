@@ -336,3 +336,13 @@ Tam rapor: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-report.md`.
 - **Sonuc:** EditMode 155/155 (Sim klasoru 14.9 sn), PlayMode 63/63. Yetkin bot 450/450; kotu bot Normal 41, Zor 65 galibiyet / 150; ilk 5 seviyede 4/5.
 - **Rapor:** `.superpowers/sdd/2026-12-18-oynanis/task-1-report.md`
 - **Acik:** seviyeler bot icin ~20 sn; Kolay hedefi 5'ten basliyor.
+
+## Gorev 2 — Oyun sahnesi (gorunum, girdi, ust bilgi, duraklat, kabuk baglantisi)
+- **Neden:** yer tutucu Kazan/Kaybet sahnesi yerine gercek, oynanabilir koloni oyunu.
+- **Ne yapildi:** `Assets/Game/Gameplay/{GameplayBootstrap,GameplayController,DishView,EntityPool,GameplayHud,PausePanel}.cs`; `GameplaySceneBuilder` yeniden yazildi (kendi tuvali, SafeArea, ic ice Entities tuvali); `LevelRequest.AvatarId`; `GameplayLauncher.PreviewProvider` + test/tur icin `Driver` (IGameplayDriver); seviye penceresi `goal.cells` + `goal.time`; 10 yeni sprite (cell_body, cell_eyes, food_small/big, zone_fill/edge, icon_pill, rally_ring, icon_rally, icon_pause); yeni `play.*` anahtarlari, eski `goal.kolay|normal|zor` ve `gameplay.*` silindi; tur duraklari 23-play-placement, 24-play-growing, 25-play-pause; `GameplayTests.cs` (15 test); README oynanis bolumu.
+- **Kararlar:** adim dongusu karede en cok 5 adim, artan sure atilir; hucreler adimlar arasi lerp; havuz + ic ice tuval, kare basina 0 bayt (testle olculdu); Editor'da gercek odak kaybi yok sayilir (SimulateFocusLost ile test); tur seviyeyi `GameplayLauncher.Driver` ile surer (UI derlemesi Gameplay'i goremez).
+- **Komutlar:** `unity run ... -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll`; `unity test --mode EditMode` / `--mode PlayMode`; Editor'da `ScreenshotTour.CaptureAll()` (iki gorunum turu: hucre/besin boyutu, bolgeler besinin ustune, seviye yazisi/hak kutusu cakismasi).
+- **Sonuc:** EditMode 155/155, PlayMode 78/78 (stres turlari yeni duraklarla gecti).
+- **Commit:** `1f2f6b5` — Oyun sahnesi: petri kabi gorunumu, dokunma, ust bilgi, duraklat ve kabuk baglantisi
+- **Rapor:** `.superpowers/sdd/2026-12-18-oynanis/task-2-report.md`
+- **Acik:** oyun hissi (yeme/bolunme/kutlama efektleri) Gorev 3; 24-play-growing goruntusunde rally halkasi bolgeye denk (duzeltme sonrasi cekilmedi).
