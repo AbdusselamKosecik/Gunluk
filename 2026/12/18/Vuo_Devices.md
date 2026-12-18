@@ -54,3 +54,7 @@ Kullanıcı "kurulsuz yap" dedi; yukarıdaki "ERP parçası için kurul" maddesi
 ### v0.3.0 yayını
 - GitHub Release `v0.3.0` (`Vuo_Devices-0.3.0-553d063-win-x64.zip`, `bash windows/paketle.sh`), Docker Hub `tekbirsoft/vuo-devices:0.3.0-553d063` ve `latest`.
 - Yayından önce ikisi de denendi: exe derleyicisiz ortamda açıldı, paket sayıldı, HTTPS çalıştı. `kur.ps1` çalıştırılmadı.
+
+### v0.3.1
+- `http://` yerel ag adreslerinde kabul edilir (`src/erp.rs` `yerel_mi`); internette https zorunlu. Konteynerden `host.docker.internal` denendi.
+- Docker `tekbirsoft/vuo-devices:0.3.1-ba502be` + `latest`, GitHub Release `v0.3.1`. **Commit:** `ba502be`
