@@ -34,3 +34,19 @@ açık kalanları onayladım, diğerlerini yap."
 - Gerçek cihazdan `/logs` örneği ile sağlama kuralının doğrulanması.
 - ERP MQTT: kullanıcı adı boşsa broker herkese açık, `MqttHub` her topic'e izin veriyor; tenant ayrımı şart.
 - Yeni Windows zip ve Docker Hub imajı yayınlanmadı.
+
+## Öğleden sonra: ERP bağlantısı (v0.3.0)
+Kullanıcı "kurulsuz yap" dedi; yukarıdaki "ERP parçası için kurul" maddesi düştü.
+
+- **Servis:** `src/erp.rs` (ayrı thread, `ureq` + rustls), `src/ana_db.rs` sürüm 2: `saatlik` üzerindeki tetikleyiciler yalnız değişen saati
+  `gonderilecek` tablosuna yazar. ERP 2xx dönünce ve değer aynıysa silinir. Ayar: `VUO_DEVICES_ERP_URL`, `VUO_DEVICES_ERP_KEY`.
+- **Tuzak:** SQLite'ta tetikleyicideki `INSERT OR IGNORE`, dıştaki UPSERT'in çakışma kuralına yenilir; `WHERE NOT EXISTS` gerekir.
+- **ERP:** ayrıntı `SaasErp_Mito.md`.
+- **Doğrulama:** 35 birim + 8 uçtan uca test. Gerçek ERP'ye karşı (tek kullanımlık Postgres/Redis) 20.000 saatlik geçmiş gönderilirken hat kesildi;
+  geri gelince kendiliğinden tamamlandı, toplamlar `ana.db` ile aynı. Docker imajı derlendi, HTTPS çalıştı.
+- **Yük:** iki koşu hedefi kaçırdı (6 geç cevap; %99 195 ms), adetler hep doğruydu. Eski/yeni sürüm dönüşümlü 4'er koşuda ve çıplak fsync
+  ölçümüyle sebebin disk yavaşlaması olduğu görüldü (2,5 → 13 ms; eski sürüm de yavaşladı). Yavaş diskte cevap gecikir.
+- **Commit:** `553d063`
+
+### Açık kalanlar
+- ERP'de anahtar açıp sahadaki servise girmek; gerçek cihaz `/logs` örneği; MQTT tenant ayrımı; Windows zip ve Docker Hub yayını.
