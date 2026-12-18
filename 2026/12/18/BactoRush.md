@@ -61,3 +61,38 @@ Boş repo (yalnızca docs + .gitignore). Hedef: kabuk ekranlar planının Görev
 
 ## Açık kalanlar / sonraki adım
 - UI görevleri bu API'yi kullanacak.
+
+---
+
+# Görev 4 — İçerik (config.json ve dil dosyaları)
+
+## Bağlam
+Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruyordu. Ekran görevleri, sabit kimlikleri (`bundle_mega`, `outbreak`, `mutation_offer`, `speed`...) ve anahtarları bu dosyalardan okuyacak. Hedef: içeriği yazmak ve bunu testle kilitlemek.
+
+## Yapılanlar
+
+### 4. İçerik ve içerik testleri
+- **Neden:** Ekranlar sabit kimliklere güvenir; yanlış id veya eksik anahtar çalışma zamanında değil, testte patlamalı.
+- **Ne yapıldı:** Önce `ContentTests.cs` yazıldı (19 test, gerçek dosyaları `ConfigTests` gibi `File.ReadAllText` ile yükler). Kırmızı çalıştı: 13 içerik testi başarısız, 6'sı boş içerikte geçti. Sonra:
+  - `config.json`: `heartRegenMinutes` 15 → 30 (diğer sayısal alanlar aynı). 6 ATP paketi (1000…100000 ATP, 29.99…599.99 TRY), 4 paket (`bundle_special/big/mega/legend`, yalnız `bundle_mega` popüler, fiyat ve kazanç artan), `offer_mutation` (kind offer), `remove_ads` (kind removeAds). Etkinlikler: `outbreak` (milestone, 96/0, 6 basamak), `mitosis` (milestone, 12/12, 4 basamak), `mutation_offer` (offer, 10/2, productId `offer_mutation`). Upgrade'ler: `speed`, `size`, `split`, `shield`; maxLevel 10, costGrowth 1.6–1.7, virusCost 1–3. Takma ad havuzları: 50 sıfat, 50 isim, ASCII, benzersiz (Jumpy, Tiny…; Phage, Spore…).
+  - `tr.json` / `en.json`: her `product.*.title`, `event.*.title`, `upgrade.*.title/desc` anahtarı; `unit.*` korundu. Tema: "Besin Damlası"/"Nutrient Drop", "Salgın"/"Outbreak", "Kamçı"/"Flagella" vb. Türkçe harfler kontrol edildi.
+- **Dokunulan dosyalar:** `Assets/Game/Resources/config.json`, `Assets/Game/Resources/i18n/tr.json`, `Assets/Game/Resources/i18n/en.json`, `Assets/Tests/EditMode/ContentTests.cs` (+ `.meta`)
+- **Komutlar:**
+  ```bash
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode        # kırmızı: 13 başarısız
+  python -c "import json,sys; json.load(open(sys.argv[1],encoding='utf-8'))" <dosya>
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode        # yeşil: 79/79
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode -o test-results-play.xml   # 0 test, hatasız
+  git add <dokunulan yollar> && git commit && git push origin main
+  ```
+- **Sonuç / doğrulama:** EditMode 79/79 geçti (önceki testler dahil); PlayMode 0 test, çıkış 0. JSON dosyaları geçerli, BOM yok.
+- **Commit:** `1444c8c` — Icerik: config.json ve tr/en dil dosyalari (urunler, etkinlikler, upgrade'ler, takma adlar)
+
+## Kararlar
+- Ürün id'leri fiyat/ATP değerini taşımıyor: `atp_1000` … `atp_100000`. Başlıklarda rakam yok (rakamlar yalnız config'te).
+- `mutation_offer` etkinliğinin `steps` alanı boş dizi (teklif etkinliğinde basamak yok).
+- Testlerden 6'sı içerik boşken de geçebiliyor (ör. `BundlesHaveAtpVirusAndUnlimitedHearts`); bu yüzden kırmızı adımı "13 başarısız" ile kaydedildi.
+
+## Açık kalanlar / sonraki adım
+- Ekran görevleri (kabuk ekranlar) bu id'leri ve anahtarları kullanacak.
+- Git uyarısı: çalışma kopyasında LF→CRLF uyarısı çıkıyor (`.gitattributes` / autocrlf); içeriğe etkisi yok, ayrıca incelenebilir.
