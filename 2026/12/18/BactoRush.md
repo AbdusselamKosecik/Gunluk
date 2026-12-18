@@ -328,3 +328,11 @@ Tam rapor: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-report.md`.
 - Unity Editör bir kez proje açılışında çöktü (render-pipeline başlangıcı; proje kodundan değil).
 - Küçük bırakılanlar: geri alınan saatte sınırsız can süresi uzayabilir; `store` ve `store-top` tur
   durakları aynı görüntüyü üretiyor.
+
+## Oynanis Gorev 1: benzetim cekirdegi (commit 0223ac9)
+- **Neden:** gercek oyunun kurallari motor bagimsiz, belirlenimci C# olarak; gorunum gorevi bu API'ye dayanacak.
+- **Ne yapildi:** `Assets/Game/Gameplay/Sim/` (Vec2+xorshift, Tuning dogrulama, LevelGenerator, ColonySim, Bots), `Resources/gameplay.json`, `Assets/Tests/EditMode/Sim/` (52 test, denge testleri dahil).
+- **Ayar dongusu:** scratchpad'de .NET 8 konsol harness Sim dosyalarini derleyip botlari 1-150 x 3 zorlukta kosturdu; 11 tur (bolge yerlesimi kume kenarina, kume sayisi hedefle artar, rally 9 sn, surplus 3.0/2.0/1.9, sure 60/40/44).
+- **Sonuc:** EditMode 155/155 (Sim klasoru 14.9 sn), PlayMode 63/63. Yetkin bot 450/450; kotu bot Normal 41, Zor 65 galibiyet / 150; ilk 5 seviyede 4/5.
+- **Rapor:** `.superpowers/sdd/2026-12-18-oynanis/task-1-report.md`
+- **Acik:** seviyeler bot icin ~20 sn; Kolay hedefi 5'ten basliyor.
