@@ -41,9 +41,73 @@ Kullanıcı "eksik bir şey var mı, olsa iyi olur dediğin" diye genel denetim 
   12. 16–17 Aralık günlüklerinden hâlâ açık: `/me` altında saatlik izin, zaman bankası, borç uçları yok; LinkedIn tam akış ve gerçek CV denemesi; sohbette geçen anahtarların yenilenmesi.
 - **Commit:** yok (kod değişmedi).
 
+### 2. Yasal sayfalar, hatırlatma ve bildirim postaları, SEO ve yapay zekâ dosyaları, "olsa iyi olur" listesi (fatura hariç)
+- **Neden:** Kullanıcı denetimdeki 3. maddeyi (yasal sayfalar), 4. maddeyi (hatırlatma; kendiliğinden ödeme hariç), SEO ve yapay zekâ
+  açıklamalarını ve "olsa iyi olur" listesini fatura hariç istedi.
+- **Ne yapıldı:**
+  - **Tanıtım sitesi artık hazır HTML.** Her dilin kendi adresi var (`/` Türkçe, `/en/`, `/de/` …). `web/landing/src/server.tsx` sayfayı
+    metne çevirir (`vite build --ssr`), `web/landing/prerender.mjs` her dil için `index.html` yazar: dile özel başlık, açıklama, canonical,
+    hreflang (x-default = `/en/`), paylaşım etiketleri, JSON-LD (Organization, WebSite, SoftwareApplication + 3 fiyat, FAQPage). Aynı betik
+    `sitemap.xml`, `llms.txt` (yapay zekâ asistanları için ürün özeti; sayfadaki metin ve fiyatlardan), `404.html` ve yasal sayfaları üretir.
+    Dil adrese göre belirlenir; tarayıcı dili farklıysa üstte "View this page in English" önerisi çıkar (kendiliğinden yönlendirme yok ki her
+    dil kendi adresiyle dizine girsin). `?lang=xx` ve daha önce seçilen dil ilgili adrese yönlendirir.
+  - **`robots.txt`** arama motorlarına ve adı sayılan yapay zekâ tarayıcılarına (GPTBot, ClaudeBot, PerplexityBot, Google-Extended …) açık,
+    site haritasını gösterir. Paylaşım görselleri `og-tr.png`, `og-en.png` (Chrome headless ile 1200×630 üretildi).
+  - **Yasal metinler** `web/landing/legal/tr/*.md` (bağlayıcı) ve `en/*.md` (çeviri): kullanım koşulları, gizlilik, KVKK aydınlatma,
+    mesafeli satış, iptal ve iade. Satıcı kimliği `legal/seller.json` (şu an BOŞ: unvan, adres, vergi, MERSIS, telefon, KEP).
+    Kayıt formunda kabul kutusu; kabul anı ve `TERMS_VERSION` şirkete yazılır (`tenant.terms_accepted_at`, `terms_version`).
+    Ödeme penceresinde mesafeli satış ve iade bağlantıları.
+  - **Hatırlatma postaları** (`server/api/src/reminders.rs`, saatlik iş): deneme bitmeden 3 ve 1 gün, ödenen dönem bitmeden 7, 3 ve 1 gün
+    önce ve bittikten sonra bir kez (en çok 2 gün sonrasına kadar), şirketin ülke saatine göre 09–18 arasında, yöneticilere. Her posta bir kez
+    gider (`billing_notice` tablosu). Kart saklamalı abonelik açıkken gitmez. `@example.com` adreslerine hiç posta gitmez.
+  - **Bildirim postaları:** `workflow::notify` artık uygulama içi bildirimi alan kişilere posta da atar (onay bekleyen talep, talep sonucu,
+    görüşme, eğitim daveti, yeni başvuru). Kişi Profil'den kapatır (`PUT /me/preferences`, `login_account.mail_notifications`).
+  - **Şirketin kendi verisi:** `GET /tenant/export` (bütün tablolar tek JSON; özet, sır, token ve dosya içerikleri hariç) ve
+    `POST /tenant/close` (parola + şirket adı; 30 gün geri açılabilir, operatörün silmesiyle aynı yol: `platform::soft_delete`).
+    Silme günü gelen şirket için operatöre bir kez posta (`run_purge_notices`); kalıcı silme elle kalır.
+  - **Güvenlik:** Content-Security-Policy (iki site; `/api` yanıtlarına konmaz), ağ adresine göre 15 dakikada 50 hatalı giriş sınırı,
+    SIGTERM ile düzgün kapanış, tanıtım sitesinde bilinmeyen adrese gerçek 404.
+  - **İşletme:** `deploy/watch.sh` (5 dakikada bir: iki site, disk, yedek; durum değişince operatöre posta), `.github/workflows/ci.yml`
+    (web derlemesi + `cargo test --workspace`), `docs/scope.md`, `README.md`, `docs/api.md` güncellendi.
+- **Dokunulan dosyalar:** `server/api/migrations/012_notices.sql`, `server/api/src/{reminders,tenant_data,mail,accounts,billing,main,platform,workflow}.rs`,
+  `server/smoke.sh` (bölüm 21), `web/landing/{index.html,prerender.mjs,legal/,public/,src/}`, `web/shared/legal.ts`, `web/shared/locales/*.json`,
+  `web/app/src/pages/{auth,admin,profile}.tsx`, `web/app/src/{main.tsx,styles.css}`, `web/package.json`, `deploy/{Caddyfile,deploy.sh,watch.sh}`,
+  `.github/workflows/ci.yml`, `docs/`, `README.md`
+- **Komutlar:**
+  ```bash
+  bash deploy/remote.sh cargo build -p api && bash deploy/remote.sh cargo test --workspace
+  bash deploy/remote.sh bash e2e.sh all                      # yalnız beklenen 2 iyzico hatası
+  cd web && npm run build                                    # tsc + landing + ssr + prerender + app
+  ssh vuo@217.131.14.60 'cd /opt/timeart && docker compose exec -T db pg_dump -U timeart -Fc timeart > backup/before-012.dump'
+  bash deploy/deploy.sh all
+  ssh vuo@217.131.14.60 'cd /opt/timeart && docker compose restart caddy'      # Caddyfile değişti
+  ssh vuo@217.131.14.60 "(crontab -l | grep -v watch.sh; echo '*/5 * * * * /opt/timeart/watch.sh') | crontab -"
+  BASE=https://app.timeart.app bash server/smoke.sh          # ALL OK (10 dakikadan uzun sürer)
+  # paylaşım görseli: chrome --headless=new --window-size=1200,630 --screenshot=og-tr.png og-tr.html
+  ```
+- **Sonuç / doğrulama:** Birim testleri ve e2e geçti; canlıda `smoke.sh` ALL OK (yeni 3 denetim dahil). Canlıda görüldü: `/`, `/en/`,
+  `/terms`, `/en/refund` 200; bilinmeyen adres 404; `sitemap.xml`, `llms.txt`, `robots.txt`, `og-tr.png` 200; CSP başlığı iki sitede var,
+  `/api` yanıtında yok. Tarayıcıda (canlı, deneme şirketiyle): kayıt formundaki kutu, Ayarlar'daki "Veriler ve şirket hesabı" kartı,
+  Profil'deki e-posta tercihi, servis haritası (OpenStreetMap karoları CSP altında yüklendi); konsolda hata yok. GitHub Actions ilk
+  koşuda başarılı. **Denenmeyenler:** hatırlatma postasının gerçekten gitmesi (canlıda süresi yaklaşan gerçek şirket yok), bildirim
+  postası (gerçek adresli kullanıcıyla), `watch.sh` posta gönderimi (yalnız sorunsuz koşu görüldü), iyzico ödeme penceresi.
+- **Commit:** `1ac3cfb` (asıl iş), `ec94908` (EN metinde paket adı).
+
 ## Kararlar
-- Bu turda hiçbir şey değiştirilmedi; sıra kullanıcının seçimine bırakıldı.
+- Tanıtım sitesinde dil adrese göre belirlenir; tarayıcı diline göre kendiliğinden geçiş yok, yalnız öneri var (her dil kendi adresiyle dizine girsin diye).
+- Yasal metinlerde Türkçe bağlayıcı; diğer 9 dil İngilizce metni okur.
+- Kayıtta kabul sunucuda zorunlu değil, kaydediliyor: zorunlu yapmak API ile açılan şirketleri ve smoke kayıtlarını kırardı; web formu kutusuz göndermez.
+- Kalıcı silme kendiliğinden yapılmıyor (geri dönüşsüz); operatöre posta gidiyor.
+- Anlık bildirim (push) yapılmadı: uygulama mağazada değil, FCM/APNs anahtarları yok, cihazda denenemez.
+- Mobildeki 3 orta düzey `npm audit` uyarısı bırakıldı: düzeltme `--force` (kırıcı) istiyor ve uyarı derleme aracında (`minimatch`), uygulamada değil.
+- Yapay zekâ tarayıcılarına izin açık bırakıldı (eğitim amaçlılar dahil); istenirse `web/landing/public/robots.txt` içinden kapatılır.
 
 ## Açık kalanlar / sonraki adım
-- Önerilen sıra: (1) TR 2027 dönemi (asgari ücret açıklanınca), (2) sunucu dışı şifreli yedek + bir kez geri yükleme denemesi,
-  (3) yasal sayfalar ve kayıtta kabul kutusu, (4) deneme/ödeme hatırlatma postası ve dışarıdan sağlık yoklaması.
+- **`web/landing/legal/seller.json` doldurulmalı** (unvan, adres, vergi dairesi/no, MERSIS, ticaret sicil, telefon, KEP), sonra `bash deploy/deploy.sh web`.
+- Yasal metinleri hukukçu okumalı. Benim varsayımlarım: başlamış ay iade edilmez, hatalı/mükerrer tahsilat 14 günde iade; ücret değişikliği
+  30 gün, koşul değişikliği 15 gün önce duyurulur; sorumluluk son 12 ayın ücretiyle sınırlı; yurt dışı aktarım (Mailjet, Google Fonts) için KVKK md. 9 yolu.
+- DMARC kaydı: `_dmarc.timeart.app TXT "v=DMARC1; p=none; rua=mailto:info@timeart.app; fo=1"` (DNS'e erişimim yok).
+- Dışarıdan izleme servisi (`https://app.timeart.app/api/health`); sunucu dışı şifreli yedek ve geri yükleme denemesi (denetimdeki 2. madde, istenmedi).
+- TR 2027 dönemi (asgari ücret açıklanınca).
+- Kendiliğinden çekim açılırsa: yasal metinlerdeki "kendiliğinden çekim yapılmaz" cümleleri ve Caddyfile'daki politika (iyzico formu) değişmeli.
+- Verileri indirme dosyasına yüklenen dosyalar da (ZIP) eklenebilir; `/me` altında saatlik izin, zaman bankası, borç uçları hâlâ yok.
