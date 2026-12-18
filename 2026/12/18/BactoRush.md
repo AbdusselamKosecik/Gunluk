@@ -386,3 +386,80 @@ Oyun oynanabilir ama "diyagram gibi": hücreler ~40 px, besinler nokta, seviye 1
 - **Dokunulan dosyalar:** `Assets/Game/Gameplay/{Sim/ColonySim.cs,Sim/Tuning.cs,DishFx.cs,DishView.cs,GameplayBootstrap.cs}`, `Assets/Game/UI/Popups/LevelStartPopup.cs`, testler.
 - **Sonuç:** Yeni testler önce kırmızı (EditMode 5 hata, PlayMode 1 hata); düzeltme sonrası EditMode 177/177, PlayMode 97/97.
 - **Commit:** bkz. BactoRush `main` son commit (Gorev 3 inceleme duzeltmeleri).
+
+## Son inceleme düzeltmeleri (I1–I3, M1–M6) — tek dalga
+
+### Bağlam
+Bütün dal incelemesi (`.superpowers/sdd/2026-12-18-oynanis/final-review.md`) önemli 3, küçük 8 bulgu verdi. Bu tur yalnız I1, I2, I3 ve M1–M6 kapatıldı. M7 (float kayması), M8 (boş alt üçte bir) ve yeniden dengeleme bu turun dışında. `gameplay.json`'a dokunulmadı.
+
+### 1. I1: umutsuz seviye hemen "besin tükendi" ile biter
+- **Neden:** Yemek hedefe yetmediğinde oyuncu saatin dolmasını bekliyordu. Spec "besin tükenip hedef ulaşılamaz olursa" diyor.
+- **Ne yapıldı:** `ColonySim` §7'ye şu koşul eklendi: `_remaining.Count == 0 || MostCellsReachable() < TargetCells` ise `Starved`.
+  - Sınır: `canlı + floor((Σ kalan besin değeri + Σ(kütle − startMass)) / (bölünme eşiği − startMass))`.
+  - Neden doğru: yemek bu toplamı değiştirmez. Her bölünme en az `eşik − startMass` harcar. Ölüm ve tavan yalnız azaltır. Eşik, split geliştirmesinden sonraki eşiktir.
+  - Tavan sınıra katılmadı. Yuvarlama payı 1e-4. Tahsis yok.
+- **Testler:**
+  - Önce kırmızıydı: tek hücre, hedef 5, küçük besin → ilk adımda Starved; split 100 ile sınır düşer.
+  - Tam sınırdaki seviye kaybedilmez ve kazanılır.
+  - Eski fikstürlere "kiler" besini eklendi: uzak `Far` 100 değerinde; PlayMode'da `GameplayTestKit.WithPantry`.
+- **Kanıt:** Geçici bir ölçüm testi botların 1–150'deki seviye seviye W/L dizisini, kayıp sebeplerini ve sürelerini yazdı. Önce ve sonra dosyaları bayt bayt aynı çıktı:
+  - yetkin bot her zorlukta 150/150, 500/1000/2565 hepsi;
+  - zayıf bot 97 / 54 / 73, Kolay 76–150'de 50/75, ilk beşte 4/5.
+  - Bu ayarla kural hiçbir bot koşusunda tetiklenmiyor.
+
+### 2. M1–M4: görünüm ve denetleyici
+- **M1:** Bitiş anının gövdesi `StartEnd` metoduna taşındı. `Update` içinde: `Ended && _endLeft < 0 && !_finished && !_quitting` ise `StartEnd` çağrılır. Böylece Won olayı bir işleyicide düşse bile seviye biter.
+- **M2:** `DishView.RallyGrace` (0,25 s) eklendi: aynı anda inen ikinci parmak ikinci çağrı hakkını harcamaz.
+- **M3:** Hücre `Digest/digestSeconds` oranıyla çiğner (ağız ölçeği ve ±%5 gövde); tahsis yok.
+- **M4:** Core'a `ClockFormat` (m:ss) eklendi. HUD `Split`, başlat penceresi `Format` kullanır. `goal.time` tr'de "Süre {0}", en'de "Time {0}".
+- **Testler:**
+  - `Gameplay_TwoFingersAtOnce_DuringGrowth_SpendOneCharge`
+  - `Gameplay_WonEventSwallowedByThrowingHandler_StillFinishesOnce`
+  - `Gameplay_DigestingCell_Chews_ThenStops`
+  - Üçü de düzeltmeler `sed` ile geçici olarak kapatılınca kırmızıydı: 3 ≠ 2, zaman aşımı, 0.0.
+  - Ayrıca `FormatsTests.Clock` ve güncellenmiş başlat penceresi testi.
+
+### 3. M5, I3/M6, I2: kanıt ve belgeler
+- **M5:** `Balance_CompetentBot_WinsEveryLevel_151to400_AtTheShellsDifficulty` eklendi: 250/250 kazanıldı.
+- **M6:** `BalanceTests` mesajları artık ölçülen değeri, izin verilen aralığı ve çevrilecek ayarı söylüyor. Yönler task-3 raporundan alındı ve kodla doğrulandı (ör. `timeLimit` kazanılan seviyenin süresini değiştirmez).
+- **XML belgeleri:** `Tuning.cs` içindeki her alana eklendi.
+- **I3:** `docs/gelistirme-notlari.md` → "Oynanış ayarları (gameplay.json)" bölümü:
+  - her alan için tablo;
+  - ölçümler ve ince paylar (Kolay 25,4/25 s; zayıf bot Kolay 50/52; ilk beş 4/4; Zor kayıp 77/75);
+  - ayar değiştirme tarifi;
+  - "kazanılabilir = test kanıtı" cümlesi.
+  - README'den buraya bağlantı verildi.
+- **I2:** Spec'e "Kurallar (yapıldığı gibi)" bölümü eklendi: adım sırası, yeni kurallar ve alanları, umutsuz seviye, olay teslimi, botlar, ölçütler, boyutlar. Eski 4 cümlenin üstü çizildi ve yeni bölüme yönlendirildi.
+
+### Dokunulan dosyalar
+`Assets/Game/Gameplay/{Sim/ColonySim.cs,Sim/Tuning.cs,DishView.cs,EntityPool.cs,GameplayController.cs,GameplayHud.cs}`, `Assets/Game/Core/Formats.cs`, `Assets/Game/UI/Popups/LevelStartPopup.cs`, `Assets/Game/Resources/i18n/{tr,en}.json`, `Assets/Tests/EditMode/{FormatsTests.cs,Sim/BalanceTests.cs,Sim/ColonySimTests.cs}`, `Assets/Tests/PlayMode/{GameplayTests.cs,GameplayFeelTests.cs}`, `README.md`, `docs/gelistirme-notlari.md`, `docs/superpowers/specs/2026-12-18-oynanis-design.md`, `Screenshots/**`.
+
+### Komutlar
+```bash
+unity close "X:/GitHub/Abdusselam/BactoRush"
+unity test "X:/GitHub/Abdusselam/BactoRush" --mode EditMode -o test-results-edit.xml
+unity test "X:/GitHub/Abdusselam/BactoRush" --mode PlayMode -o test-results-play.xml   # iki kez üst üste
+unity open X:/GitHub/Abdusselam/BactoRush
+unity command script eval --project-path X:/GitHub/Abdusselam/BactoRush 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+git checkout -- "Assets/Game/Art/Fonts"
+```
+
+### Sonuç
+- EditMode 182/182.
+- PlayMode 100/100, iki kez üst üste.
+- Ekran görüntüleri yenilendi (162 dosya, yeni dosya yok). Başlat penceresi "Süre 0:43" / "Time 0:43" gösteriyor.
+- Rapor: `.superpowers/sdd/2026-12-18-oynanis/final-fix-report.md` (bu klasör git dışında).
+
+### Commit
+- `4ee8df8`: Son inceleme duzeltmeleri (kod ve testler)
+- `9cb03d1`: Belgeler ve ekran görüntüleri
+
+### Kararlar
+- Umutsuz seviye sınırı iyimser tutuldu ve tavan sınıra katılmadı.
+- Won'u düşürmek için işleyici sırasını değiştirmek yerine, aynı adımın `Divided` olayında hata fırlatıldı.
+- `ClockFormat` Core'a kondu, çünkü kabuk (başlat penceresi) Gameplay derlemesine başvuramaz.
+
+### Açık kalanlar
+- Çiğneme animasyonunu hareket halinde sahibi görmeli.
+- Zor'da zayıf botun kayıp payı ince (77, sınır 75).
+- M7 ve M8 bu turda ele alınmadı.
