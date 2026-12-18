@@ -147,3 +147,23 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
 - **Sonuç / doğrulama:** EditMode ve PlayMode hatasız; 9 mağaza testi + 2 yeni Home testi (RED görüldü: değişiklikler geri alınınca ikisi de düştü). Ekran görüntüleri 10–14 (tr+en); bakış turunda ATP tutarı/bozuk para çakışması, reklamsız satır boşlukları ve sonsuz-kalp simgesi düzeltildi.
 - **Kararlar:** Teklif ve reklamsız da onay penceresinden geçer (tek satın alma yolu). "Eklendi" geri bildirimi sahne düzeyinde toast.
 - **Commit:** `85ae8ed` — Gorev 6 inceleme duzeltmeleri; `76da2fd` — Magaza
+
+### 8. Sıralama ve Lab (Görev 8)
+- **Neden:** Son iki sekme yer tutucuydu. Sıralamada 1000+ satırlık listenin bellek/akıcılık sorunu çözülmeliydi (geri dönüşümlü liste); Lab'da config'teki 4 geliştirme oynanabilir olmalıydı.
+- **Ne yapıldı:**
+  - `RecyclingList` (`Bind(count, bindRow)`, `Rebind()`, `ScrollToIndex`, `RowObjectCount`, `VisibleRows`): içerik yüksekliği tam liste kadar, satır nesnesi = görünür satır + tampon (en çok 20); satır i hep `i % havuz` yuvasında, kaydırınca sadece giren satır yeniden bağlanır. `SegmentedControl` (`Selected`, `Changed`, `Select(index, notify, instant)`; kayan cyan tutamaç).
+  - `LeaderboardScreen`: Arkadaşlar/Oyuncular, Oyuncular altında Dünya/Türkiye; `LeaderboardRow` (madalya 1–3, avatar `BacteriaView` animasyonsuz, ad, "Seviye" başlığı altında seviye); oyuncunun lime satırı listenin altında sabit (Arkadaşlar'da gizli, tek satır zaten listede); Arkadaşlar'da davet düğmesi = "Yakında" toast'ı. Sekme açılınca ve `Session.Changed`'de yenilenir.
+  - `LabScreen` + `UpgradeCard`: başlık + virüs bakiyesi, 4 kart (simge, ad, açıklama, `maxLevel` kadar nokta, ATP+virüs maliyetli düğme; yetmezse gri/devre dışı, son seviyede "MAKS"), başarılı yükseltmede nokta "pop" animasyonu.
+  - Sprite'lar (`SpriteFactory`): `medal_1..3`, `icon_up_speed/size/split/shield`, `dot_on/off`. Genel yedek simge `icon_star`. `WidgetKit.TitleBanner` ve `WidgetKit.Segmented` eklendi. `UiBuilder`'daki yer tutucu ekran kodu silindi (artık dört sekme de gerçek).
+  - 12 yeni anahtar (tr+en): `leaderboard.*`, `common.comingSoon`, `lab.*`.
+- **Dokunulan dosyalar:** `Assets/Game/UI/{Leaderboard,Lab}/*.cs`, `Assets/Game/Editor/Builders/{LeaderboardScreen,LabScreen}Builder.cs`, `WidgetKit.cs`, `SpriteFactory.cs`, `UiBuilder.cs`, `ScreenshotTour.cs`, `i18n/{tr,en}.json`, `Assets/Tests/PlayMode/{LeaderboardTests,LabTests}.cs`
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode -o test-results-play.xml
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode
+  unity open ...; unity command script eval ... 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  ```
+- **Sonuç / doğrulama:** EditMode 86/86, PlayMode 38/38 (11 yeni). Turda 4 yeni durak (15–18) + 03/04 artık gerçek ekranlar; 1080x2400'de de taşma yok (geçici çekim, commit edilmedi). Bakış turunda: `Select(instant)` bildirim atmıyordu (Arkadaşlar durağı Dünya listesini gösteriyordu) → düzeltildi; "1000+" kenara yapışıyordu; liste alt kenarı sabit satıra çok yakındı; Lab maliyet satırında ATP simgesi rakama biniyordu; başlık altı boşluk.
+- **Kararlar:** Satır avatarları animasyonsuz (geri dönüşümde yeniden kurulum ucuz kalsın); `FakeLeaderboardService` önbelleği gerekmedi (satır başına tek `GetEntry`, ~1000 adımlık tarama). Tour'da `ResetTourEconomy` ile her dil turu yeni oyuncu ekonomisinden başlar.
+- **Commit:** `9796cb3` — Siralama ve Lab
