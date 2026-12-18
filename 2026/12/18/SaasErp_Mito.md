@@ -35,3 +35,11 @@
   `mito-api-dev` ve `mito-spa-dev` imajları var.
 - Ana ERP'de 15 Kasım'dan beri olup Mito'da aynı başlıkla bulunmayan 71 commit var (restoran, saha satış, mobil depo, e-fatura...). Taşınmadı, karar bekliyor.
 - Sayaç ağ geçidi yalnız Mito'da; ana ERP'de (`Saas_erp`) yok.
+
+### 3. Docker imajları 1.0.2.2
+- **Sızıntı:** `mito-api-dev:1.0.2.1` içinde yerel `appsettings.Development.json` (dolu şifre alanlarıyla) vardı. `.dockerignore` düzeltildi (`492d9ef2`).
+  Şifrelerin değişmesi ve eski etiketin silinmesi kullanıcıda.
+- API imajına `curl` eklendi (`bbebccd3`); yoktu, sağlık kontrolü hep "unhealthy" dönüyordu.
+- İmajlar `git archive HEAD src` ile çıkarılan temiz kopyadan derlendi, `tekbirsoft/mito-{api,spa}-dev:1.0.2.2` ve `latest` olarak yayınlandı. Deploy tetiklenmedi.
+- **Doğrulama:** 1.0.2.1 veritabanı (241 migration) → 1.0.2.2 (258). Üç imaj birlikte: cihaz paketi → `vuo-devices` → SPA nginx → API → 42 adet.
+- Adımlar: `docs/runbooks/mito-1.0.2.2-ve-cihaz-sunucusu.md`
