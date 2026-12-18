@@ -167,3 +167,28 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
 - **Sonuç / doğrulama:** EditMode 86/86, PlayMode 38/38 (11 yeni). Turda 4 yeni durak (15–18) + 03/04 artık gerçek ekranlar; 1080x2400'de de taşma yok (geçici çekim, commit edilmedi). Bakış turunda: `Select(instant)` bildirim atmıyordu (Arkadaşlar durağı Dünya listesini gösteriyordu) → düzeltildi; "1000+" kenara yapışıyordu; liste alt kenarı sabit satıra çok yakındı; Lab maliyet satırında ATP simgesi rakama biniyordu; başlık altı boşluk.
 - **Kararlar:** Satır avatarları animasyonsuz (geri dönüşümde yeniden kurulum ucuz kalsın); `FakeLeaderboardService` önbelleği gerekmedi (satır başına tek `GetEntry`, ~1000 adımlık tarama). Tour'da `ResetTourEconomy` ile her dil turu yeni oyuncu ekonomisinden başlar.
 - **Commit:** `9796cb3` — Siralama ve Lab
+
+## Görev 9 — Ayarlar, Dil, Profil, Etkinlik pencereleri
+
+### Bağlam
+Kabuğun son üç penceresi eksikti: üst çubuktaki avatar/çark düğmeleri ve Ana Sayfa etkinlik rozeti henüz bir şey açmıyordu.
+
+### Yapılanlar
+- **Ne:** `SettingsPopup` (ses/müzik/titreşim anahtarları `Session.SetSettings`, Destek -> "Yakında" toast, Dil satırı -> `LanguagePopup`, Bilgi paneli `Application.productName`/`version`), `LanguagePopup`+`LanguageRow` (her dil kendi adıyla, `App.I.SetLanguage`), `ProfilePopup` (TMP giriş alanı 16 sınır, 3x3 avatar, Kaydet yalnız geçerli ad 3-16 ve değişiklik varsa), `MilestoneEventPopup`+`MilestoneStepRow` (ilerleme çubuğu, `RewardChip`, Topla/kilit/tik, süre bitince kapanır).
+- **Neden:** kabuk ekranlarını tamamlamak; dil değişince açık her şey anında güncellensin.
+- **Dosyalar:** `Assets/Game/UI/Popups/*`, `Assets/Game/Editor/Builders/{Settings,Language,Profile,MilestoneEvent}PopupBuilder.cs`, `WidgetKit.ProgressBarWidget`, `SpriteFactory` (8 simge + `frame`), `TopBar.cs`, `HomeScreen.cs`, `CountdownLabel.cs` (LanguageChanged'de yeniden yazar), `tr/en.json` (18 anahtar), `ScreenshotTour.cs` (4 durak), `Assets/Tests/PlayMode/PopupTests.cs`.
+- **Komutlar:**
+  ```bash
+  unity run . -- -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll
+  unity test . --mode EditMode ; unity test . --mode PlayMode
+  unity command script eval ... 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  ```
+- **Sonuç:** EditMode 86/86, PlayMode 48/48. Görsel turlar: ilerleme çubuğu rayı koyulaştırıldı, dil penceresi 640->540.
+- **Commit:** `2c93a27`
+
+### Kararlar
+- Turda durum doğrudan bellek içi oturumda hazırlandı (seviye ilerlemesi ekran görüntülerini bozmasın diye); `ResetTourEconomy` etkinlik/ayar/ad-avatar sıfırlar.
+- `TMP_InputField.text` kodla atanınca 16 sınırını uygulamıyor; 17+ karakter için Kaydet kapalı.
+
+### Açık kalanlar
+- Gerçek cihazda klavyeyle yazma denenmedi.
