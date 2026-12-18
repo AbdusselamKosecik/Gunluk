@@ -27,3 +27,20 @@ Boş repo (yalnızca docs + .gitignore). Hedef: kabuk ekranlar planının Görev
 
 ## Açık kalanlar / sonraki adım
 - Şablon artıkları (Welcome, iet-framework, SampleScene) duruyor; Görev 2'den devam.
+
+---
+
+# Görev 2 — Çekirdek temel (dil, biçimler, config, kayıt)
+
+## Yapılanlar
+
+### 2. Core katmanı
+- **Neden:** Görev 3 oyun kuralları bu imzaların üstüne kurulacak.
+- **Ne yapıldı:** `ILocalizer/JsonLocalizer/LanguagePicker`, `CountdownFormat/DurationFormat/NumberFormat` (U+00A0 ayraç, 10 000 ve üstü), `GameConfig` (varsayılan değer yok; geçersiz JSON veya null dizi → `ArgumentException`), `PlayerState` (Newtonsoft, bozuk → null), `IClock/ISaveStore/PlayerPrefsSaveStore` (anahtar `bactorush.save.v1`). Core asmdef'e `overrideReferences` + `Newtonsoft.Json.dll` eklendi. En küçük `config.json`, `i18n/tr.json`, `en.json` (yalnız unit.* anahtarları).
+- **Dokunulan dosyalar:** `Assets/Game/Core/*.cs`, `Assets/Game/Resources/**`, `Assets/Tests/EditMode/{Localization,Formats,Config,PlayerState}Tests.cs`
+- **Komutlar:** `unity close <proje>` ; `unity test <proje> --mode EditMode`
+- **Sonuç / doğrulama:** EditMode 20/20 geçti; PlayMode 0 test. Test-önce sırası uygulanmadı (kod ve test birlikte yazıldı).
+- **Commit:** `03676cd` — Cekirdek temel: dil, bicimler, config, oyuncu kaydi ve testleri
+
+## Açık kalanlar / sonraki adım
+- Görev 3: oyun kuralları; config ve i18n içeriği sonraki görevlerde dolacak.
