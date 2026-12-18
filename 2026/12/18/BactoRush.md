@@ -192,3 +192,29 @@ Kabuğun son üç penceresi eksikti: üst çubuktaki avatar/çark düğmeleri ve
 
 ### Açık kalanlar
 - Gerçek cihazda klavyeyle yazma denenmedi.
+
+## Görev 10 — Stres turu, iki dil × iki oran, son cila
+
+### Bağlam
+Son görev: her ekranın iki dilde, 1080×1920 ve 1080×2400'de, uç değerlerle (ad `WWWWWWWWWWWWWWWW`, ATP 9 999 999, seviye 2565, virüs 999) taşmadığını kanıtlamak ve cilalamak; README.
+
+### Yapılanlar
+- **Ne:** Tur durakları `Assets/Game/UI/Dev/ShellTour.cs`'e taşındı (yalnız Editor; PlayMode testleri Editor derlemesini göremediği için). Her dil geçişi ilk geçişin oyuncu anlık görüntüsünden başlar; `Stress` bayrağı her duraktan önce/sonra uç değerleri basar. 1080×2400'de `SafeArea.Simulated` ile çentik (110 px) ve ev çubuğu (60 px) taklit edilir. `ScreenshotTour.CaptureAll()` → tr/en × 2 oran + `Screenshots/stress/<WxH>` (132 PNG, ~3 dk). `StressTests` (4 test, her biri 22 durak): görünür her `TMP_Text` için `isTextOverflowing == false` ve metin Canvas içinde.
+- **Neden:** taşma/kesilme/çentik kanıtı; tr ve en aynı durumu göstersin.
+- **RED:** ilk koşuda yanlış pozitifler (yan sayfalar ekran dışında; mağaza kartı viewport dışında) → test görünürlük ve tüm kırpıcı ataları hesaba katacak şekilde düzeltildi. Gerçek taşma çıkmadı (auto-size); sorunlar gözle bulundu.
+- **Düzeltmeler:** üst çubuk ATP alanı genişledi (9 999 999 okunur); Ayarlar Dil satırında etiket/değer çakışması; profil ad alanı 16 W sığdırır (52→40 pt); sonsuz can simgesi büyüdü (`InfinityBold`); mağaza/lab/sıralama durakları varsayılan durumda açılır. Reklamsız metinleri ve `upgrade.size.desc` yeniden yazıldı, `store.confirm.price` silindi, satın alma başarısızsa `store.failed` bildirimi; `RewardChip.OnDestroy`; builder yer tutucu metinleri "—"; `GameSession.MinNameLength/MaxNameLength`.
+- **Mantık hatası:** `outbreak` bekleme süresi 0 olduğu için pencere biter bitmez yeni döngü aktif oluyordu; süresi bitmiş Topla tıklaması pencereyi kapatmıyordu. Popup açıldığı döngüyü hatırlar, döngü değişince kapanır (test: `Milestone_ClaimAfterWindowEnd_GrantsNothing_AndCloses`).
+- **Dosyalar:** `Assets/Game/UI/Dev/ShellTour.cs`, `Assets/Tests/PlayMode/StressTests.cs`, `ScreenshotTour.cs`, `UiBuilder.cs`, `SpriteFactory.cs`, `Builders/*.cs`, `SafeArea.cs`, `App.cs`, `MilestoneEventPopup.cs`, `ProfilePopup.cs`, `PurchaseConfirmPopup.cs`, `RewardChip.cs`, `GameSession.cs`, `tr/en.json`, `README.md`, tüm ekran görüntüleri.
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode --filter StressTests
+  unity command script eval --project-path X:/GitHub/Abdusselam/BactoRush 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode ; ... --mode PlayMode
+  ```
+- **Sonuç:** EditMode 86/86, PlayMode 54/54 (3 tam koşudan birinde eski `Settings_Language_...` testi zamanlama yüzünden bir kez düştü).
+- **Commit:** `b8446d8` — Stres turu ve son cila
+
+### Açık kalanlar
+- 1080×2400'de pencereler 1920 boyutunda kalıyor (boşluklu); Lab kart açıklamaları ve sıralamadaki uzun ad küçük punto.
+- Animasyonlar cihazda gözle denenmedi; `Settings_Language_...` testi sabit bekleme yerine "kapanana dek bekle" olmalı.
