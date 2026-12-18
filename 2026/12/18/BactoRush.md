@@ -218,3 +218,36 @@ Son görev: her ekranın iki dilde, 1080×1920 ve 1080×2400'de, uç değerlerle
 ### Açık kalanlar
 - 1080×2400'de pencereler 1920 boyutunda kalıyor (boşluklu); Lab kart açıklamaları ve sıralamadaki uzun ad küçük punto.
 - Animasyonlar cihazda gözle denenmedi; `Settings_Language_...` testi sabit bekleme yerine "kapanana dek bekle" olmalı.
+
+## Son inceleme düzeltme turu (F1–F6, T1–T3, M1–M4)
+
+### Bağlam
+`b8446d8` üzerinde bütün dal incelemesi ve Görev 10 incelemesinden tek bir bulgu listesi çıktı
+(`.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-findings.md`). Hepsi tek geçişte düzeltildi.
+Tam rapor: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-report.md`.
+
+### Yapılanlar
+- **F1 yarım seviye = kayıp:** `PlayerState.levelInProgress`; `BeginLevel` işaretleyip hemen kaydeder, `FinishLevel`/`AbandonLevel` temizler; işaretli kayıtla açılan `GameSession` kayıp kuralını (`ApplyLoss`: sınırsız can yoksa bir can) uygular, işareti silip kaydeder. **Neden:** uygulamayı kapatmak cezasız kaçıştı.
+- **F5 bozuk kayıt:** `FromJsonOrNull` her istisnada null; `Sanitise(maxHearts)` null öğeleri atar, sayıları sınırlar (seviye ≥1, ATP/virüs ≥0, can 0..max, avatar 0..8, zamanlar ≥0).
+- **F3 / F2 dil:** varsayılan ad `profile.defaultName` + 4 rakam (`NewPlayer(config, prefix)`, `GameSession(..., prefix)`); her dil dosyası `lang.self` ve `lang.system` taşır, `lang.tr/lang.en` silindi; `ILocalizer.TFor(dil, anahtar)` (adı `T(dil, anahtar)` değil: `T(key, tekArg)` çağrılarını yutardı); `LanguagePicker`: kayıtlı → `lang.system` eşleşmesi → en → ilk. App önce dili, sonra oturumu kurar. README "Yeni dil ekleme" = tek dosya.
+- **F6 derlemeler:** `Assets/Game/GameplayApi` (`BactoRush.Gameplay.Api`, yalnız Core) içinde `GameplayLauncher` (`Entered`/`Left` olayları; App dinler); `Assets/Game/Gameplay` (`BactoRush.Gameplay`) içinde yer tutucu. Dosyalar `.meta` ile `git mv`. `LevelRequest.Upgrades` kopya. Sahne kurucu `BactoRush.Editor`'da kaldı (döngü olmasın diye).
+- **F4 geri tuşu:** `App.Update` → `Keyboard.current.escapeKey` → `App.HandleBack()`: en üstteki pencere, yoksa Ana Sayfa, Ana Sayfa'da ve oyunda hiçbir şey.
+- **M1–M4, T3:** biçim hatasında ham metin; süresi biten teklif onay penceresini de kapatır ve `Buy` yeniden denetler; 60 fps + vSync 0; üst çubukta "—"; `SafeArea.Simulated` yalnız Editor'de, `ConfigureForTests/ResetForTests` `UNITY_EDITOR || UNITY_INCLUDE_TESTS` içinde.
+- **T2:** `Tests/PlayMode/Wait.cs` (`Wait.Until(koşul, açıklama, 10 s)`); sabit beklemeler kaldırıldı.
+- **T1:** stres denetimi: durak başına ≥3 metin, öz-testler (taşma, ekran dışı, küçük yazı, uzun ad), park sekmeleri `ShellController.IsOnParkedPage` ile atlanır, maske yalnız kaydırma listesinde mazeret, input taşması, ≥20 px, 2400'de SafeArea. Gerçek yerleşim sorunu çıkmadı; tur yeniden çekildi.
+- **Dokunulan dosyalar:** `Assets/Game/Core/{PlayerState,GameSession,Localization,Services}.cs`, `Assets/Game/UI/{App,Popup,PopupManager,ShellController}.cs`, `UI/Common/{LocalizedText,SafeArea}.cs`, `UI/Popups/{LanguageRow,SettingsPopup,OfferPopup,PurchaseConfirmPopup}.cs`, `GameplayApi/*`, `Gameplay/*`, asmdef'ler, `Editor/UiBuilder.cs`, `Builders/{Language,Settings}PopupBuilder.cs`, `i18n/*.json`, testler, yeniden üretilen prefab/sahneler, `Screenshots/**`, `README.md`.
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.BuildUI
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode -o test-results-play.xml
+  unity open ... ; unity command script eval ... 'BactoRush.Editor.ScreenshotTour.CaptureAll()' ; unity close ...
+  ```
+- **Sonuç:** EditMode 103/103; PlayMode üç ardışık koşu 63/63, 63/63, 63/63 (ilk dizide bir koşu Unity açılışta çöktüğü için dizi yeniden koşuldu).
+- **Commit:** `967d394` — kod düzeltmeleri; `c359ae3` — stres testi ve ekran görüntüleri.
+
+### Kararlar
+- `TFor` adı; sahne kurucu Editor derlemesinde; F1 işaretini kaydetmek `Changed` olayı tetiklemez.
+
+### Açık kalanlar
+- Kapsamlı yeniden inceleme (tek tur) bekleniyor. Unity bir kez test başlangıcında (render pipeline InitializeOnLoad) çöktü; testlerle ilgisiz.
