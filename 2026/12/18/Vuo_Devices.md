@@ -50,3 +50,7 @@ Kullanıcı "kurulsuz yap" dedi; yukarıdaki "ERP parçası için kurul" maddesi
 
 ### Açık kalanlar
 - ERP'de anahtar açıp sahadaki servise girmek; gerçek cihaz `/logs` örneği; MQTT tenant ayrımı; Windows zip ve Docker Hub yayını.
+
+### v0.3.0 yayını
+- GitHub Release `v0.3.0` (`Vuo_Devices-0.3.0-553d063-win-x64.zip`, `bash windows/paketle.sh`), Docker Hub `tekbirsoft/vuo-devices:0.3.0-553d063` ve `latest`.
+- Yayından önce ikisi de denendi: exe derleyicisiz ortamda açıldı, paket sayıldı, HTTPS çalıştı. `kur.ps1` çalıştırılmadı.

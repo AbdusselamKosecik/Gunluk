@@ -25,3 +25,13 @@
 - `dev`'de 25 entegrasyon testi (stok, örme/dokuma, sipariş, finans) temiz kopyada da kırık. `ModulePaymentConcurrencyTests` kararsız.
 - `api-errors.test.ts`: hata kodu listesi güncel değil (`production.device.duplicate_*`, `custom_fields.invalid_value`).
 - MQTT: kullanıcı adı boşsa broker herkese açık, `MqttHub` tenant ayırmıyor.
+
+### 2. Cihaz çakışma hatası düzeltmesi (ana ERP'den)
+- Saas_erp `96cc8cca` yama olarak taşındı (`git format-patch` + `git apply --3way`), `node scripts/extract-api-errors.mjs --write` çalıştırıldı.
+  Yukarıdaki "`api-errors.test.ts`" maddesi kapandı. **Commit:** `f16e6e8e`
+
+### Yayın durumu
+- `mito-dev.vuo.app` 404: sunucuda route tanımlı değil görünüyor (`docs/runbooks/customer-dev-environment.md` §4-5 kurulumu). Docker Hub'da
+  `mito-api-dev` ve `mito-spa-dev` imajları var.
+- Ana ERP'de 15 Kasım'dan beri olup Mito'da aynı başlıkla bulunmayan 71 commit var (restoran, saha satış, mobil depo, e-fatura...). Taşınmadı, karar bekliyor.
+- Sayaç ağ geçidi yalnız Mito'da; ana ERP'de (`Saas_erp`) yok.
