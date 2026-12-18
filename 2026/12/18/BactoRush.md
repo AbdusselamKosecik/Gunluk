@@ -102,3 +102,17 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
 - **Ne yapıldı:** `GameSession.ClaimStep` pencere etkin değilse false; `GetClaimableCount` 0. Önce 2 test yazıldı (RED 79/81), sonra düzeltme (GREEN 81/81).
 - **Dosyalar:** `Assets/Game/Core/GameSession.cs`, `Assets/Tests/EditMode/EventTests.cs`
 - **Commit:** `14d7752`
+
+### 5. Görsel temel ve kabuk (Görev 5)
+- **Neden:** Tüm ekranların üzerine kurulacağı görsel dil (sprite'lar, tema, ortak bileşenler) ve gezinme kabuğu.
+- **Ne yapıldı:** SDF ile kodla çizilen 32 sprite (`SpriteFactory`), petri kabı paleti (`Theme`: teal→mor zemin, lime/cyan/amber/coral yüzey + koyu alt dudak, mürekkep kontur), `App` (test için `ConfigureForTests`/`ResetForTests`), kayan 4 sayfa + kaydırma (`ShellController`), üst bar (avatar, can DOLU/geri sayım/∞, ATP, virüs, çark), alt menü (seçili sekme yükselir, adı görünür), popup yöneticisi (karartma + ölçekli giriş), 9 bakteri avatarı (3 şekil × 9 renk, nefes/kirpik/göz kırpma). `UiBuilder` sahneyi ve 4 yer tutucu ekranı koddan kurar; `ScreenshotTour` tr/en 1080×1920 çeker. Şablon artıkları silindi.
+- **Dosyalar:** `Assets/Game/Editor/{SpriteFactory,UiBuilder,ScreenshotTour}.cs`, `Assets/Game/UI/**`, `Assets/Game/Scenes/Main.unity`, `Assets/Game/Prefabs/Screens/*`, `Assets/Tests/{EditMode/UiRulesTests,PlayMode/ShellSmokeTests}.cs`, `Screenshots/{tr,en}/1080x1920/*`
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll
+  unity command script eval --project-path X:/GitHub/Abdusselam/BactoRush --caller plugin --skill unity-cli 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode   # 84/84
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode   # 4/4
+  ```
+- **Sonuç:** 3 görünüm turu (arka plan şeridi, taşan çark, ince kirpikler düzeltildi). Ayrıntı: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/task-5-report.md`.
+- **Commit:** `2eb732f`
