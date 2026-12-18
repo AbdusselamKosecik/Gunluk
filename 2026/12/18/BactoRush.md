@@ -44,3 +44,20 @@ Boş repo (yalnızca docs + .gitignore). Hedef: kabuk ekranlar planının Görev
 
 ## Açık kalanlar / sonraki adım
 - Görev 3: oyun kuralları; config ve i18n içeriği sonraki görevlerde dolacak.
+
+---
+
+# Görev 3 — Çekirdek kurallar (GameSession, etkinlik takvimi, sahte servisler)
+
+## Yapılanlar
+
+### 3. Oyun kuralları
+- **Neden:** UI görevleri bu API'yi birebir çağıracak; sayılar yalnız config'ten okunur.
+- **Ne yapıldı:** Önce 31 test yazıldı (derleme hatasıyla RED), sonra `EventSchedule` (2026-01-01Z'den dönemler, dönem = süre+bekleme, ilk süre etkin), `GameSession` (can yenilenmesi, seviye, etkinlik, ekonomi, profil, ayar; her değişiklik `Changed` + kayıt), `FakeStoreService`, `FakeLeaderboardService`, `LeaderboardFormat`. Kararlar: `GetHearts()` sessiz normalleştirir (Changed/kayıt yok); saat geri giderse sayaç en fazla bir aralığa kırpılır; sahte oyuncular seviye >= 500, en üst 2500–2700, avatar 0..8; Country ayrı 300 kişilik liste; BeginLevel can harcamaz, yalnız `FinishLevel(false)`; oyuncu eşitlikte sahtelerin arkasına girer; kapanmış (bekleme) dönemde de aynı dönem numarası olduğundan toplanmamış basamak alınabilir.
+- **Dokunulan dosyalar:** `Assets/Game/Core/{EventSchedule,GameSession,Services}.cs`, `Assets/Tests/EditMode/{Hearts,Level,Event,Economy,Leaderboard}Tests.cs`, `TestSupport.cs` (FakeClock, MemorySaveStore, TestConfig)
+- **Komutlar:** `unity close ...; unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode` (ve PlayMode)
+- **Sonuç / doğrulama:** EditMode 60/60 geçti, PlayMode hatasız.
+- **Commit:** `8f99926` — Cekirdek kurallar: GameSession, etkinlik takvimi, sahte magaza ve lider tablosu servisleri
+
+## Açık kalanlar / sonraki adım
+- UI görevleri bu API'yi kullanacak.
