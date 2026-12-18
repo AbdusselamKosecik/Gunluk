@@ -116,3 +116,25 @@ Görev 3 sonunda config ve i18n yalnız `unit.*` ve tek örnek kayıtlarla duruy
   ```
 - **Sonuç:** 3 görünüm turu (arka plan şeridi, taşan çark, ince kirpikler düzeltildi). Ayrıntı: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/task-5-report.md`.
 - **Commit:** `2eb732f`
+
+### 5b. Görev 5 inceleme düzeltmeleri
+- **Neden:** Görev 5 incelemesi beş kusur buldu (avatar her Changed'de yeniden kuruluyordu, geri sayım özyinelemesi, pencereler SafeArea dışında, tur durakları siliniyordu, lockAfterClick testi yoktu).
+- **Ne yapıldı:** `BacteriaView.SetAvatar` aynı id'de erken döner; `CountdownLabel.SetTarget` onExpired'i hiç çağırmaz (süresi geçmişse sonraki Update'te bir kez); `PopupLayer` SafeArea altında, karartma 3000 px taşar; tur durakları bir kez `RegisterStops()`'tan kurulur; `UiBuilder.AddToBuildSettings` diğer sahneleri korur; `PopupManager.Show` bileşen eksikse açık hata verir.
+- **Dokunulan dosyalar:** `Assets/Game/UI/Common/{BacteriaView,CountdownLabel}.cs`, `Assets/Game/UI/PopupManager.cs`, `Assets/Game/Editor/{UiBuilder,ScreenshotTour}.cs`, `Assets/Tests/PlayMode/ShellFixTests.cs`, `Assets/Tests/EditMode/UiRulesTests.cs`
+- **Sonuç:** RED: avatar ve geri sayım testleri kırmızı; GREEN: EditMode 85/85, PlayMode 8/8.
+- **Commit:** `ae87599` — Gorev 5 inceleme duzeltmeleri
+
+### 6. Ana Sayfa ve seviye akışı (Görev 6)
+- **Neden:** Oyunun yüzü olan Ana Sayfa ve başlat → oyun → sonuç akışı.
+- **Ne yapıldı:** Petri kabı (cam kenar, agar, yüzen besinler, parıltı, seviyeyle büyüyen bakteri), etkinlik rozetleri (aktif pencereler + reklamsız, geri sayım, bildirim sayısı, süre bitince gizlenir), zorluğa göre renkli büyük başlat butonu; LevelStartPopup (can yoksa Oyna kapalı + geri sayım + Mağaza), ResultPopup; Gameplay sahnesi additive yüklenir, kabuk tuvali gizlenir. `LevelFlow` (statik) BeginLevel/FinishLevel'ı tek kez çağırır; oynanış yalnız `GameplayLauncher.Current/Finish` görür. Rozet tıklamaları `HomeScreen.RouteBadge` → `BadgeClicked(kind, def)`.
+- **Dokunulan dosyalar:** `Assets/Game/UI/{Home,Popups,Gameplay}/*.cs`, `Assets/Game/Editor/Builders/*.cs`, `SpriteFactory.cs` (13 yeni sprite), `Theme.cs`, `App.cs`, tr/en json, `Gameplay.unity`, prefab'lar, `Assets/Tests/PlayMode/HomeFlowTests.cs`, `.gitignore`
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.RegenerateAll
+  unity command script eval --project-path X:/GitHub/Abdusselam/BactoRush --caller plugin --skill unity-cli 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode -o test-results-play.xml
+  ```
+- **Sonuç / doğrulama:** RED 8/8 (UI kurulmadan), GREEN EditMode 86/86, PlayMode 16/16. Ekran görüntüleri 01–09 (tr+en), iki bakış turu (cam kenar, kart boşlukları, rozet genişliği düzeltildi).
+- **Dikkat:** `.gitignore`'daki `Build*/` `Editor/Builders` klasörünü yutuyordu; köke sabitlendi.
+- **Commit:** `a1b0af6` — Ana Sayfa ve seviye akisi
