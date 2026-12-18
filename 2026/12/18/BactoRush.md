@@ -346,3 +346,36 @@ Tam rapor: `.superpowers/sdd/2026-12-18-kabuk-ekranlar/final-fix-report.md`.
 - **Commit:** `1f2f6b5` — Oyun sahnesi: petri kabi gorunumu, dokunma, ust bilgi, duraklat ve kabuk baglantisi
 - **Rapor:** `.superpowers/sdd/2026-12-18-oynanis/task-2-report.md`
 - **Acik:** oyun hissi (yeme/bolunme/kutlama efektleri) Gorev 3; 24-play-growing goruntusunde rally halkasi bolgeye denk (duzeltme sonrasi cekilmedi).
+
+## Görev 3 — Oyun hissi, okunurluk ve denge (commit `7485b75`)
+
+### Bağlam
+Oyun oynanabilir ama "diyagram gibi": hücreler ~40 px, besinler nokta, seviye 17–20 s'de bitiyor, bölünme hücreyi iyileştiriyordu.
+
+### Yapılanlar
+- **Neden:** Sahibinin ilk oynayışından önce seviye bir bakışta okunmalı, tatmin edici ve 25–40 s sürmeli.
+- **Ne yapıldı:**
+  - Benzetim: bölünme iyileştirmez (çocuk ebeveynin Hp'sini alır); `digestSeconds` (ısırık arası sindirim); hücreler antibiyotik içindeki besine kendiliğinden yönelmez; `Hurt` olayı, `InZone`/`Wandering` bayrakları; olaylar adım bittikten sonra iletilir; LevelGenerator double ile taşma korumalı; `timePerTarget`, `minNutrients`, `divideOffset`, `separationPush` json'a taşındı (doğrulamalı, Infinity reddedilir).
+  - Ayar (gameplay.json): cellRadius 0.115 (99 px), eat 0.15, sense 0.28, digest 3.0, maxCells 40; tablo raporda. Hızlı deneme için Sim kaynaklarını derleyen ayrı .NET harness kullanıldı; Unity sonuçları birebir aynı çıktı.
+  - Görünüm: `DishView` hücreleri kabuğun `bact_*` sprite'larıyla çizer, boyutlar ayardan türetilir; `DishFx` havuzlu efektler (bırakma, yeme, bölünme, ölüm, çağrı, hasar, kutlama, kararma); HUD sayaç vurgusu, son 10 s, çağrı hakkı simgeleri seviyeden üretilir; ipuçları (bırakma her seviye, çağrı yalnızca ilk gerektiğinde).
+  - Görev 2 inceleme düzeltmeleri: kurulum hatasında `GameplayLauncher.Abort()` → `LevelFlow.OnAborted` (cezasız), duraklatmada geri sıçrama yok, test kodu `GameplayController.Testing.cs`, çift dokunma koruması (0.35 s), bitiş yolları testleri.
+  - Tur: `play-zor`, `play-celebrate` durakları; tüm ekran görüntüleri yenilendi.
+- **Dokunulan dosyalar:** `Assets/Game/Gameplay/**`, `GameplayApi/GameplayLauncher.cs`, `UI/Gameplay/LevelFlow.cs`, `UI/Dev/ShellTour.cs`, `Editor/Builders/GameplaySceneBuilder.cs`, `Scenes/Gameplay.unity`, `Resources/gameplay.json`, `i18n/*.json`, `Assets/Tests/**`, `Screenshots/**`
+- **Komutlar:**
+  ```bash
+  unity run X:/GitHub/Abdusselam/BactoRush -- -executeMethod BactoRush.Editor.UiBuilder.BuildUI
+  unity command script eval 'BactoRush.Editor.ScreenshotTour.CaptureAll()'
+  unity test X:/GitHub/Abdusselam/BactoRush --mode EditMode
+  unity test X:/GitHub/Abdusselam/BactoRush --mode PlayMode -o test-results-play.xml   # 3 kez
+  ```
+- **Sonuç / doğrulama:** EditMode 172/172; PlayMode 95/95 üç kez üst üste. Yetkin bot ortalama süre Kolay 25.4 / Normal 28.4 / Zor 30.1 s; zayıf bot Kolay 76–150 50/75.
+- **Commit:** `7485b75` — Oyun hissi ve denge: okunur hucreler, efektler, ipuclari, yeniden ayar
+
+### Kararlar
+- Büyük hücrelerle süreyi insan ölçeğine getiren ana kural sindirim süresi; antibiyotik algısı bölgeleri "sessiz tuzak" olmaktan çıkardı.
+- Yetkin bot, koloninin üçte biri bölgedeyken de çağırır (yetkin insan davranışı).
+
+### Açık kalanlar / sonraki adım
+- Kolay ortalama süre (25.4) ve Kolay 76–150 zayıf bot (50/52) sınırlara yakın.
+- Hareket yalnızca koddan ve durağan karelerden değerlendirildi; sahibinin oynaması gerekiyor.
+- Rapor: `.superpowers/sdd/2026-12-18-oynanis/task-3-report.md` (git'te yok, .gitignore).
