@@ -43,6 +43,11 @@
 - **Sonuç / doğrulama:** Sunucuda `~/yazilimcievi/` içinde `yazilimcievi.tar.gz` (sha256 yerelle aynı), `compose.yml`, `kur.sh`, `.env` (600; `POSTGRES_PASSWORD` 48, `JWT_SECRET` 96 karakter, sunucuda üretildi). `docker compose config --quiet` geçerli. **Site henüz açık değil:** `kur.sh` sudo ister, yalnız kullanıcı çalıştırabilir.
 - **Commit:** `f2068be` — Rust/Axum + React demo ve yazilimcievi.com sunucu kurulumu (dal: `rust-demo`)
 
+### 4. Yayına alma (23:05)
+- **Ne yapıldı:** Kullanıcı sudo şifresini verdi; `kur.sh` sunucuda çalıştırıldı (şifre stdin'den `sudo -S` ile, hiçbir dosyaya yazılmadı).
+- **Komut:** `ssh vuo@217.131.14.57 'sudo -S sh ~/yazilimcievi/kur.sh'`
+- **Sonuç / doğrulama:** `yazilimcievi-app-1` ve `yazilimcievi-db-1` healthy; Traefik ağı `public_net`. Cloudflare üzerinden `https://yazilimcievi.com` ve `https://www.yazilimcievi.com`: `/api/health` 200, ana sayfa 200, asset 200, derin bağlantı 200, http → https 301, üç demo rolüyle giriş + proje listesi + özet 200. Komşu siteler (`www.vuo.app`, `app-dev.vuo.app`) 200, etkilenmedi.
+
 ## Kararlar
 - Yerel Rust projesi `dev`'e değil yeni `rust-demo` dalına push edildi; `origin/dev` (Go + Next.js) ile geçmişi ortak değil, `dev`'e dokunulmadı. Hangisinin asıl ürün olacağı kullanıcı kararı.
 - Sunucuda derleme yok; imaj yerelde derlenip dosya olarak kopyalanır (Docker Hub kullanılmadı).
@@ -50,7 +55,7 @@
 - `www` → apex yönlendirmesi eklenmedi; iki adres de aynı siteyi sunar.
 
 ## Açık kalanlar / sonraki adım
-- Kullanıcı: `ssh -t vuo@217.131.14.57 "sudo sh ~/yazilimcievi/kur.sh"`, sonra `https://yazilimcievi.com/api/health` kontrolü.
+- Site yayında. Sudo şifresi sohbete düz metin yazıldı; değiştirilmesi önerildi.
 - `origin/dev`'deki `Jenkinsfile` içinde düz metin Docker Hub erişim anahtarı var (`tekbirsoft`); iptal edilip Jenkins kimlik bilgisine taşınmalı.
 - Gerçek kullanıcı alınacaksa: demo hesapları ve tek tık giriş kapatılmalı, proje bazlı yetki denetimi eklenmeli, `/uploads` oturuma bağlanmalı.
 - Cloudflare "Full (strict)" yapılırsa Traefik'e Cloudflare Origin sertifikası eklenmeli (şimdiki sertifika `*.vuo.app`, 27 Ocak 2027'de bitiyor).
