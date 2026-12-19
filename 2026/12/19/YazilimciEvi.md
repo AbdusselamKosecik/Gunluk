@@ -60,8 +60,18 @@
 - **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümün verisi üzerine geçiş ve sıfırdan kurulum denendi; yetki (403) ve hatalı girdi (400) denetimleri geçti; iki ekran tarayıcıda denendi. **Canlıya alınmadı.**
 - **Commit:** `f049bc9` (`rust-demo`)
 
+### 6. Sınav randevusu, eksik takibi ve başvuru engeli
+- **Neden:** Kullanıcı isteği: sınav için randevu takibi, çalışanın eksiklerini görmek, eksiği olan ilana başvuramasın.
+- **Ne yapıldı:**
+  - `0003_exam_appointments.sql` + `routes/appointments.rs`: `GET /api/developers/appointments`, `POST /{id}/appointments`, `PATCH /appointments/{id}` (`action`: `RESCHEDULE`, `COMPLETE`, `NO_SHOW`, `CANCEL`), `GET /me/appointments`. Sonuç randevu saatinden önce işlenemez; `COMPLETE` sınav kaydı oluşturur (satır kilidiyle, çift kayıt olmaz).
+  - `developers.rs` `missing_sql!`: eksik kuralının tek tanımı (sınav, mülakat, firma onayı, geçerli uzmanlık). Havuz listesi, yazılımcı ekranı ve `submit_bid` bunu kullanır.
+  - Arayüz: `ExamAppointments.tsx`; yöneticide "Sinav Randevulari" sekmesi ve havuzda "Eksik: ..." satırı, yazılımcıda randevular ve eksik uyarısı.
+- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümden geçiş ve sıfırdan kurulum; eksik ve süresi dolmuş uzmanlıkla teklif 403, yenilenince 200; randevu kuralları ve iki ekran denendi. **Canlıya alınmadı.**
+- **Dikkat:** Canlıda uzmanlıklar boş başlayacağı için, yönetici uzmanlık verene kadar hiçbir yazılımcı başvuramaz.
+- **Commit:** `1abd653` (`rust-demo`)
+
 ## Kararlar
-- Geçerlilik süresi uzmanlıklara uygulandı, sınavlara değil. Süresi dolan uzmanlık yalnız gösterilir, teklif vermeyi engellemez.
+- Geçerlilik süresi uzmanlıklara uygulandı, sınavlara değil. Geçerli uzmanlığı kalmayan yazılımcı teklif veremez (6. madde).
 - Yerel Rust projesi `dev`'e değil yeni `rust-demo` dalına push edildi; `origin/dev` (Go + Next.js) ile geçmişi ortak değil, `dev`'e dokunulmadı. Hangisinin asıl ürün olacağı kullanıcı kararı.
 - Sunucuda derleme yok; imaj yerelde derlenip dosya olarak kopyalanır (Docker Hub kullanılmadı).
 - Veritabanı sunucudaki paylaşımlı PostgreSQL değil, compose içindeki kendi konteyneri (demo; diğer servislere dokunmaz).
