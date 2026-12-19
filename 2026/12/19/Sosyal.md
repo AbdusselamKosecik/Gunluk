@@ -16,7 +16,15 @@
 - **Sonuç / doğrulama:** Go testleri geçti; uçtan uca test gerçek PostgreSQL, sahte Bluesky ve sahte yapay zekâ ile. İmaj derlendi, arayüz tarayıcıda örnek veriyle denendi. **Hiçbir gerçek platforma bağlanılmadı, gerçek yapay zekâ denenmedi.**
 - **Commit:** `10c51a3`, `8638a0c`
 
+### 3. Sunucu hazırlığı (22:10), site henüz açık değil
+- **Ne yapıldı:** `vuo@217.131.14.57:~/sosyal` klasörüne imaj (`sosyal.tar.gz`), `compose.yml`, `kur.sh` ve `.env` kondu. Veritabanı şifresi, `SECRET_KEY` ve ilk giriş şifresi sunucuda üretildi, yalnız oradaki `.env` içinde.
+- **Engel:** `vuo` kullanıcısının Docker yetkisi yok, sudo şifre istiyor. Kullanıcıdan beklenen: `ssh -t vuo@217.131.14.57 "sudo sh ~/sosyal/kur.sh"`
+- **Panel oturumları (yalnız bakıldı):** Meta, LinkedIn, Google Cloud açık. TikTok ve X'te giriş yok. Pinterest'teki hesap kişisel, işletme hesabı istiyor.
+- **Dikkat:** `*.vuo.app` sertifikası 27 Ocak 2027'de bitiyor.
+- **Commit:** `6c2607f`
+
 ## Kararlar
+- Otomatik cevaplama sonraya bırakıldı; yapay zekâ ayarı boş.
 - Yalnız kendi şirketlerimiz: üyelik ve ödeme yok; her kullanıcı bütün şirketleri görür.
 - Webhook yerine aralıklı okuma (2-15 dk): kurulum basit, cevap biraz gecikir.
 - Varsayılan kip "Öner": yapay zekâ yazar, insan onaylar. Şirket bazında "Otomatik" açılır.
