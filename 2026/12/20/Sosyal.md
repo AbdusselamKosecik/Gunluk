@@ -35,8 +35,13 @@ Dosyalar sunucuda hazırdı, site Docker yetkisi olmadığı için kapalıydı.
 - **Ne yapıldı:** Facebook anahtarını kullanıcı siteye girdi; kullanıcının onayıyla uygulama yayınlandı (Published).
 - **Sonuç / doğrulama:** Facebook ve Instagram bağlanma ekranları hatasız açılıyor; izin verilmedi, hesap bağlanmadı. Threads anahtarı henüz kayıtlı değil.
 
+### 5. Meta uygulaması Uzman Adres hesabında yeniden açıldı (03:00)
+- **Neden:** Uzman Adres'in sayfası başka bir Facebook hesabında; o hesabın ilk uygulamada rolü olmadığı için bağlanırken "Özellik Kullanılmıyor" çıktı. Seçenekler anlatıldı, kullanıcı Uzman Adres'le devam kararı verdi.
+- **Ne yapıldı:** Uygulama ID 2215887605978446 (portföy Uzman Adres, **doğrulanmamış**), Threads ID 1034796099064033. İzinler, adresler ve yapılandırmalar aynı: Facebook `1174616304949344`, Instagram `1197748346061871`; sunucudaki `.env` bunlara çevrildi.
+- **Sonuç / doğrulama:** Ayarlar panelde kaydedildi, site çalışıyor. Yeni anahtar girilmedi, uygulama yayınlanmadı. Eski uygulama (2426008838200244) yayında ama kullanılmıyor.
+
 ## Açık kalanlar / sonraki adım
 - İlk giriş, `SECRET_KEY` yedeği, gizlilik ve şartlar metinlerinin okunması.
-- Meta: Threads anahtarı siteye girilecek (kullanıcı), Threads Tester daveti, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
+- Meta: yeni uygulamanın Facebook ve Threads anahtarları siteye girilecek (kullanıcı), yayınlama onayı, Threads Tester daveti, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
 - Geliştirici uygulamalarının açılması; ilk gerçek deneme Bluesky.
 - Sunucudaki `vuoapp-api` konteyneri kurulumdan önce de "unhealthy" idi; dokunulmadı.
