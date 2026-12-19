@@ -43,7 +43,7 @@ Canlı sistem `ec94908` ile aynıydı. Üç istek geldi: (1) personele PDKS kodu
 - **Commit:** `6f3d9dd` (timeart-app, dev), canlıda. `013_audit.sql` uygulandı; öncesinde `backup/before-013.dump` alındı.
 - Birim testleri geçti. Uçtan uca: 645 denetim geçti, iki iyzico denetimi test ortamında beklendiği gibi kaldı; üçüncü hata yeni denetimin kendisindeydi (`/me` yerine `/me/tenants`), düzeltildi.
 - GitHub Actions: web, server, mobile başarılı. Yeni yedek betiği canlıda denendi; eski yedeklerin izni 600 yapıldı.
-- Canlı `smoke.sh`: günlük yazılırken sürüyordu.
+- Canlı `smoke.sh`: 575 denetimin hepsi geçti (ALL OK).
 
 ## Açık kalanlar / sonraki adım
 - iOS arka plan konumu gerçek iPhone'da denenmeli (audit 3.2).
