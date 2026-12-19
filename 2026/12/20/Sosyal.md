@@ -23,11 +23,16 @@ Dosyalar sunucuda hazırdı, site Docker yetkisi olmadığı için kapalıydı.
 - **Sonuç / doğrulama:** `go vet` ve testler geçti (yetkisiz kullanıcı, yeniden yükleme dahil); canlıya kuruldu, `/api/keys` girişsiz 401. Sayfa tarayıcıda denenmedi.
 - **Commit:** `c1af82c`
 
-### 3. Meta uygulaması (yarım)
-- **Ne yapıldı:** "Uzman Adres Sosyal" formu dolduruldu: Threads, Instagram, Pages ve Messenger kullanım durumları, doğrulanmış "Abdusselam Kosecik" portföyü. Şartları kabul eden "Create app" düğmesi kullanıcıya bırakıldı.
+### 3. Meta uygulaması
+- **Ne yapıldı:** "Uzman Adres Sosyal" (ID 2426008838200244) oluşturuldu, şartları kullanıcı kabul etti. Doğrulanmış "Abdusselam Kosecik" portföyüne bağlı. Gizlilik/şartlar/veri silme adresleri, Threads, sayfa, Messenger ve Instagram izinleri, dönüş adresleri girildi.
+- **Giriş yapılandırmaları:** Facebook `1104821155903088` (kullanıcı anahtarı, 7 sayfa izni), Instagram `1877392773276343` (Unified login, 4 izin; reklam izinleri çıkarıldı). Sunucudaki `.env` içinde `*_CONFIG_ID`.
+- **Değişen yöntem:** Meta "Instagram Login"i yeni uygulamalara kapatmış. Kod Unified Login'e çevrildi: Facebook anahtarı, `graph.facebook.com`, `/me/assigned_instagram_accounts`, süresiz anahtar.
+- **Ek:** Threads için imza doğrulamalı `/oauth/threads/uninstall` ve `/delete`.
+- **Sonuç / doğrulama:** Testler geçti, canlıya kuruldu. Gerçek hesap bağlanmadı. `/{ig-id}/conversations` Unified Login belgesinde açıkça yazmıyor (başka projeler çalıştığını bildiriyor), DM okuma gerçek hesapla denenmeli.
+- **Commit:** `64d57ce`, `1a83740`
 
 ## Açık kalanlar / sonraki adım
 - İlk giriş, `SECRET_KEY` yedeği, gizlilik ve şartlar metinlerinin okunması.
-- Meta uygulaması oluşunca: izinler, dönüş adresleri, test hesapları, yayına alma.
+- Meta: anahtarlar siteye girilecek (kullanıcı), Threads Tester daveti, Publish onayı, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
 - Geliştirici uygulamalarının açılması; ilk gerçek deneme Bluesky.
 - Sunucudaki `vuoapp-api` konteyneri kurulumdan önce de "unhealthy" idi; dokunulmadı.
