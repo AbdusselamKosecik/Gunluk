@@ -48,7 +48,20 @@
 - **Komut:** `ssh vuo@217.131.14.57 'sudo -S sh ~/yazilimcievi/kur.sh'`
 - **Sonuç / doğrulama:** `yazilimcievi-app-1` ve `yazilimcievi-db-1` healthy; Traefik ağı `public_net`. Cloudflare üzerinden `https://yazilimcievi.com` ve `https://www.yazilimcievi.com`: `/api/health` 200, ana sayfa 200, asset 200, derin bağlantı 200, http → https 301, üç demo rolüyle giriş + proje listesi + özet 200. Komşu siteler (`www.vuo.app`, `app-dev.vuo.app`) 200, etkilenmedi.
 
+### 5. Yazılımcı ekranı: girilen sınavlar ve süreli uzmanlıklar
+- **Neden:** Kullanıcı isteği: çalışan girdiği sınavları detaysız, bizim verdiğimiz uzmanlıkları geçerlilik süresiyle görsün.
+- **Ne yapıldı:**
+  - `0002_developer_credentials.sql`: `developer_exams` (ad, tarih, puan, not) ve `developer_expertises` (ad, veriliş, `expires_at` zorunlu). Eski `exam_score` değerleri "Teknik Sinav" kaydına taşınır; gerçek sınav tarihi tutulmadığı için tarih = profilin son güncellemesi.
+  - `routes/credentials.rs`: `GET /api/developers/me/credentials` (puan/not yok); yönetici için `GET /{id}/credentials`, `POST|DELETE /{id}/exams`, `POST|DELETE /{id}/expertises`. Aynı uzmanlık tekrar verilirse süre bugünden yenilenir (1-60 ay).
+  - Durum: `VALID`, `EXPIRING` (30 gün veya az), `EXPIRED`.
+  - Puan sızıntıları kapatıldı: `/developers/me`, yazılımcının kendi teklif detayı; `GET /api/developers` artık yalnız yönetici (2. maddedeki liste açığı kapandı).
+  - Arayüz: `DeveloperCredentials.tsx`; yazılımcıda "Sinav & Uzmanliklarim" sekmesi, yöneticide "Degerlendir" penceresi.
+  - `.gitattributes`: migration dosyaları LF (satır sonu değişirse SQLx sağlama toplamı bozulur).
+- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümün verisi üzerine geçiş ve sıfırdan kurulum denendi; yetki (403) ve hatalı girdi (400) denetimleri geçti; iki ekran tarayıcıda denendi. **Canlıya alınmadı.**
+- **Commit:** `f049bc9` (`rust-demo`)
+
 ## Kararlar
+- Geçerlilik süresi uzmanlıklara uygulandı, sınavlara değil. Süresi dolan uzmanlık yalnız gösterilir, teklif vermeyi engellemez.
 - Yerel Rust projesi `dev`'e değil yeni `rust-demo` dalına push edildi; `origin/dev` (Go + Next.js) ile geçmişi ortak değil, `dev`'e dokunulmadı. Hangisinin asıl ürün olacağı kullanıcı kararı.
 - Sunucuda derleme yok; imaj yerelde derlenip dosya olarak kopyalanır (Docker Hub kullanılmadı).
 - Veritabanı sunucudaki paylaşımlı PostgreSQL değil, compose içindeki kendi konteyneri (demo; diğer servislere dokunmaz).
@@ -60,3 +73,4 @@
 - Gerçek kullanıcı alınacaksa: demo hesapları ve tek tık giriş kapatılmalı, proje bazlı yetki denetimi eklenmeli, `/uploads` oturuma bağlanmalı.
 - Cloudflare "Full (strict)" yapılırsa Traefik'e Cloudflare Origin sertifikası eklenmeli (şimdiki sertifika `*.vuo.app`, 27 Ocak 2027'de bitiyor).
 - `rust-demo` ile `dev` arasında karar: hangisi devam edecek.
+- Sınav/uzmanlık özelliğini canlıya almak: `sh deploy/gonder.sh` + sunucuda `kur.sh`.
