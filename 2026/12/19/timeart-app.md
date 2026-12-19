@@ -48,5 +48,15 @@ Canlı sistem `ec94908` ile aynıydı. Üç istek geldi: (1) personele PDKS kodu
 ## Açık kalanlar / sonraki adım
 - iOS arka plan konumu gerçek iPhone'da denenmeli (audit 3.2).
 - SGK taban farkı ve istisna hesabını mali müşavir teyit etmeli.
-- iyzico abonelik yolu (`IYZICO_SUBSCRIPTION`, şu an kapalı): ilk ay hem dönüş sayfasından hem ilk bildirimden sayılabilir; açılmadan önce düzeltilmeli.
+- ~~iyzico abonelik yolunda ilk ayın iki kez sayılması~~ düzeltildi (`a4672b0`, aşağıda).
 - Önceden kalanlar: `seller.json`, avukat incelemesi, DMARC, dış izleme, sunucu dışı yedek, TR 2027 dönemi.
+
+## Ek: otomatik ödemede ilk ay iki kez sayılıyordu
+- **Neden:** Form dönüşü ilk ayı `sub-<abonelik>` kimliğiyle, iyzico bildirimi aynı tahsilatı sipariş numarasıyla yazıyordu; tekil indeks ikisini eşleştiremiyordu. Ayrıca abonelik numarası ödemeden ayrı işlemde kaydediliyordu, araya giren bildirim de ikinci ay ekliyordu.
+- **Ne yapıldı:** Abonelik numarası ve ilk ödeme tek transaction'da yazılır (bildirim ya ikisini görür ya hiçbirini). `record_order`: aboneliğin `sub-` kaydından sonraki 15 gün (`FIRST_ORDER_DAYS`) içinde gelen başarılı sipariş ilk ayın kendisidir, eklenmez; yenileme en erken 28 gün sonra gelir. Migration gerekmedi.
+- **Karar:** `sub-` kaydını sipariş numarasıyla değiştirmek seçilmedi: bildirim dönüşten önce gelirse ikinci ayı yutardı.
+- **Dokunulan dosyalar:** `server/api/src/billing.rs`, `server/e2e.sh` (yeni `billing` bölümü: sahte iyzico, imzalı bildirimler).
+- **Komutlar:** `bash deploy/remote.sh cargo build -p api` ve `bash deploy/remote.sh bash e2e.sh billing`
+- **Sonuç:** Düzeltmeden önce 8 denetimin hepsi kaldı, sonra hepsi geçti. Birim testleri ve migration geçti; smoke'ta yalnız beklenen iki iyzico denetimi kaldı.
+- **Commit:** `a4672b0`. Canlıya alınmadı (abonelik yolu kapalı).
+- **Açık:** Süren aboneliği olan şirket yeni bir plan için form açarsa eski abonelik iyzico'da iptal edilmiyor, kart iki abonelikten çekilebilir. `IYZICO_SUBSCRIPTION=1` yapılmadan önce çözülmeli.
