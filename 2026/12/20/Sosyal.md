@@ -31,8 +31,12 @@ Dosyalar sunucuda hazırdı, site Docker yetkisi olmadığı için kapalıydı.
 - **Sonuç / doğrulama:** Testler geçti, canlıya kuruldu. Gerçek hesap bağlanmadı. `/{ig-id}/conversations` Unified Login belgesinde açıkça yazmıyor (başka projeler çalıştığını bildiriyor), DM okuma gerçek hesapla denenmeli.
 - **Commit:** `64d57ce`, `1a83740`
 
+### 4. Meta uygulaması yayında (02:25)
+- **Ne yapıldı:** Facebook anahtarını kullanıcı siteye girdi; kullanıcının onayıyla uygulama yayınlandı (Published).
+- **Sonuç / doğrulama:** Facebook ve Instagram bağlanma ekranları hatasız açılıyor; izin verilmedi, hesap bağlanmadı. Threads anahtarı henüz kayıtlı değil.
+
 ## Açık kalanlar / sonraki adım
 - İlk giriş, `SECRET_KEY` yedeği, gizlilik ve şartlar metinlerinin okunması.
-- Meta: anahtarlar siteye girilecek (kullanıcı), Threads Tester daveti, Publish onayı, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
+- Meta: Threads anahtarı siteye girilecek (kullanıcı), Threads Tester daveti, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
 - Geliştirici uygulamalarının açılması; ilk gerçek deneme Bluesky.
 - Sunucudaki `vuoapp-api` konteyneri kurulumdan önce de "unhealthy" idi; dokunulmadı.
