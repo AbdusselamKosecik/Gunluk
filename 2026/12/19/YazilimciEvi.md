@@ -46,7 +46,7 @@
 ### 4. Yayına alma (23:05)
 - **Ne yapıldı:** Kullanıcı sudo şifresini verdi; `kur.sh` sunucuda çalıştırıldı (şifre stdin'den `sudo -S` ile, hiçbir dosyaya yazılmadı).
 - **Komut:** `ssh vuo@217.131.14.57 'sudo -S sh ~/yazilimcievi/kur.sh'`
-- **Sonuç / doğrulama:** `yazilimcievi-app-1` ve `yazilimcievi-db-1` healthy; Traefik ağı `public_net`. Cloudflare üzerinden `https://yazilimcievi.com` ve `https://www.yazilimcievi.com`: `/api/health` 200, ana sayfa 200, asset 200, derin bağlantı 200, http → https 301, üç demo rolüyle giriş + proje listesi + özet 200. Komşu siteler (`www.vuo.app`, `app-dev.vuo.app`) 200, etkilenmedi.
+- **Sonuç / doğrulama:** `yazilimcievi-app-1` ve `yazilimcievi-db-1` healthy; Traefik ağı `dev_default` (`public_net` sunucudaki konteynerde bağlı değil, `kur.sh` ilk ağı seçti). Cloudflare üzerinden `https://yazilimcievi.com` ve `https://www.yazilimcievi.com`: `/api/health` 200, ana sayfa 200, asset 200, derin bağlantı 200, http → https 301, üç demo rolüyle giriş + proje listesi + özet 200. Komşu siteler (`www.vuo.app`, `app-dev.vuo.app`) 200, etkilenmedi.
 
 ### 5. Yazılımcı ekranı: girilen sınavlar ve süreli uzmanlıklar
 - **Neden:** Kullanıcı isteği: çalışan girdiği sınavları detaysız, bizim verdiğimiz uzmanlıkları geçerlilik süresiyle görsün.
@@ -57,7 +57,7 @@
   - Puan sızıntıları kapatıldı: `/developers/me`, yazılımcının kendi teklif detayı; `GET /api/developers` artık yalnız yönetici (2. maddedeki liste açığı kapandı).
   - Arayüz: `DeveloperCredentials.tsx`; yazılımcıda "Sinav & Uzmanliklarim" sekmesi, yöneticide "Degerlendir" penceresi.
   - `.gitattributes`: migration dosyaları LF (satır sonu değişirse SQLx sağlama toplamı bozulur).
-- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümün verisi üzerine geçiş ve sıfırdan kurulum denendi; yetki (403) ve hatalı girdi (400) denetimleri geçti; iki ekran tarayıcıda denendi. **Canlıya alınmadı.**
+- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümün verisi üzerine geçiş ve sıfırdan kurulum denendi; yetki (403) ve hatalı girdi (400) denetimleri geçti; iki ekran tarayıcıda denendi. Canlıya 7. maddede alındı.
 - **Commit:** `f049bc9` (`rust-demo`)
 
 ### 6. Sınav randevusu, eksik takibi ve başvuru engeli
@@ -66,9 +66,13 @@
   - `0003_exam_appointments.sql` + `routes/appointments.rs`: `GET /api/developers/appointments`, `POST /{id}/appointments`, `PATCH /appointments/{id}` (`action`: `RESCHEDULE`, `COMPLETE`, `NO_SHOW`, `CANCEL`), `GET /me/appointments`. Sonuç randevu saatinden önce işlenemez; `COMPLETE` sınav kaydı oluşturur (satır kilidiyle, çift kayıt olmaz).
   - `developers.rs` `missing_sql!`: eksik kuralının tek tanımı (sınav, mülakat, firma onayı, geçerli uzmanlık). Havuz listesi, yazılımcı ekranı ve `submit_bid` bunu kullanır.
   - Arayüz: `ExamAppointments.tsx`; yöneticide "Sinav Randevulari" sekmesi ve havuzda "Eksik: ..." satırı, yazılımcıda randevular ve eksik uyarısı.
-- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümden geçiş ve sıfırdan kurulum; eksik ve süresi dolmuş uzmanlıkla teklif 403, yenilenince 200; randevu kuralları ve iki ekran denendi. **Canlıya alınmadı.**
+- **Sonuç / doğrulama:** Yerel Docker'da yayındaki sürümden geçiş ve sıfırdan kurulum; eksik ve süresi dolmuş uzmanlıkla teklif 403, yenilenince 200; randevu kuralları ve iki ekran denendi. Canlıya 7. maddede alındı.
 - **Dikkat:** Canlıda uzmanlıklar boş başlayacağı için, yönetici uzmanlık verene kadar hiçbir yazılımcı başvuramaz.
 - **Commit:** `1abd653` (`rust-demo`)
+
+### 7. Sınav/uzmanlık/randevu sürümü canlıya alındı (23:43)
+- **Ne yapıldı:** `pg_dump` yedeği `~/yazilimcievi/yedek-20261219-oncesi.sql` (root, 600); eski imaj `yazilimcievi:onceki` etiketiyle saklandı; `deploy/gonder.sh` + `kur.sh`. Migration 0002 ve 0003 açılışta uygulandı (commit `1abd653`).
+- **Geri dönüş:** Yalnız eski imaja dönmek yetmez: SQLx, veritabanında bilmediği migration görünce açılmaz. Yedeği de geri yüklemek gerekir.
 
 ## Kararlar
 - Geçerlilik süresi uzmanlıklara uygulandı, sınavlara değil. Geçerli uzmanlığı kalmayan yazılımcı teklif veremez (6. madde).
@@ -83,4 +87,4 @@
 - Gerçek kullanıcı alınacaksa: demo hesapları ve tek tık giriş kapatılmalı, proje bazlı yetki denetimi eklenmeli, `/uploads` oturuma bağlanmalı.
 - Cloudflare "Full (strict)" yapılırsa Traefik'e Cloudflare Origin sertifikası eklenmeli (şimdiki sertifika `*.vuo.app`, 27 Ocak 2027'de bitiyor).
 - `rust-demo` ile `dev` arasında karar: hangisi devam edecek.
-- Sınav/uzmanlık özelliğini canlıya almak: `sh deploy/gonder.sh` + sunucuda `kur.sh`.
+- Canlıda onaylı yazılımcılara uzmanlık verilmeli; verilene kadar kimse ilana başvuramaz.
