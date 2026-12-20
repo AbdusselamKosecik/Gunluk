@@ -39,3 +39,11 @@ emir/model bilgisi ve ona göre etüt bulunsun. DEV 14 Aralık kaydına göre 1.
 - Okutmadan üretim hareketi yazan uç yok (personel + operasyon + adet).
 - DEV Deploy koşusu 50657517019 izlenecek; son iki koşu (12-14, 12-15) başarısızdı, `vuoapp-deploy` yeniden başlatılmalı.
 - `SaasErp_Mito`'ya taşınmadı; taşınırsa ağ geçidinin kart listesi model kartlarını da gönderir, ayrıca bakılmalı.
+
+### Ek: Kart/cihaz hedef seçimi standart lookup'a çevrildi
+- **Neden:** Kullanıcı müşteri sunumunda kart tanımındaki seçimin açılır kutu (Popover/Command) olduğunu gördü; fiş standardı (`.claude/docs/receipt-screen-standard.md` §4-5) kayıt seçimlerinde `GridLookupDialog` istiyor.
+- **Ne yapıldı:** `TargetPicker` → `GridLookupCell` + `GridLookupDialog`, içinde arama kutusu + `GenericTable` (Kod/Ad/Adet). Kart formu ve cihaz formu (bant, makine) aynı bileşeni kullanıyor; bant temizleme `onClear` ile. Seçilen kaydın altta tekrar yazılması kaldırıldı. Değişiklik listesine madde eklendi.
+- **Dokunulan dosyalar:** `shop_floor/target-picker.tsx`, `cards.page.tsx`, `device-form.tsx`, `__tests__/order-cards.test.tsx` (GenericTable mock), `changelog.data.ts`
+- **Sonuç / doğrulama:** tsc 0; shop_floor + changelog testleri 37/37. Deneme ortamında (TW_PASSWORD verilmeli; admin'i demo firmaya üyelik ekleyerek) Model + varyant penceresi açıldı, satır seçimi forma geldi.
+- **Commit:** `bee40d403`
+- **Not:** Kart türü ve liste filtresindeki tür seçimi sabit liste (enum) olduğu için Select bırakıldı.
