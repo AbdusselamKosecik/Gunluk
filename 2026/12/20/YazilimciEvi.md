@@ -67,9 +67,15 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Geri dönüş:** Eski imaj + yedek birlikte geri yüklenmeli (0006 sütun kaldırıyor).
 - **Commit:** `27fde92` (`rust-demo`)
 
+### 8. Dosya indirme girişe bağlandı, canlıda (04:45)
+- **Neden:** `/uploads` adresini bilen herkes imzalı sözleşmeleri giriş yapmadan indirebiliyordu.
+- **Ne yapıldı:** `backend/src/routes/files.rs`: `GET /api/files/{yol}` oturum + yetki ister. İmzalı sözleşme: yönetim ve dosyanın sahibi; arşivdeki sözleşme: yalnız yönetim; diğer dosyalar: projenin tarafları (ilan yayındayken tüm yazılımcılar). Yetkisiz istek 404, oturumsuz 401. `/uploads` artık 404. Arayüz `DownloadButton.tsx` ve `lib/api.ts` `downloadFile` ile indirir. Analiz dokümanına indirme düğmesi eklendi. Yükleme sınırı axum varsayılanı 2 MB idi, 25 MB yapıldı (`main.rs`).
+- **Canlıya alma:** Migration yok; yedek `~/yazilimcievi/yedek-20261220-dosya-oncesi.sql`; geri dönüş için `yazilimcievi:onceki` (`27fde92`) yeterli.
+- **Sonuç / doğrulama:** Yerelde 63 + 23 + 46 API denetimi ve tarayıcıda indirme. Canlıda eski adres 404, oturumsuz istek 401; canlıda henüz yüklenmiş dosya yoktu, gerçek indirme orada denenmedi.
+- **Commit:** `793ac8a` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
-- `/uploads` hâlâ oturumsuz; kişisel evrak eklenmeden önce kapatılmalı.
 - Demo yönetici girişi herkese açık (kullanıcı kararı: şimdilik açık kalsın).
 - Toplantı için e-posta/takvim daveti yok.
