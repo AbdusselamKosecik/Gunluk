@@ -41,12 +41,29 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Sonuç / doğrulama:** Yerel Docker'da 46 yeni ve 23 eski API denetimi, yayındaki sürümden geçiş, yönetici ve yazılımcı ekranları. **Canlıya alınmadı.**
 - **Commit:** `2a7a658` (`rust-demo`)
 
+### 5. Toplantılar ve kadro canlıya alındı (04:18)
+- **Ne yapıldı:** Kullanıcı onayıyla `2a7a658`. Yedek: `~/yazilimcievi/yedek-20261220-kadro-oncesi.sql`; önceki imaj `yazilimcievi:onceki`; `deploy/gonder.sh` + `kur.sh`.
+- **Sonuç / doğrulama:** Migration 4 ve 5 başarılı, dört site 200, yeni uçlar canlıda 200.
+- **Geri dönüş:** Migration olduğu için eski imajla birlikte yedek de geri yüklenmeli.
+
+### 6. Ekip sözleşmesi: tek sözleşme, herkesin imzası
+- **Neden:** Kullanıcı kararı: "Bir sözleşme ve ekibin tüm imzası". Demo girişi için karar: şimdilik açık kalsın.
+- **Ne yapıldı:**
+  - `0006_team_contract.sql`: `project_position_members.fee`; `contract_signatures` (kişi başına imza, görevler, ücret); `contracts.developer_*` sütunları buraya taşınıp kaldırıldı; SQL işlevleri `project_share` (kişinin ücreti) ve `contract_outdated` (kadro/ücret sonradan değişti mi).
+  - `backend/src/routes/contracts.rs` (yeni; sözleşme uçları `documents.rs`'den buraya geldi): `POST /api/projects/{id}/contract/from-team` hazırlar veya yeniler; `web-approve`, `upload-signed` (`developer_id` ile yönetim başkası adına yükler), `verify`. `PUT .../positions/{pid}/members/{dev}` ücreti değiştirir.
+  - Ücret, kabul edilen başvurudan gelir; doğrudan atanana yönetim girer. Toplam = ücretler + hizmet bedeli.
+  - Müşteri ve ekibin tamamı imzalı PDF yüklemeden doğrulanamaz. Kadro değişirse yenileme şart; imzalar sıfırlanır, eski dosyalar arşive geçer (yalnız yönetim görür). Proje başlayınca veya ödeme alınınca yenilenemez.
+  - Kişi yalnız kendi ücretini ve dilim payını görür; sözleşme metninde yalnız toplam var. Yönetim kişi × dilim tablosunu görür. Bir dilim serbest bırakılınca bütün ekibinki birden bırakılır.
+  - Kadrosu olan ilanda projenin tamamına teklif kapandı; kadrosuz ilanda eski akış sürüyor.
+- **Düzeltilen eski hatalar:** `PATCH /sla` ile her yazılımcı proje durumunu değiştirip kapıları atlayabiliyordu (artık yalnız yönetim); müşteri başkasının projesini başlatabiliyordu; aylık planda dilimler %99,99 ediyordu (fark son aya eklendi).
+- **Sonuç / doğrulama:** 47 yeni, 46 kadro ve toplantı API denetimi geçti; canlı sürümden geçiş; yönetim, yazılımcı, müşteri ekranları. **Canlıya alınmadı.**
+- **Commit:** `723a39f` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
 - `/uploads` hâlâ oturumsuz; kişisel evrak eklenmeden önce kapatılmalı.
-- Demo yönetici girişi herkese açık.
-- 3. maddeyi canlıya almak: `sh deploy/gonder.sh` + sunucuda `kur.sh` (migration 0004 var, önce `pg_dump`).
+- Demo yönetici girişi herkese açık (kullanıcı kararı: şimdilik açık kalsın).
 - Toplantı için e-posta/takvim daveti yok.
-- 4. madde de canlıda değil (migration 0005).
-- Sözleşme ve ödeme hâlâ tek ana yazılımcıya göre; kadrodaki kişilerin ücretleri yalnız başvuruda duruyor, ödeme planına girmiyor. Kullanıcı kararı bekleniyor.
+- 6. madde canlıda değil (migration 0006; önce `pg_dump`).
+- Analiz yükleme/onayı ve ödeme durumu uçlarında proje sahipliği denetlenmiyor (eskiden beri).
