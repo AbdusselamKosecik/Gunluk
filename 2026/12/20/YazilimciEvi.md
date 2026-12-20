@@ -96,6 +96,14 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Sonuç / doğrulama:** 185 API denetimi (70 + 23 + 46 + 46) geçti; yapay zekâ sahte servisle denendi (doğru, geçersiz puan, ret, hata), **gerçek modelle denenmedi**. Canlıdaki sürümden yükseltme denendi. Müşteri ve yönetim ekranları tarayıcıda. **Canlıya alınmadı.**
 - **Commit:** `f54c03e` (`rust-demo`)
 
+### 11. Ekip teklifleri: teklifi YazilimciEvi hazırlar
+- **Neden (kullanıcı kararı):** "Teklifi biz oluşturalım; bu teklifte Hasan, Mehmet, Necati var, bunda bu var, bu zaman, bu fiyat." Tek kişilik işte mevcut akış (yazılımcının kendi teklifi) uygundur; iki ve daha fazla kişi gereken işte yönetim hazır paket sunar.
+- **Ne yapıldı:** `0010_team_offers.sql` (`team_offers`, `team_offer_members`), `backend/src/routes/offers.rs`, `frontend/src/components/TeamOffers.tsx`. Akış: kadro satırları, taslak (kişiler + ücret, kapsam, gün, ödeme planı), Müşteriye Sun, müşteri seçer. Seçilince kadro o kişilerden oluşur, ekip sözleşmesi kurulur (`contracts.rs` `open_team_contract`), kapsam sözleşme metnine girer.
+- **Kurallar:** Tek kişilik önerilerle birlikte en fazla 3 seçenek. Sunulan teklif geri çekilmeden değişmez; son seçenek geri çekilince ilan yeniden açılır. Müşteri seçimden önce adı "Hasan K." biçiminde görür (benim kararım: hizmet bedelinden önce dışarıda anlaşmayı zorlaştırmak), kişi ücretini görmez. Ekranda gördüğü tutar değiştiyse seçim reddedilir. Onaysız kişi veya kontenjan fazlası eklenemez.
+- **Eksik:** Teklife eklenen yazılımcıya önceden sorulmaz/bildirim gitmez; onayı sözleşme imzasıdır.
+- **Sonuç / doğrulama:** 217 API denetimi (185 eski + 32 yeni) geçti; yönetim ve müşteri akışı tarayıcıda. Sonrasında yalnız bir etiket değişti (tip denetimi geçti). **Canlıya alınmadı.**
+- **Commit:** `2a43742` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
