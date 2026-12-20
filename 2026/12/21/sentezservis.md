@@ -51,3 +51,12 @@ Ayrıca e-fatura gece kontrolünde eed86f79-… faturası soruldu; sipariş↔ir
 - **Kurulum:** fbc5b55 ve ardından 610182e canlıda (`/api/surum` doğrulandı, appsettings hash aynı). Chromium sunucuya indi (`C:\ProgramData\SentezServis\chromium\chrome-win64\chrome.exe` var).
 - **Commit:** `fbc5b55` Excel, `610182e` kullanıcı sütunları
 - **Açık:** Terminal 5/6 irsaliye sürecinin indirimi neden taşımadığı (el terminali akışı) araştırılmadı.
+
+### 6. İndirimsiz irsaliye sorununun geçmişi (yalnız okuma, canlı 192.168.1.3)
+- **Neden:** Kullanıcı sorunun ne zamandan beri olduğunu sordu.
+- **Veritabanları:** SentezCore2026 (2026), SentezCore (2025; Viumod yok, Viuma=02), SentezNewIst (06.2023–12.2024, 03 var). Ölçüt: sipariş DiscountsTotal>0, irsaliye kalem indirimi 0, tutar farkı >0,01.
+- **Sonuç:**
+  - 2026 / 03: Terminal 5 ve 6 indirimli siparişin ~%100'ünde indirimi taşımıyor (T6 1.981/1.982, T5 2.380/2.383); Terminal 1-2 taşıyor. Ocak–Şubat 783, Ekim 845, Kasım 1.844, Aralık 788 irsaliye; 16.10.2026'dan beri indirimli sipariş patladığı için büyüdü. 2026 toplam ≈4.360 irsaliye, ≈−590 bin TL.
+  - 2025 / SentezCore 02: 1 yılda ~300 bin irsaliyeli siparişte **hiç indirimli sipariş yok** (DiscountsTotal hep 0) → ölçülemedi.
+  - 2023–2024 / SentezNewIst 03: sorun **20.07.2023'ten beri** var. Terminal 6 indirimli 227'nin 123'ünde, Terminal 1 24'ün 12'sinde düşürmüş; Terminal 4 3.347'nin yalnız 1'inde. Toplam ~142 irsaliye, ≈−58 bin TL.
+- **Kararlar:** Kod değişikliği yok.
