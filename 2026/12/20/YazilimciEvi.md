@@ -74,8 +74,21 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Sonuç / doğrulama:** Yerelde 63 + 23 + 46 API denetimi ve tarayıcıda indirme. Canlıda eski adres 404, oturumsuz istek 401; canlıda henüz yüklenmiş dosya yoktu, gerçek indirme orada denenmedi.
 - **Commit:** `793ac8a` (`rust-demo`)
 
+### 9. Bionluk/Armut sözleşme araştırması ve yazılımcının belge tercihi
+- **Neden:** Kullanıcı kararı: YazilimciEvi yalnız firmaya hizmet faturası keser (aracılık + proje takip hizmeti). Yazılımcının belgesi müşteriyle kendi arasındadır, bizi bağlamaz.
+- **Araştırma sonucu:**
+  - Bionluk (`bionluk.com/pages/kullanici-sozlesmesi`): aracı/yer sağlayıcı (4.11), satışın tarafı değil (4.16), fatura satıcının sorumluluğu (4.16), satıcıdan KDV dahil %20 komisyon (4.22), parayı kendisi tahsil eder ve onaydan sonra 14 günde aktarır (4.12, 4.15), site dışına yönlendirene üyelik iptali (4.38), delil sözleşmesi (11).
+  - Armut (site otomatik okumayı 403 ile reddetti; arama özetlerinden): yalnız kendi komisyon/teklif ücretine fatura keser, hizmetin belgesi hizmet verene ait, taraflar vergiden kendileri sorumlu, istihdam/acentelik ilişkisi yok, teklif modelinde müşteri hizmet verene doğrudan öder, platform dışı anlaşmada komisyon yine doğar.
+  - 6493 sayılı Kanun md. 12 ve 28: müşterinin parasını izinsiz tutup aktarmak ödeme hizmeti sayılabilir; izinsiz faaliyetin cezası 1-3 yıl hapis. İstisna: 12/2-b ticari temsilci.
+  - 330 no'lu GV Genel Tebliği (TÜRMOB sirküleri 2025/14): para platformdan geçerse KDV hariç tutardan %1 stopaj + aylık BTRANS bildirimi. Mükellef olmayana stopaj yok, bildirim var. Nakit/POS ile doğrudan satıcıya ödemede stopaj yok ama bildirim var; havale örneği metinde yok.
+- **Ne yapıldı:** `0007_billing_document.sql`: `contract_signatures.billing_document` (INVOICE, SMM, OCCASIONAL, TO_BE_AGREED; boş = seçilmedi). `POST /api/projects/{id}/contract/billing-document`: yalnız sözleşmenin tarafı olan yazılımcı, kendi satırı. Doğrulamadan sonra da değişir, imzaları etkilemez, sözleşme yenilenince korunur. Müşteri ve yönetim görür, ekipteki diğer yazılımcılar görmez. Sözleşme metnine "FATURA VE VERGI" bölümü eklendi (`contracts.rs`); eski sözleşmelerin metni değişmez. Ekran: `ContractPanel.tsx`.
+- **Sonuç / doğrulama:** Yerelde 69 + 23 + 46 API denetimi geçti; yazılımcı ve müşteri ekranı tarayıcıda. **Canlıya alınmadı.**
+- **Commit:** `84e4a7b` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
 - Demo yönetici girişi herkese açık (kullanıcı kararı: şimdilik açık kalsın).
 - Toplantı için e-posta/takvim daveti yok.
+- Karar bekliyor: yazılımcı ücreti doğrudan mı ödenecek (öneri), lisanslı ödeme kuruluşuyla mı? Sistemdeki "emanet" adımları ve toplam tutar buna göre değişecek.
+- Hizmet bedelinin KDV dahil/hariç olduğu sözleşmede yazmıyor; sözleşme metni avukat ve mali müşavir görmedi.
