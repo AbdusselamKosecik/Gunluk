@@ -36,3 +36,10 @@ Ayrıca e-fatura gece kontrolünde eed86f79-… faturası soruldu; sipariş↔ir
 ## Açık kalanlar (güncel)
 - 9068512 ve a9d7a60 canlıya (192.168.1.4) kurulmadı; ekran tarayıcıda gerçek veriyle denenmedi.
 - 03'teki 447 indirimsiz irsaliyenin kök nedeni (hangi süreç irsaliyeyi indirimsiz kesiyor) araştırılmadı.
+
+### 4. Canlıya kurulum (192.168.1.4)
+- **Neden:** Kullanıcı "kur" dedi; canlıda 2eee060 vardı, aradaki tek fark a9d7a60 + 9068512.
+- **Ne yapıldı:** `deploy/yayinla.ps1` (PS 5.1'de `2>&1` ile çağırınca Vite uyarısı hata sayılıyor → Bash'ten `powershell -File` ile, yönlendirmeyi dışarıda yaparak çalıştırıldı). 17.12 paketiyle karşılaştırıldı: aynı 18 dosya, menü yolları aynı + `/siparis-irsaliye`. Paket `SentezServis-2026-12-21-siparis-irsaliye-chromium.zip`.
+- `uzaktan-yayimla.ps1` Get-Credential penceresi istediği için adımlar elle: oturumun \\192.168.1.4\C$ erişimi vardı (17.12'de yoktu). appsettings yedek → `sc stop` → 18 dosya kopyala (appsettings hariç) → `sc start` → yedek silindi.
+- **Sonuç / doğrulama:** `/api/surum` → derleme `9068512`, arayüz 2026-12-21 01:06. `/api/siparis-irsaliye` girişsiz 401 (uç yayında). appsettings değişmedi.
+- **Açık:** Chromium sunucuya henüz inmedi (`C:\ProgramData\SentezServis\chromium` yok); fiyat takibi işinin sonraki turunda iner. Sunucunun internete çıkabildiği doğrulanmadı. İlk gece mailinin 4. bölümü 22.12 00:00'da gelecek.
