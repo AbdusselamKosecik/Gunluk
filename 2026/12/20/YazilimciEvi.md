@@ -59,11 +59,17 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Sonuç / doğrulama:** 47 yeni, 46 kadro ve toplantı API denetimi geçti; canlı sürümden geçiş; yönetim, yazılımcı, müşteri ekranları. **Canlıya alınmadı.**
 - **Commit:** `723a39f` (`rust-demo`)
 
+### 7. Proje uçlarında sahiplik kontrolü; 6 ve 7 canlıya alındı (04:34)
+- **Neden:** Giriş yapmış herhangi biri, başkasının projesinde analiz onaylayabiliyor, ödeme durumunu değiştirebiliyordu.
+- **Ne yapıldı:** `projects.rs` `ensure_project_member`; `documents.rs`, `payments.rs`, `qa_revisions.rs` içindeki 10 yazma ucunda çağrılır. Müşteri serbest bırakılmış ödeme dilimini geri alamaz. İlan kapanınca ekip dışındaki yazılımcı projeyi açamaz (403); başvurmuş olan açar ama dosya, analiz, test ve revizyonları göremez.
+- **Canlıya alma:** Yedek `~/yazilimcievi/yedek-20261220-sozlesme-oncesi.sql`; önceki imaj `yazilimcievi:onceki` (`2a7a658`).
+- **Sonuç / doğrulama:** Yerelde 52 + 23 + 46 API denetimi geçti. Canlıda migration 6 başarılı, eski iki imza taşındı, dört site 200, yetkisiz yazılımcıya 403. Canlıda sözleşme hazırlama ve dosya yükleme denenmedi (kayıt oluşturmamak için).
+- **Geri dönüş:** Eski imaj + yedek birlikte geri yüklenmeli (0006 sütun kaldırıyor).
+- **Commit:** `27fde92` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
 - `/uploads` hâlâ oturumsuz; kişisel evrak eklenmeden önce kapatılmalı.
 - Demo yönetici girişi herkese açık (kullanıcı kararı: şimdilik açık kalsın).
 - Toplantı için e-posta/takvim daveti yok.
-- 6. madde canlıda değil (migration 0006; önce `pg_dump`).
-- Analiz yükleme/onayı ve ödeme durumu uçlarında proje sahipliği denetlenmiyor (eskiden beri).
