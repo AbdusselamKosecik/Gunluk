@@ -43,3 +43,11 @@ Ayrıca e-fatura gece kontrolünde eed86f79-… faturası soruldu; sipariş↔ir
 - `uzaktan-yayimla.ps1` Get-Credential penceresi istediği için adımlar elle: oturumun \\192.168.1.4\C$ erişimi vardı (17.12'de yoktu). appsettings yedek → `sc stop` → 18 dosya kopyala (appsettings hariç) → `sc start` → yedek silindi.
 - **Sonuç / doğrulama:** `/api/surum` → derleme `9068512`, arayüz 2026-12-21 01:06. `/api/siparis-irsaliye` girişsiz 401 (uç yayında). appsettings değişmedi.
 - **Açık:** Chromium sunucuya henüz inmedi (`C:\ProgramData\SentezServis\chromium` yok); fiyat takibi işinin sonraki turunda iner. Sunucunun internete çıkabildiği doğrulanmadı. İlk gece mailinin 4. bölümü 22.12 00:00'da gelecek.
+
+### 5. Excel'e aktar + kullanıcı sütunları (canlıya kuruldu)
+- **Neden:** Kullanıcı ekrana Excel çıktısı ve "kim yaptı" bilgisini istedi.
+- **Ne yapıldı:** `SiparisIrsaliyeExcel` (Özet + Farklar sayfası, numaralar metin, filtre + donuk başlık), `GET /api/siparis-irsaliye/excel` (sorgu yeniden çalışır), ekranda "Excel’e aktar". Kullanıcılar: `Erp_OrderReceipt.InsertedBy`, `Erp_InventoryReceipt.InsertedBy/UpdatedBy` → `Meta_User.UserName` (birden çok irsaliyede DISTINCT, virgülle); ekran + Excel (3 sütun) + mail (oluşturanlar).
+- **Sonuç / doğrulama:** Canlı 03 için Excel 447 satır, toplam fark −165.680,35. Kullanıcı dağılımı: sipariş Selin AKIN / Sentez; irsaliye **Terminal 6 (244), Terminal 5 (202)** → indirimsiz irsaliyeler el terminalinden kesiliyor; güncelleyen çoğunlukla Ahmet ADALAR / Selin AKIN. Sorgu 6,6 sn. .NET 932, UI 116.
+- **Kurulum:** fbc5b55 ve ardından 610182e canlıda (`/api/surum` doğrulandı, appsettings hash aynı). Chromium sunucuya indi (`C:\ProgramData\SentezServis\chromium\chrome-win64\chrome.exe` var).
+- **Commit:** `fbc5b55` Excel, `610182e` kullanıcı sütunları
+- **Açık:** Terminal 5/6 irsaliye sürecinin indirimi neden taşımadığı (el terminali akışı) araştırılmadı.
