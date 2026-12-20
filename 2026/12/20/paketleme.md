@@ -28,3 +28,22 @@ Kullanıcı: "Paketleme için exe çıkarır mısın, güncelleme için" (masaü
 ## Açık kalanlar / sonraki adım
 - Makinelere kurulum kullanıcıda. Gerçek Zebra'da Koli QR baskısı ve terazili tek tek okutma denenmeli.
 - NuGet uyarısı: System.Security.Cryptography.Pkcs 9.0.11 bilinen açıklar (NU1902/NU1903, yüksek); güncellenmedi.
+
+### 2. Koli QR: sıralama (13:05)
+- **Neden (kullanıcı):** "etiket yazdırmada KoliQr'da sıralama ekler misin, koli numarasına göre".
+- **Ne yapıldı:** "Sıralama" seçimi: Koli no (artan, varsayılan) / Koli no (azalan) / Yükleme (yeni önce, eski davranış).
+  `KoliQrEtiketi.Sirala` + `enum KoliQrSiralama`; rakamlar sayı olarak (`CompareOptions.NumericOrdering`, EXP9 < EXP10). Bellekte
+  sıralanır, seçimler korunur; baskı liste sırasıyla. Seçim `ayarlar.json` `KoliQrSiralama` (0/1/2). Metinler TR/EN/AR.
+- **Dokunulan dosyalar:** `Paketleme/Ekranlar/{KoliQrView.axaml,KoliQrViewModel.cs,UygulamaMetinleri.cs,Veri/KoliQrEtiketi.cs}`,
+  `Paketleme/Ortak/Veri/Ayarlar.cs`, `Paketleme.Tests/{KoliQrEtiketiTestleri,EkranGoruntusuTestleri}.cs`, `.gitignore`.
+- **Sonuç / doğrulama:** 220 test geçti (3 yeni), 60 DB testi atlandı; ekran TR/AR resimde görüldü, exe açıldı. Yazıcıda/canlı listede denenmedi.
+- **Commit:** `c14b34f`
+- **Paketler (dagitim/):** `paketleme-yama-2026-12-20-koli-qr-siralama.zip` (1,9 MB; yalnız bu sabahki 2026-12-20 tam paketi üstüne),
+  `paketleme-win-x64-2026-12-20-b-koli-qr-siralama.zip` (tam). Taban `paketleme-win-x64` bu sürüm.
+- **Kılavuz:** Dokuman `501e538` — metin + resimler TR/EN/AR, tek dosyalık HTML'ler yenilendi.
+
+### Açık (2)
+- Liste hâlâ en son yüklenen 3000 koliyle sınırlı (TOP, InsertedAt); sıralama bu 3000 içinde.
+- Model değişiminde 2 boş sıra kuralı sürüyor: numara sırasında modeller karışıksa boş etiket artar.
+- Doküman sitesi yayınlanmadı: \\10.250.1.1\c$ erişilemedi. Önce Dokuman'daki commit'siz `site/resimler.csv` değişikliği (~1800 satır
+  eksilme, bu iş öncesinden) incelenmeli, sonra `olustur.py` + `yayinla.ps1`.
