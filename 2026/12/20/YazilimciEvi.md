@@ -85,10 +85,21 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - **Sonuç / doğrulama:** Yerelde 69 + 23 + 46 API denetimi geçti; yazılımcı ve müşteri ekranı tarayıcıda. **Canlıya alınmadı.**
 - **Commit:** `84e4a7b` (`rust-demo`)
 
+### 10. Hizmet bedeli peşin, ücret doğrudan; "Projeyi bize bırakın" seçeneği
+- **Neden (kullanıcı kararları):** Müşteri yazılımcıya doğrudan öder; YazilimciEvi yalnız hizmet bedelini alır. Bedel yatmadan yazılımcıyla görüşme ve proje başlangıcı yok. Bedeli projenin zorluğuna göre yapay zekâ belirler. Eksik sözleşme maddeleri eklensin. 4. seçenek: projeyi YazilimciEvi kendi ekibiyle yapar, 2 haftada bir rapor verir.
+- **Hizmet bedeli:** `0008_upfront_service_fee.sql`, `backend/src/routes/service_fee.rs`. İlan açılınca arka planda Claude (`claude-opus-5-5`, resmi Rust SDK `anthropic` 0.3) zorluğu 1-5 puanlar; oran tablosu `RATE_BY_DIFFICULTY` = 10 / 12,5 / 15 / 17,5 / 20 (benim önerim, kullanıcı onaylamadı). Yapay zekâ yalnız puan verir, oranı seçemez. Müşteri adı ve bütçe gönderilmez. Anahtar yoksa veya hata olursa %15 kalır; yönetim elle değiştirebilir. Sözleşmeden sonra oran kilitli.
+- **Kapı:** SQL işlevi `service_fee_settled`. Müşteri "ödedim" der, yönetim onaylayınca açılır. Açılmadan iletişim bilgileri görünmez, müşteri ile yazılımcı aynı toplantıya çağrılamaz, proje başlamaz. Sözleşme yenilenip bedel artarsa fark ödenene kadar yeniden kapanır. Geçişte başlamış projeler "ödenmiş" sayıldı.
+- **Ödeme dilimleri:** "Emanet" kalktı. Durumlar PENDING, PAID (müşteri ödedi), RECEIVED (yazılımcı aldı), OVERDUE; ekipte herkes ayrı onaylar (`milestone_receipts`).
+- **4. seçenek:** `0009_managed_delivery.sql`, `backend/src/routes/managed.rs`, `ManagedOffer.tsx`, `ReportsPanel.tsx`. Müşteri fiyat ister, yönetim fiyat/süre/plan girer, müşteri seçer. Sözleşmede YazilimciEvi yüklenicidir, yazılımcı imzası yoktur; ilk taksit hesaba geçmeden başlamaz. 14 günde bir rapor, gecikince uyarı.
+- **Sözleşme maddeleri (`contracts.rs` `CLAUSES`, `MANAGED_CLAUSES`):** rol, hizmet bedeli, ücret, fatura, bağımsız çalışma, platform dışı anlaşma, gizlilik, sorumluluk, kayıtlar (HMK 193), başlangıç şartı. Yalnız yeni sözleşmelerde.
+- **Ortam değişkenleri:** `ANTHROPIC_API_KEY`, `SERVICE_FEE_PAYMENT_INFO` (ikisi de isteğe bağlı, sunucudaki `.env`).
+- **Sonuç / doğrulama:** 185 API denetimi (70 + 23 + 46 + 46) geçti; yapay zekâ sahte servisle denendi (doğru, geçersiz puan, ret, hata), **gerçek modelle denenmedi**. Canlıdaki sürümden yükseltme denendi. Müşteri ve yönetim ekranları tarayıcıda. **Canlıya alınmadı.**
+- **Commit:** `f54c03e` (`rust-demo`)
+
 ## Açık kalanlar / sonraki adım
 - Canlıda hiçbir yazılımcıya uzmanlık verilmedi; verilene kadar kimse ilana başvuramaz.
 - Kişiye ait evrak (kimlik, CV, vergi levhası) yükleme yok; istenirse eklenmeli.
 - Demo yönetici girişi herkese açık (kullanıcı kararı: şimdilik açık kalsın).
 - Toplantı için e-posta/takvim daveti yok.
-- Karar bekliyor: yazılımcı ücreti doğrudan mı ödenecek (öneri), lisanslı ödeme kuruluşuyla mı? Sistemdeki "emanet" adımları ve toplam tutar buna göre değişecek.
+- Kullanıcıdan beklenen: canlıya alma onayı, zorluk-oran tablosu, hesap bilgisi (IBAN), Anthropic API anahtarı, hizmet bedeli iade koşulu.
 - Hizmet bedelinin KDV dahil/hariç olduğu sözleşmede yazmıyor; sözleşme metni avukat ve mali müşavir görmedi.
