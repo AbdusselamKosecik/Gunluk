@@ -47,3 +47,7 @@ Kullanıcı: "Paketleme için exe çıkarır mısın, güncelleme için" (masaü
 - Model değişiminde 2 boş sıra kuralı sürüyor: numara sırasında modeller karışıksa boş etiket artar.
 - Doküman sitesi yayınlanmadı: \\10.250.1.1\c$ erişilemedi. Önce Dokuman'daki commit'siz `site/resimler.csv` değişikliği (~1800 satır
   eksilme, bu iş öncesinden) incelenmeli, sonra `olustur.py` + `yayinla.ps1`.
+
+### 3. Dokuman: Depo HTML'inde eksik Satın Alma bölümü
+- Tek dosyalık Depo HTML'i yeniden üretilince karantina/tahsis anlatımı düştü: 08.12'de `06-satin-alma-masaustu.md`'ye taşınmış ama
+  `kilavuz/html-olustur.py` GRUPLAR listesine eklenmemişti. Eklendi, HTML yenilendi. **Commit:** `df42545`
