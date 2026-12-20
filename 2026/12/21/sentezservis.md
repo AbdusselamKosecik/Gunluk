@@ -24,3 +24,15 @@ Ayrıca e-fatura gece kontrolünde eed86f79-… faturası soruldu; sipariş↔ir
 ## Açık kalanlar / sonraki adım
 - Sipariş↔irsaliye kontrolü yazılmadı: ERP (192.168.1.3) erişilemedi (VPN), şema doğrulanamadı. Bağ: `Erp_InventoryReceiptItem.OrderReceiptItemId` → `Erp_OrderReceiptItem`.
 - Chromium değişikliği canlıya kurulmadı; sunucunun internete çıkabildiği doğrulanmadı.
+
+### 3. Sipariş ↔ irsaliye tutar kontrolü (VPN açıldıktan sonra)
+- **Neden:** Sipariş doğru ama irsaliyeye indirim gelmiyor; gece maili ve uygulamada görülmesi istendi.
+- **Şema (canlı doğrulandı):** `Erp_InventoryReceiptItem.OrderReceiptItemId` → `Erp_OrderReceiptItem.OrderReceiptId` → `Erp_OrderReceipt`. Kalem `NetItemTotal + VatAmount` toplamı başlık `GrandTotal` ile tutuyor (15.477 siparişte 0 fark; irsaliyede 16.216'nın 20'si). Siparişe bağlı irsaliye tipleri 121 (ve az 120).
+- **Ne yapıldı:** `SiparisIrsaliyeKontrolu` (sipariş tarihi aralığı, yalnız irsaliyeli siparişler, ±0,01, kısmi sevk = adet farkı; indirim = DiscountsTotal + DistributedDiscount). Gece işi `fatura-mutabakat` aynı şirket ve aralıkta çalıştırıp maile "4. Sipariş tutarı ile irsaliye toplamı farklı olanlar" bölümünü ekliyor; hata olursa konuya "sipariş/irsaliye kontrolü EKSİK". `GET /api/siparis-irsaliye`, ekran `/siparis-irsaliye` (Operasyon menüsü).
+- **Dokunulan dosyalar:** `src/SentezServis.Core/Fatura/SiparisIrsaliyeKontrolu.cs`, `FaturaMutabakatMaili.cs`, `FaturaMutabakatJob.cs`, `src/SentezServis.Host/Api/SiparisIrsaliyeUclari.cs`, `Program.cs`, `tests/.../SiparisIrsaliyeKontroluTestleri.cs`, `web/src/api/siparisIrsaliye.ts`, `web/src/pages/SiparisIrsaliyeSayfasi(.test).tsx`, `App.tsx`, `Layout.tsx`
+- **Sonuç / doğrulama:** Canlı ERP'de gerçek kodla: 03 → 1.628 sipariş, 447 fark, 0 kısmi, 6,5 sn (örn. 00337106: sipariş 4.294,74, irsaliye 7.598,80, sipariş indirimi 3.003,69, irsaliye indirimi 0). 01 → 3 fark, 04 → 0. .NET 931, UI 115 yeşil.
+- **Commit:** `9068512` — Siparis/irsaliye tutar kontrolu: gece mailinde 4. bolum + uygulama ekrani
+
+## Açık kalanlar (güncel)
+- 9068512 ve a9d7a60 canlıya (192.168.1.4) kurulmadı; ekran tarayıcıda gerçek veriyle denenmedi.
+- 03'teki 447 indirimsiz irsaliyenin kök nedeni (hangi süreç irsaliyeyi indirimsiz kesiyor) araştırılmadı.
