@@ -60,3 +60,19 @@ Ayrıca e-fatura gece kontrolünde eed86f79-… faturası soruldu; sipariş↔ir
   - 2025 / SentezCore 02: 1 yılda ~300 bin irsaliyeli siparişte **hiç indirimli sipariş yok** (DiscountsTotal hep 0) → ölçülemedi.
   - 2023–2024 / SentezNewIst 03: sorun **20.07.2023'ten beri** var. Terminal 6 indirimli 227'nin 123'ünde, Terminal 1 24'ün 12'sinde düşürmüş; Terminal 4 3.347'nin yalnız 1'inde. Toplam ~142 irsaliye, ≈−58 bin TL.
 - **Kararlar:** Kod değişikliği yok.
+
+### 7. Tüm veritabanları + indirimi geçmeyen e-ticaret siparişleri Excel'i (yalnız okuma)
+- **Neden:** Kullanıcı ay ay Excel istedi; sonra kapsamı daralttı: yalnız indirim aktarılmamışlar, yalnız e-ticaret (SpecialCode dolu), "Sil Deneme" hariç, veritabanları arası tekrar sayım yok, %5 web indirimi mi daha fazlası mı ayrımı; sorgular paralel.
+- **Ne yapıldı:** Scratch C# (ClosedXML + Dapper, `Task.WhenAll` ile 4 canlı DB paralel, ~10 sn). Ölçüt: `DiscountsTotal>0`, irsaliye kalem indirimi 0, irsaliye tutarı siparişten >0,01 yüksek (kısmi sevk / düşük irsaliye alınmaz). Oran = DiscountsTotal ÷ Σ ItemTotal (KDV hariç); %4,5–5,5 = "%5 (web)". Tekilleştirme: şirket + COALESCE(ECMOrderNo, MarketPlaceOrderNo, DocumentNo), en yeni DB önce (SentezCore2026 > SentezCore > SentezNewIst > SentezNew).
+- **Önemli bulgu:** 03'ün 2025 verisi SentezCore'da değil SentezCore2026'da (önceki "2025 ölçülemedi" yanlıştı, düzeltildi). İlk sorun 05.05.2021 (01, Terminal 3). SentezNew/SentezNewIst 2021–2023 kopya.
+- **Sonuç:** 8.521 tekil sipariş (1.051 kopya elendi). %5: 4.284 adet / 224.876 TL; %5'ten fazla: 4.221 adet / 1.301.579 TL; %5'ten az: 16. Neredeyse tümü `web` (03: 6.776) ve `Shopify` (01: 996, 03: 744); Trendyol/Hepsiburada siparişlerinde yok. Yıllar: 2022 271/0, 2023 685/139, 2024 3/35, 2025 3/3.030, 2026 3.322/1.017.
+- **Dosyalar:** `C:\Users\abdus\Desktop\indirimi-gecmeyen-eticaret-siparisleri.xlsx` (Aylık, Yıllık, Kanal, İrsaliyeyi kesen, Detay, Açıklama); önceki `indirimsiz-irsaliye-aylik-tum-veritabanlari.xlsx`.
+- **Uyarı:** 01'deki büyük web/Shopify siparişlerinde (ör. 20650362) fark indirimden büyük → irsaliyede siparişte olmayan kalem de var; "kaçan indirim" orada üst sınırdır.
+
+### 8. Kategori reklam takibi + rakipleri toplu ekleme (canlıya kuruldu)
+- **Neden:** Kullanıcı kategori verip "kimin reklamı var, değişince haber" ve birden fazla rakibi kolay eklemeyi istedi. Kararlar: ürün+satıcı kaydı, Trendyol+HB ilk sayfa, sıra değişimi bildirilmez.
+- **Keşif (canlı sayfalar):** Trendyol `window["__single-search-result__PROPS"].data.products`, reklam `cardType:"ADS"` + `advert` (36 kartın 8'i). HB ızgarada reklam yok (`isPromoted` hep false); reklam `SponBrand__root` sponsorlu marka şeridi (`merchantAreaHeadTitle` + ürünler). `elbiseler-c-12087178` reklamsız sayfaya yönleniyor; `/ara?q=` reklamlı. Trendyol son reklam yerleri her açılışta dönüyor.
+- **Ne yapıldı:** `KategoriReklamlari.cs` (ayrıştırıcı + karşılaştırma: girdi = son 4 okumada yok; çıktı = 2 okuma önce var, son iki okumada yok), `KategoriReklamDeposu.cs`, migrasyon `026_fiyat_takip_kategori_reklamlari.sql`, `TarayiciKaziyici.KategoriReklamlariAsync/ListeHtmlAsync`, `FiyatTakipJob` (aynı 30 dk iş, Telegram `KategoriMesajiOlustur`), API `/api/fiyat-takibi/kategoriler`, `/kategori-degisimleri`, UI `KategoriReklamlari.tsx` + "Rakipleri toplu ekle" (her satıra bir adres), `docs/fiyat-takibi.md`.
+- **Doğrulama:** Gerçek sayfalarla Chromium: TY 8 reklam, HB 9 (U.S. Polo Assn., KarşıVitrin). LocalDB uçtan uca 3 tur, dönen yere rağmen 0 sahte değişim; değişim yazma/okuma, hata sayacı, silme denendi, DB silindi. .NET 941, UI 118.
+- **Kurulum:** `aef3d82` canlıda, `/api/surum` doğrulandı, appsettings aynı, canlı SentezServices'te 3 tablo oluştu.
+- **Açık:** Trendyol "Sponsorlu mağaza" alanı (istemcide doluyor) izlenmiyor. Canlıda henüz kategori eklenmedi. Telegram sohbeti ayarı hâlâ boşsa bildirim gitmez.
