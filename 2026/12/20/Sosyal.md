@@ -40,6 +40,12 @@ Dosyalar sunucuda hazırdı, site Docker yetkisi olmadığı için kapalıydı.
 - **Ne yapıldı:** Uygulama ID 2215887605978446 (portföy Uzman Adres, **doğrulanmamış**), Threads ID 1034796099064033. İzinler, adresler ve yapılandırmalar aynı: Facebook `1174616304949344`, Instagram `1197748346061871`; sunucudaki `.env` bunlara çevrildi.
 - **Sonuç / doğrulama:** Ayarlar panelde kaydedildi, site çalışıyor. Yeni anahtar girilmedi, uygulama yayınlanmadı. Eski uygulama (2426008838200244) yayında ama kullanılmıyor.
 
+### 6. "config_id gerekli" hatası (03:30)
+- **Neden:** Siteye ilk uygulamanın (2426008838200244) anahtarı kaydedilmişti, sunucudaki yapılandırma ise Uzman Adres uygulamasınındı.
+- **Ne yapıldı:** Tek `*_CONFIG_ID` yerine `META_CONFIGS=uygulama:facebook:instagram,...`; site kayıtlı anahtara uyan yapılandırmayı seçer. İki uygulama da sunucudaki `.env` içinde.
+- **Sonuç / doğrulama:** Testler geçti, canlıya kuruldu. 03:09'daki bağlanma denemesi "yönettiğin bir Facebook sayfası bulunamadı" vermişti. Dsi hesabında yalnız "By Kösecik" sayfası var; Uzman Adres sayfasının hangi hesapta olduğu kullanıcıya soruldu.
+- **Commit:** `f611317`
+
 ## Açık kalanlar / sonraki adım
 - İlk giriş, `SECRET_KEY` yedeği, gizlilik ve şartlar metinlerinin okunması.
 - Meta: yeni uygulamanın Facebook ve Threads anahtarları siteye girilecek (kullanıcı), yayınlama onayı, Threads Tester daveti, gerçek bağlantı denemesi. Sayfa listesi eksik gelirse yapılandırmaya `business_management` eklenir.
