@@ -111,3 +111,10 @@ yazilimcievi.com canlıda (`rust-demo`, commit `1abd653`; kurulum ve önceki iş
 - Toplantı için e-posta/takvim daveti yok.
 - Kullanıcıdan beklenen: canlıya alma onayı, zorluk-oran tablosu, hesap bilgisi (IBAN), Anthropic API anahtarı, hizmet bedeli iade koşulu.
 - Hizmet bedelinin KDV dahil/hariç olduğu sözleşmede yazmıyor; sözleşme metni avukat ve mali müşavir görmedi.
+
+### 12. Onaysiz yazilimci yalniz on analizi gorur + canliya alma
+- **Neden:** Kullanici: "on analizi her basvuracak gorsun; sozlesme, analiz onay sartlari, odemeler, hizmet bedeli, test/QA, revizyon, toplantilar ve diger basvuranlari onaysiz yazilimcilar gormesin."
+- **Ne yapildi:** `projects.rs` get_project_workspace: ekipte olmayan yazilimciya (is_outsider) analiz, onay sartlari, odemeler, test, revizyon bos; dosyalardan yalniz ilan acikken `REQUIREMENT`; zorluk/gerekce gizli; yanita `limited_view`. `files.rs`: onaysiz yazilimci yalniz acik ilanin REQUIREMENT dosyasini indirir. Arayuz: limited_view'da yalniz "Ilan & Secim" ve "Kadro" sekmesi, ozetin altinda "On Analiz Dosyalari"; yazilimciya hizmet bedeli orani gosterilmez. Toplantilar ve diger basvuranlar zaten kapaliydi.
+- **Sonuc:** tsc temiz, 217 API testi gecti.
+- **Commit:** `1e50dcc` — Onaysiz yazilimci yalniz on analizi gorur
+- **Canli:** Kullanici canli projede teklif olusturmak istedi (teklif ekrani canlida yoktu) → `sh deploy/gonder.sh` + `canli.sh` (yedek `yedek-20261220-teklif-oncesi.sql`, onceki imaj `yazilimcievi:onceki`). Migration 1-10 basarili, 7 kullanici / 6 proje korundu. Canlida artik 84e4a7b, f54c03e, 2a43742, 1e50dcc var.
