@@ -1,0 +1,43 @@
+# Yerel ayar: guncel koddan derlenir, yalniz bu bilgisayara acik.
+# Zep Cloud yerine graphiti-kopru + Graphiti'nin FalkorDB'si kullanilir.
+# Once X:\Yazilim\graphiti\mcp_server\docker calisiyor olmali.
+services:
+  mirofish:
+    image: mirofish-yerel:graphiti
+    build: .
+    environment:
+      - FLASK_DEBUG=False
+      - GRAPHITI_BRIDGE_URL=http://graphiti-kopru:8100
+      - INGESTION_WAIT_TIMEOUT_SECONDS=14400
+    depends_on:
+      graphiti-kopru:
+        condition: service_healthy
+    ports: !override
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:5001:5001"
+
+  graphiti-kopru:
+    image: graphiti-kopru:yerel
+    build: ./graphiti_kopru
+    container_name: graphiti-kopru
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - FALKORDB_HOST=graphiti-falkordb
+      - GRAPHITI_TELEMETRY_ENABLED=false
+    volumes:
+      - kopru_data:/data
+    networks: [default, graphiti]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  kopru_data:
+
+networks:
+  graphiti:
+    external: true
+    name: docker_default

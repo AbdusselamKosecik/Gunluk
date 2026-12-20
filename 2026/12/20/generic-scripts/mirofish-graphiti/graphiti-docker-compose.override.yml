@@ -1,0 +1,10 @@
+# Yerel ayar: panel 3001'de (3000 MiroFish'in), hepsi yalniz bu bilgisayara acik
+services:
+  graphiti-falkordb:
+    restart: unless-stopped
+    environment:
+      - GRAPHITI_TELEMETRY_ENABLED=false
+    ports: !override
+      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:8000:8000"

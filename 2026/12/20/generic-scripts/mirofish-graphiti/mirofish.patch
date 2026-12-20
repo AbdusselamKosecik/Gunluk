@@ -1,0 +1,48 @@
+diff --git a/backend/app/config.py b/backend/app/config.py
+index 02aed9a..696aede 100644
+--- a/backend/app/config.py
++++ b/backend/app/config.py
+@@ -30,7 +30,12 @@ class Config:
+     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
+     
+     # Zep配置
+-    ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
++    # The local Graphiti bridge needs no key; the SDK only requires a non-empty value.
++    ZEP_API_KEY = (
++        'yerel-graphiti'
++        if os.environ.get('GRAPHITI_BRIDGE_URL')
++        else os.environ.get('ZEP_API_KEY')
++    )
+     
+     # 文件上传配置
+     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
+diff --git a/backend/app/utils/zep.py b/backend/app/utils/zep.py
+index c8bd4c9..4a1127d 100644
+--- a/backend/app/utils/zep.py
++++ b/backend/app/utils/zep.py
+@@ -18,14 +18,23 @@ logger = get_logger("mirofish.zep")
+ 
+ T = TypeVar("T")
+ 
+-ZEP_CLOUD_BASE_URL = "https://api.getzep.com/api/v2"
++# GRAPHITI_BRIDGE_URL points at the local Graphiti bridge (graphiti_kopru/),
++# which implements the subset of the Zep API used by MiroFish.
++GRAPHITI_BRIDGE_URL = os.environ.get("GRAPHITI_BRIDGE_URL", "").strip().rstrip("/")
++ZEP_CLOUD_BASE_URL = (
++    f"{GRAPHITI_BRIDGE_URL}/api/v2"
++    if GRAPHITI_BRIDGE_URL
++    else "https://api.getzep.com/api/v2"
++)
+ # Keep request behavior aligned with the zep-cloud 3.25.0 SDK default that
+ # MiroFish used before introducing the shared client. This is an internal
+ # integration policy, not a deployment setting users need to tune.
+ ZEP_HTTP_REQUEST_TIMEOUT_SECONDS = 60.0
+ # Zep ingestion is asynchronous and may take several minutes. Preserve the
+ # original GraphBuilder deadline while keeping it separate from HTTP timeout.
+-ZEP_INGESTION_WAIT_TIMEOUT_SECONDS = 600
++ZEP_INGESTION_WAIT_TIMEOUT_SECONDS = int(
++    os.environ.get("INGESTION_WAIT_TIMEOUT_SECONDS", "600")
++)
+ MAX_ZEP_SEARCH_QUERY_CHARS = 400
+ MAX_ZEP_SEARCH_RESULTS = 50
+ 

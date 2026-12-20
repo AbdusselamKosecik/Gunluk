@@ -24,5 +24,14 @@
 - **Doğrulama:** dört adres de HTTP 200. Anahtar olmadığı için asıl işlevler denenmedi.
 - `.env` dosyalarında örnek değerler var, anahtarları kullanıcı girecek. Override dosyaları üçüncü taraf klonlarda, commit edilmedi (içerikleri yukarıda).
 
+### 3. MiroFish Zep Cloud yerine Graphiti'ye uyarlandı
+- **Karar (kullanıcı):** "Graphiti'ye uyarlayalım". PR 276/696 güncel kodla çakıştığı ve çok dosyaya dokunduğu için alınmadı.
+- **Yapılan:** `graphiti_kopru/kopru.py`: MiroFish'in kullandığı Zep API uçlarını karşılayan FastAPI servisi; arkada graphiti-core 1.0.1 + Graphiti kurulumunun FalkorDB'si (`docker_default` ağı). İş kuyruğu SQLite (`kopru_data` volume), yeniden başlatmada sürer. Arama sıralaması RRF (Zep'in cross_encoder'ı yerine, ek model çağrısı yok).
+- **MiroFish değişikliği:** yalnız `backend/app/utils/zep.py` ve `backend/app/config.py` (`GRAPHITI_BRIDGE_URL`, `INGESTION_WAIT_TIMEOUT_SECONDS`=14400).
+- **Yedek kod:** `generic-scripts/mirofish-graphiti/` (köprü, testler, `mirofish.patch`, override dosyaları).
+- **Yeniden kurma:** iki depoyu klonla; py dosyaları + Dockerfile → `MiroFish/graphiti_kopru/`, `docker-compose.override.yml` → `MiroFish/`, `git apply mirofish.patch`; önce graphiti'yi, sonra `docker compose up -d --build` ile MiroFish'i başlat.
+- **Doğrulama:** sahte yapay zekâ sunucusuyla uçtan uca test hepsi geçti (yükleme, tür/ilişki, arama, sayfalama, silme, geçersiz anahtar); iş sırasında `docker kill` sonrası kaldığı yerden sürdü; MiroFish'in 129 testi geçti.
+- **Denenmedi:** gerçek model, gerçek simülasyon ve rapor (anahtar yok). Bölümler sırayla işlendiği için uzun belgede süre uzar.
+
 ## Kararlar / açık kalanlar
-- MiroFish yalnız Zep Cloud'a bağlanır (`ZEP_API_URL` reddediliyor). Karar bekliyor: Zep ücretsiz kotası mı, Graphiti'ye uyarlama mı (başlangıç: MiroFish PR 276).
+- `X:\Yazilim\MiroFish\.env` → `LLM_API_KEY` kullanıcı girecek, sonra `docker compose up -d` ve küçük gerçek deneme.
