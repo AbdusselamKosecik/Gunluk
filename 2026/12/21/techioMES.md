@@ -20,3 +20,11 @@
   ```
 - **Doğrulama:** exe hash = paket; servis RUNNING; `GET :81/` 200, `/api/Shifts` 401.
 - **Geri dönüş:** servisi durdur, `.old-20261221` exe'yi ve yedek wwwroot'u geri koy, başlat.
+
+## 96403 Fashion okutma düzeltmesi (18:35) — CANLI YAZMA, kullanıcı onaylı
+- **Bulgu:** 96403 transection'ları yalnız Fashion'da (10.10.10.200/TechtsioMerkez, 2869 kayıt); dikimde (172.16.1.2) 0. Okutmalar demetin parent kartına (`Transections.SerialCardId`) yazılıyor.
+  Sentez (192.168.1.22, `Erp_WorkOrderProduction.UD_SerialNumber`=demet, `UD_SerialCodes`) ile karşılaştırma: demet 17,18 Sentez'de NATURAL/M, 19,20 NATURAL/XS; ilk gönderimde bedenler ters gitmiş, sonra silinip doğru tekrar gönderilmiş, ama 1371 okutma eski (silinmiş, sonradan başka siparişlere geçmiş) parent kartlarda ve yanlış varyantta kalmış.
+- **Düzeltme:** `Transections_yedek_20261221_96403` (1371 satır) yedek; sonra `SerialCardId` ve `OrderVariantId` aynı sipariş+demetin aktif parent kartına güncellendi (silme yok).
+- **Dikkat:** sqlcmd'yi `-I` (QUOTED_IDENTIFIER ON) ile çalıştır, yoksa indexed view yüzünden UPDATE 1934 hatası verir.
+- **Sonuç:** 17→56649203 M 341, 18→9D6CE1FC M 357, 19→C6CC5F02 XS 344, 20→66177404 XS 330; toplam 2869 değişmedi.
+- **Geri alma:** yedek tablodan `UPDATE t SET SerialCardId=y.SerialCardId, OrderVariantId=y.OrderVariantId FROM Transections t JOIN Transections_yedek_20261221_96403 y ON y.Id=t.Id`.
