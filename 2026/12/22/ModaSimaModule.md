@@ -1,0 +1,34 @@
+# ModaSimaModule — 2026-12-22
+
+## Bağlam
+03'te Terminal 5/6 siparişteki indirimi irsaliyeye taşımıyor (bkz. `2026/12/21/sentezservis.md`). Farkların listelenip
+faturanın siparişe eşitlenmesi istendi. Önce sentezservis düşünüldü; kullanıcı kararıyla **tamamı Sentez modülünde** yapıldı.
+
+## Yapılanlar
+
+### 1. Sipariş / Fatura Fark Kontrolü ekranı
+- **Neden:** Fatura indirimsiz kesildiği için siparişten yüksek kalıyor.
+- **Ne yapıldı:** ModaSima Module → Kontroller → "Sipariş / Fatura Fark Kontrolü". Giriş yapılan şirket + sipariş tarihi aralığı,
+  yalnız farklılar (±0,01). Sağ tuş "Seçilileri Eşitle": `InvoiceBO.Get` → `Erp_InventoryReceiptItem`'a `ItemType=100` alt indirim
+  satırı (önce satır eklenir, en son `DiscountAmount` yazılır; hesaplayıcı bu değişiklikle dağıtır) → toplam siparişle tutuyorsa
+  `PostData` → `Erp_Invoice.GrandTotal` yeniden okunup doğrulanır. İndirim (KDV hariç) = `fark × (GrandTotal − VatAmount) / GrandTotal`.
+- **Eşitlenmeyenler:** faturasız, e-belgesi oluşturulmuş (durum ≠ 0 veya ETTN dolu), kısmi sevk, bölünmüş, çok siparişli, siparişsiz
+  kalemli, sipariş yüksek, muhasebe fişli, dövizli, Trendyol (`trg_Erp_InventoryReceiptItem_TrendyolValidation` siparişsiz satırı reddeder).
+- **Dokunulan dosyalar:** `Services/SiparisFaturaFarkKurallari.cs`, `Services/SiparisFaturaFarkServisi.cs`,
+  `PresentationModels/SiparisFaturaFarkPM.cs`, `Views/SiparisFaturaFark.xaml`, `ModuleMenu.xml`, `ModaSimaModule.cs`,
+  `Controllers/EArsivController.cs` (durum adı metodu internal), `Tests/`, `docs/superpowers/`
+- **Komutlar:** `dotnet build ModaSimaModule.csproj`, `dotnet test Tests`
+- **Sonuç / doğrulama:** Derleme temiz, 26 birim testi geçti. Sorgu canlıda salt okunur (07.12–22.12): 03 → 119 eşitlenebilir
+  (−73.197,65 TL, hepsi Shopify), 444 gönderilmiş (−162.251,32 TL); 01 → 2 gönderilmiş. ~3 sn.
+  **Ekran Sentez'de açılmadı, InvoiceBO kaydı hiç denenmedi.**
+- **Commit:** `c36fbdc` — Siparis/fatura fark kontrolu ekrani
+
+## Kararlar
+- E-belgesi oluşturulmuş fatura eşitlenmez. Alt indirim seçildi: Sentez'in kendi fişleri de böyle (03'te 15.11'den beri 656 satır).
+- Onaylı faturada Sentez'in kendi yetki denetimi atlanmaz (119'un hepsi onaylı).
+
+## Açık kalanlar / sonraki adım
+- SentezCore2026Test'te kayıt denemesi: şirket 01, Ocak 2026, sipariş 00000714 (398,00 → 294,87), 00000766, 00000739.
+- Gönderilmiş faturalar için iptal ve iade işlemleri eklenecek.
+- Depoda bu işten önce var olan commit edilmemiş değişiklikler (EFautraController, EInvoiceInsert, IncomingEInvoiceGetControlService,
+  ECommerceTransfer silmeleri, csproj) push edilmedi.
