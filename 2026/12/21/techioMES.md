@@ -28,3 +28,6 @@
 - **Dikkat:** sqlcmd'yi `-I` (QUOTED_IDENTIFIER ON) ile çalıştır, yoksa indexed view yüzünden UPDATE 1934 hatası verir.
 - **Sonuç:** 17→56649203 M 341, 18→9D6CE1FC M 357, 19→C6CC5F02 XS 344, 20→66177404 XS 330; toplam 2869 değişmedi.
 - **Geri alma:** yedek tablodan `UPDATE t SET SerialCardId=y.SerialCardId, OrderVariantId=y.OrderVariantId FROM Transections t JOIN Transections_yedek_20261221_96403 y ON y.Id=t.Id`.
+
+## Gün yedeği (18:37)
+- Fashion'da 02.12 ve 18.12 günlerinin TÜM transection'ları: `Transections_yedek_20261221_gun` (15285 + 13282), ilgili `TransectionItems_yedek_20261221_gun` (79). 96403 güncellemesinden SONRA alındı; 96403'ün önceki hali `Transections_yedek_20261221_96403`'te.
