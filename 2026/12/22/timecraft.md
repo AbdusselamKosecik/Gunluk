@@ -33,3 +33,30 @@ Kullanıcılardan 3 şikayet: (1) yıkama "geçmişi içe aktar" sonrası sayfa 
 ## Açık kalanlar
 - Hata 2 için kullanıcı kararı: yalnız etüt modeline mi yazılsın, yanlış yazılanlar RouteTimeLog'dan geri alınsın mı; Techtsio'ya hangi yolla aktarılacağı.
 - İki projenin IIS'e yeniden kurulması.
+
+## Devam (02:15) — kullanıcı kararı: süreler 1.69'a da yazılsın, dikim/yıkama kendi serisi
+
+### 4. Onaylanan süre Techtsio (192.168.1.69 / TechtsioMerkez) model rotalarına da yazılır
+- **Neden:** REPORT_GunlukVerimlilik / SaatlikVerimlilik / YapilanIsler … `ModelRoutes.StandartTime` (SANİYE) okuyor; Sentez değişikliği oraya gitmiyordu
+  (örn. 1425-19 rota 60 sn, olması gereken 73,758). `Operations.AverageStandardTime` zaten güncel çıktı.
+- **Ne yapıldı:** `Etut/Services/EtutTechtsioSync.cs` (IEtutTechtsioSync, tek transaction, dk×60). Onay Sentez tx'i commit olduktan SONRA çağrılır;
+  hata onayı geri almaz, mesaja "Ancak Techtsio'ya (1.69) yazılamadı" eklenir (web kırmızı gösterir) + `techtsioSync` audit olayı.
+  Dikim (timecraft): işlemin bütün model rotaları + Operations. Yıkama (timecraft_Washing): yalnız etüdün modeli × işlem. Seri ayrımı EtutScope'tan.
+  Bağlantı `ConnectionStrings:Techtsio` (yoksa yazım kapalı). `EtutSetup.cs` kaydı, `EtutStudyService` yeni opsiyonel parametre.
+- **Test:** EtutSewingTests yeni test (saniye, hata onayı düşürmez). 137/137 iki repoda.
+- **Commit:** timecraft `d6bc0af`, timecraft_Washing `4d00072`.
+
+### 5. Geçmiş onayların 1.69'a eşitlenmesi (CANLI VERİ DEĞİŞTİ)
+- Hedef: Sentez'den — dikim: RouteTimeLog'daki işlemlerin kart süresi ×60 (bütün modeller); yıkama: onaylı 5xxx etütlerin model×işlem StandartTimeActual ×60. 147 hedef satır.
+- Önizleme + eski değer yedeği (Id, eski, yeni): `doc/sql/2026-12-22-techtsio-oncesi-yedek.txt` (iki repoda).
+- Sonuç: ModelRoutes 192 satır, Operations 0. Tekrar önizleme: fark 0.
+- **Geri dönüş:** yedek dosyasındaki Id → eski StandartTime ile UPDATE.
+
+### 6. Kurulum paketleri
+- `dotnet publish ... -r win-x64 --self-contained -p:RuntimeFrameworkVersion=10.0.12` → `X:\Gitlab\fredericTr\timecraft-publish-20261222` (dll DD99B240…),
+  `timecraft_Washing-publish-20261222` (2CC0F830…). 3.228:5985 erişilebilir; kurulum yönetici şifresi bekliyor.
+- Sunucuda DLL değişimi YETMEZ: site `appsettings.json`'a `ConnectionStrings:Techtsio` eklenmeli (yoksa 1.69 yazımı kapalı kalır).
+- APK: Android kodunda değişiklik yok → yeni APK gerekmiyor.
+
+## Açık kalanlar
+- 81 ve 84'e kurulum (şifre) + sunucu appsettings'e Techtsio bağlantısı; kurulumdan sonra bir onayla canlı doğrulama.
