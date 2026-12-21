@@ -60,3 +60,14 @@ Kullanıcılardan 3 şikayet: (1) yıkama "geçmişi içe aktar" sonrası sayfa 
 
 ## Açık kalanlar
 - 81 ve 84'e kurulum (şifre) + sunucu appsettings'e Techtsio bağlantısı; kurulumdan sonra bir onayla canlı doğrulama.
+
+### 7. Canlı kurulum (02:20) — 81 timecraft `d6bc0af`, 84 timecraft_Washing `4d00072`
+- **Kimlik:** `C:\Users\abdus\srv228.cred` (Export-Clixml; kullanıcı kaydetti). WinRM 192.168.3.228.
+- **Siteler:** 81 `timeCraft` → `C:\inetpub\verimlilik`; 84 `timeCraftWashing` → `C:\inetpub\verimlilik_washing`.
+- **Adımlar:** paket 3 dosyası → `C:\Deploy\<tag>`; yedek (dll/exe/pdb + appsettings.json); app_offline → havuz durdur → kopyala → başlat.
+  `appsettings.json` `ConnectionStrings`'e `Techtsio` (1.69) eklendi (iki site).
+- **Sorun:** ilk betikte PS5 `ConvertFrom-Json` dosyadaki sondaki virgülü reddetti → 84 adımı durdu (84 DLL kopyalanmamıştı, site eski sürümde açıktı).
+  Doğrulama kaldırılıp 84 baştan kuruldu. Ders: sunucu appsettings'i PS5 ile JSON doğrulama yapma (.NET virgülü kabul ediyor).
+- **Doğrulama:** DLL özetleri paketle aynı (81 DD99B240…, 84 2CC0F830…), iki site 200, olay günlüğünde son 15 dk hata 0.
+- **Geri dönüş:** `C:\Deploy\verimlilik-yedek-20261222-0220`, `C:\Deploy\verimlilik_washing-yedek-20261222-0220` içindeki dosyalar site klasörüne + havuz yeniden başlat.
+- Onay → 1.69 yazımı canlıda henüz bir gerçek onayla denenmedi.
