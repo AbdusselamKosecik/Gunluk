@@ -30,5 +30,13 @@ faturanın siparişe eşitlenmesi istendi. Önce sentezservis düşünüldü; ku
 ## Açık kalanlar / sonraki adım
 - SentezCore2026Test'te kayıt denemesi: şirket 01, Ocak 2026, sipariş 00000714 (398,00 → 294,87), 00000766, 00000739.
 - Gönderilmiş faturalar için iptal ve iade işlemleri eklenecek.
-- Depoda bu işten önce var olan commit edilmemiş değişiklikler (EFautraController, EInvoiceInsert, IncomingEInvoiceGetControlService,
-  ECommerceTransfer silmeleri, csproj) push edilmedi.
+
+### 2. Release derlemesi ve bekleyen değişikliklerin commit'i
+- **Neden:** Kullanıcı kurulum için DLL ve diskte bekleyen işin de depoya gitmesini istedi.
+- **Ne yapıldı:** `dotnet build ModaSimaModule.csproj -c Release` → `X:\GitHub\Sentez-Core\output\Release\net6.0-windows\ModaSimaModule.dll`.
+  Bekleyenler iki commit'e ayrıldı.
+- **Commit:** `cc66853` — CRS'ten arka planda e-fatura alma (`EFautraController`), şirket bazlı Insert, `ReceiptCalculator` ucu,
+  `IncomingEInvoiceGetControlService`, `ICSharpCode.SharpZipLib` kaynakları.
+  `0e65537` — `ECommerceTransfer` (37 dosya) kaldırıldı, csproj'a `InvoiceModule` referansı; geri almak için `git checkout c36fbdc -- ECommerceTransfer`.
+- **Sonuç / doğrulama:** Temiz kopyadan derleme 0 hata, 26/26 test. DLL kurulmadı, denenmedi.
+- **Dikkat:** `EInvoiceInsert.cs:103` gelen faturanın `DocumentNo`'suna `"-1"` ekliyor; deneme kalıntısı olabilir, kullanıcıya soruldu.
