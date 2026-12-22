@@ -46,3 +46,17 @@ faturanın siparişe eşitlenmesi istendi. Önce sentezservis düşünüldü; ku
 - **Ne yapıldı:** Satır `it.ID.Value` haline döndürüldü, Release DLL yeniden derlendi (22.12.2026 12:42, `output\Release\net6.0-windows`).
 - **Sonuç / doğrulama:** 0 hata, 26/26 test. DLL kurulmadı.
 - **Commit:** `a6fe673`
+
+## Trendyol maliyet / brüt kâr API'si (17:30)
+
+- **Neden:** Başka bir proje barkod ve pazaryeri oranını gönderip brüt kârı alacak. Hesap kaynağı: `trendyol hesaplama tablosu.xlsx`.
+- **Ne yapıldı:** `GET :3132/TrendyolMaliyet?barkod=...&oran=17.5[&satisFiyati=...]`. Formül: toplam = dolar×kur + kargo + kargo×%10 + satış×oran/1,2 + (satış/1,1)×%11 + panel 9; brüt kâr = (satış/1,1)/toplam − 1 (yüzde döner).
+- **Kararlar:** Dolar alış = 01 şirketi `Erp_InventoryPriceList` PriceType=1, PriceCode=MLYT, USD (kullanıcı onayı). Kur = pazartesi günkü `Meta_ForexRate` RateId=2 (Genel Satış; varsayım). Satış fiyatı verilmezse son Trendyol siparişinin birim fiyatı (varsayım). Sabitler DLL yanındaki `trendyol_maliyet.json`'da, her istekte okunur; Parametreler ekranı kullanılmadı çünkü istemci bilgisayarına yazıyor.
+- **Dokunulan dosyalar:** `Controllers/TrendyolMaliyetController.cs`, `Services/TrendyolMaliyetKurallari.cs`, `Tests/TrendyolMaliyetKurallariTests.cs`, `docs/trendyol-maliyet-api.md`, `ModaSimaModule.cs` (ModuleDirectory internal)
+- **Doğrulama:** Excel örneği birebir (%9,77); 44/44 test; Release derleme 0 hata; koddaki sorgu canlıda 3 barkodla çalıştı (6831 → %23,66; 2657 → −%20,73; 6110 → −%16,05). HTTP ucu LiveServer içinde henüz çağrılmadı.
+- **Commit:** `6c1da21`, `a073bf6`
+
+### Açık kalanlar
+- DLL'in LiveServer'a kurulup ucun denenmesi.
+- İptal/iade + yeni oluştur: tasarım sunuldu, "CRS'te de iptal edilsin mi" kararı bekliyor.
+- `ModaSimaModule.csproj`'da commit'lenmemiş değişiklik (SiparisFaturaFark.xaml Page→Resource): bu haliyle DLL'e derlenmiş baml değil ham xaml giriyor; kullanıcıya soruldu.
