@@ -55,6 +55,12 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 ### 8. Sentez ERP bordro karşılaştırması
 - Kullanıcı `D:\Backup\007-Coding\Sentez\SENTEZ-ERP\Core-Sentez\Modules` altındaki HRM modüllerinin bordro hesaplarının kontrol edilip eklenmesini istedi. Salt okunur karşılaştırma bir alt ajana verildi (TrAccrualService, AzAccrualService, SSI parametreleri, kıdem/ihbar ↔ `server/core`, `countries/TR.json`).
 
+### 9. Sentez karşılaştırmasının sonucu ve ilk iki düzeltme
+- **Bulgular (öncelik sırasıyla):** (1) asgari ücret vergi/damga istisnası eksik günlü ayda tam ay uygulanıyordu — bizde hata; (2) kıdem/ihbar çıplak ücretle hesaplanıyordu, giydirilmiş ücret gerekir; (3) işten çıkış kesintileri yoktu; orta: net kararlaştırılmış ek ödeme brütlemesi, kısmi istisnalı ekler (yemek/aile/çocuk yardımı SGK sınırları), engelli indirimi, sendika aidatı, özel sağlık/hayat sigortası; AZ: ikinci işte 200 AZN muafiyeti olmamalı. Sentez'deki AGİ, eski teşvikler, BES vergi indirimi, 506 kalıntıları eskimiş; taşınmadı.
+- **Düzeltme 1:** `server/core/src/payroll.rs` — asgari ücret matrahı ve damga istisnası `ratio` (ödenen gün / 30) ile çarpılıyor (GVK 23/18). Önce hatayı gösteren test yazıldı (`tr.rs` a_partial_month_gets_the_exemptions_of_its_days_only): 15 günde vergi 2.163,67 çıkıyordu, doğrusu 4.269,34. Commit `165bfae`, canlıya alındı.
+- **Düzeltme 2:** `termination_pay(..., extras, ...)` kıdem/ihbarı (ücret + düzenli ekler) ile, izni çıplak ücretle hesaplar; yeni `termination_deductions`: kıdemden `severance.levies` (damga), ihbardan yılın kümülatif dilimiyle gelir vergisi + damga (SGK yok), izinden SGK+işsizlik+gelir vergisi+damga. Paket alanları `severance.levies`, `notice_taxation` (`countries/TR.json`, `docs/country-pack.md`). API: net ücretin brütü, personelin sabit ek kazançları varsayılan ekler, `?extras=` ile değiştirilir, yılın matrahı bordrolardan. Ekran: ekler alanı, kesintiler ve net toplam, 11 dil. Testler: birim testi + 2 smoke denetimi; e2e 678 ok. Commit `35c25e6`, canlıya alındı.
+- **Ders:** canlı smoke çalışırken `smoke.sh` düzenlenirse bash yarıda bozulur (satır 425/976 sözdizimi hatası); iki smoke aynı hesapta paralel koşarsa dil denetimi çakışır. Artık betiğin kopyası (`scratchpad/smoke-copy.sh` + yanında `api/tests/cv`) tek başına koşuluyor.
+
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
 - Sıradaki PRD maddeleri: görevleri büyütme, projeler, hedef/KPI, performans, pozisyon ve görev tanımı, yasal takvim, küçükler.
