@@ -67,3 +67,10 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
   hâlâ 404 "Böyle bir uç yok"; tarayıcıda denenmedi.
 - **Commit:** `320a39e`
 - **Açık:** uç ms-p'ye yayınlanacak, anahtar Ayarlar'dan girilecek, sonra gerçek sayfada kontrol.
+
+### 5. Maliyet ucu canlıda doğrulandı (kod değişmedi)
+- **Sonuç / doğrulama:** `https://ms-p.uzmanadres.com/api/trendyol-maliyet` anahtarla 200 (6831 → brutKar 23.66); iç ağ
+  `http://192.168.1.4:81` aynı sonuç, anahtarsız 401, olmayan barkod 404 + `{success:false,message}`. Uzantının arka plan betiği
+  node'da gerçek uca karşı 6119'un 5 seçeneğiyle çalıştırıldı. Anahtar depoya/günlüğe yazılmadı.
+- **Açık:** uzantı yenilenip anahtar Ayarlar'dan girilecek, gerçek sayfada kontrol. Barkod 8699170387923 panelde "6119 Premium Comfort
+  Kaplı Emzirme Sütyeni", serviste "6119 Mikro Pedli Toparlayıcı Lohusa Bonding Sütyen" — maliyet eşleşmesi kontrol edilmeli.
