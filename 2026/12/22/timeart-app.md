@@ -47,6 +47,14 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 - **Doğrulama:** smoke'a çalışan ayın bordrosu denetimi; e2e smoke 668 geçti (yalnız beklenen iki iyzico).
 - **Commit:** `57d7dde`, canlıya alındı (migration yok). Canlı smoke: 596 denetimin hepsi geçti. Demo şirketin Aralık bordrosunda uyarı yeniden hesaplanınca görünür.
 
+### 7. Görevleri büyütme (PRD madde 2)
+- **Ne yapıldı:** `018_tasks.sql` (sorumlu kullanıcı, veren, onaylayan, üst görev, açıklama, öncelik, ilerleme, başlangıç, ilk termin, sonuç onayı, `review` durumu, `task_dependency`, `task_event`; tetikleyici ilk termini ve bitiş anını tutar). Görevler genel kaynaktan çıkarıldı: `server/api/src/tasks.rs` (görünürlük: admin/İK hepsi, müdür ekibini, herkes kendine verileni/verdiğini; adımlar start/wait/submit/approve/revise/reopen; açık alt görev ve bitmemiş bağımlılık kapatmayı engeller; döngüsel bağımlılık reddi; ilerlemeyi sorumlu, diğer alanları veren/müdür/İK değiştirir; termin değişince gerekçe kaydı). Web: `web/app/src/tasks/tasks.tsx` (liste, 5 sütunlu pano, görev sayfası: ilerleme, alt görevler, bağımlılıklar, geçmiş, mesaj), çalışan menüsüne Görevler, 11 dil.
+- **Doğrulama:** smoke bölüm 24 (7 denetim), e2e smoke 676 geçti (iki iyzico hariç), billing ve birim testleri; sahte veriyle ekran görüntüleri.
+- **Commit:** `a00619d`; `backup/before-018.dump` sonrası canlıya alındı (migration 18).
+
+### 8. Sentez ERP bordro karşılaştırması
+- Kullanıcı `D:\Backup\007-Coding\Sentez\SENTEZ-ERP\Core-Sentez\Modules` altındaki HRM modüllerinin bordro hesaplarının kontrol edilip eklenmesini istedi. Salt okunur karşılaştırma bir alt ajana verildi (TrAccrualService, AzAccrualService, SSI parametreleri, kıdem/ihbar ↔ `server/core`, `countries/TR.json`).
+
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
 - Sıradaki PRD maddeleri: görevleri büyütme, projeler, hedef/KPI, performans, pozisyon ve görev tanımı, yasal takvim, küçükler.
