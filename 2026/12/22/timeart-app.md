@@ -41,6 +41,12 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 - `backup/before-014-017.dump` (pg_restore --list 530 satır), `bash deploy/deploy.sh all`; migration 014-017 uygulandı, Caddyfile yeniden yüklendi.
 - Canlı `smoke.sh`: 595 denetimin hepsi geçti (ALL OK).
 
+### 6. Bordro uyarısı: okumasız günler ve bitmemiş ay
+- **Neden:** 80.000 net sorusu okumasız günlerden çıktı; bordro bunu söylemiyordu.
+- **Ne yapıldı:** `server/api/src/payroll.rs` maaş bordrosuna iki uyarı: `absent_days_unpaid` (devamsız gün sayısı) ve `month_not_finished` (çalışan ay). 11 dilde `payroll.warning_*` metinleri; ekran mevcut uyarı gösterimini kullanır.
+- **Doğrulama:** smoke'a çalışan ayın bordrosu denetimi; e2e smoke 668 geçti (yalnız beklenen iki iyzico).
+- **Commit:** `57d7dde`, canlıya alındı (migration yok). Demo şirketin Aralık bordrosunda uyarı yeniden hesaplanınca görünür.
+
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
 - Sıradaki PRD maddeleri: görevleri büyütme, projeler, hedef/KPI, performans, pozisyon ve görev tanımı, yasal takvim, küçükler.
