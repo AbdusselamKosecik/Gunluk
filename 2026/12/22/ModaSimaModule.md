@@ -40,3 +40,9 @@ faturanın siparişe eşitlenmesi istendi. Önce sentezservis düşünüldü; ku
   `0e65537` — `ECommerceTransfer` (37 dosya) kaldırıldı, csproj'a `InvoiceModule` referansı; geri almak için `git checkout c36fbdc -- ECommerceTransfer`.
 - **Sonuç / doğrulama:** Temiz kopyadan derleme 0 hata, 26/26 test. DLL kurulmadı, denenmedi.
 - **Dikkat:** `EInvoiceInsert.cs:103` gelen faturanın `DocumentNo`'suna `"-1"` ekliyor; deneme kalıntısı olabilir, kullanıcıya soruldu.
+
+### 3. Gelen e-faturada belge numarasındaki "-1" kaldırıldı
+- **Neden:** `EInvoiceInsert.cs:103` `DocumentNo`'ya `"-1"` ekliyordu; kullanıcı kaldırılmasını istedi.
+- **Ne yapıldı:** Satır `it.ID.Value` haline döndürüldü, Release DLL yeniden derlendi (22.12.2026 12:42, `output\Release\net6.0-windows`).
+- **Sonuç / doğrulama:** 0 hata, 26/26 test. DLL kurulmadı.
+- **Commit:** `a6fe673`
