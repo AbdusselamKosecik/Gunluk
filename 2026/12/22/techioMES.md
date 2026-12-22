@@ -18,3 +18,9 @@
 - **Önerilen düzeltme:** demet 17-20, IsRepair=0 ve IsLostTime=0 okutmaları; kart+işlem içinde StartDate sırasıyla önceki toplam < yeni kart adedi ise IsIllegal 1→0.
   Önizleme: 17: 132 satır/2206 adet, 18: 146/2340, 19: 124/2099, 20: 124/2112. 0→1 yapılmayacak (20'de 3 satır öyle görünüyor, dokunulmaz).
 - Personel verimliliğini değiştirir → kullanıcı onayı istendi.
+
+### Düzeltme (11:30) — kullanıcı: Transections asıl yeri 10.10.10.200 (Fashion), barkod/kart tanımları 69
+- Fashion'da aynı taşıma tekrar yapıldı: yedek `Transections_yedek_20261222_96403` (Fashion), 1372 satır COMMIT.
+  69'daki taşıma da duruyor → iki kopya aynı; Fashion'ı eski hale döndüren kopyalama (yönü bilinmiyor) artık eski değer getiremez.
+- Fashion raporu: 2160-1/2165-1/2167-1/2179-1/2188-2 484/0; 2161-2, 2181-4, 2188-1 hâlâ 364/120 → kök neden 2 (kaçak işaretleri), onay bekliyor.
+- Kaçak düzeltmesi onaylanırsa Fashion'da (asıl) VE 69'da aynı uygulanmalı.
