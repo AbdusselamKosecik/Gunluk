@@ -34,3 +34,20 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
 ## Açık kalanlar / sonraki adım
 - chrome://extensions'ta uzantıyı yenileyip gerçek sayfada kontrol (rozet döngüsü dahil).
 - `urunKutusuYaz` imzası JSON uzunluğu + contentId: fiyat aynı uzunlukta değişirse özet kutusu eski kalabilir.
+
+### 2. v1.7.0 — her seçeneğe brüt kâr (maliyet servisi)
+- **Neden:** Her fiyat aralığı / Plus seçeneğinde kalan brüt kârı ekranda görmek.
+- **Uç (kullanıcının tarifi, sunucu tarafı henüz yazılıyor):**
+  `GET https://ms-p.uzmanadres.com/TrendyolMaliyet?barkod=&oran=&satisFiyati=` → `{success, brutKar (yüzde), maliyetDolar, kur,
+  detay{urunMaliyetiTl, kargo, iadeKargo, pazaryeriTl, elleclemeReklamTl, panelUcreti, toplamMaliyet, satisFiyatiKdvsiz}}`;
+  hata: `{success:false, message}`. brutKar = KDV'siz satış / toplam maliyet − 1.
+- **Ne yapıldı:**
+  - `src/maliyet.js` (saf, UMD): adres kurma, yanıt okuma (JSON değilse "Sunucu hazır değil", geçici), gösterim metni + döküm.
+  - `src/arkaplan.js`: isteği service worker atar (CORS/CSP'ye takılmaz), en çok 4 eş zamanlı, 20 sn zaman aşımı, çerezsiz.
+  - `src/partner.js`: satırın ilk barkodu + seçeneğin commission/price değeri; sonuç adrese göre bellekte; geçici hata 60 sn sonra yeniden.
+  - `partner.css`: `.tkm-maliyet` yeşil/kırmızı/gri; `manifest.json`: host izni + maliyet.js.
+- **Dokunulan dosyalar:** yukarıdakiler, `test/maliyet.test.js`, `README.md`
+- **Sonuç / doğrulama:** npm test 19/19. Arka plan betiği node'da sahte chrome ile: 50 istek 4'erli tamam. Gerçek adres
+  şu an uç yerine panelin HTML'ini 200 ile dönüyor → "Sunucu hazır değil". Tarayıcıda ve gerçek JSON'la denenmedi.
+- **Commit:** `62d31c1` — Partner: her secenege maliyet servisinden brut kar (v1.7.0)
+- **Açık:** uç yayınlanınca gerçek sayfada kontrol; uçta kimlik doğrulama yok, maliyetler herkese açık olur.
