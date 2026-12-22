@@ -74,3 +74,10 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
   node'da gerçek uca karşı 6119'un 5 seçeneğiyle çalıştırıldı. Anahtar depoya/günlüğe yazılmadı.
 - **Açık:** uzantı yenilenip anahtar Ayarlar'dan girilecek, gerçek sayfada kontrol. Barkod 8699170387923 panelde "6119 Premium Comfort
   Kaplı Emzirme Sütyeni", serviste "6119 Mikro Pedli Toparlayıcı Lohusa Bonding Sütyen" — maliyet eşleşmesi kontrol edilmeli.
+
+### 6. v1.9.0 — test amaçlı kutular kaldırıldı
+- **Neden:** Kullanıcı: `.tkm-radyo-json` gibi "çalışıyor mu" diye eklenenler kalksın. Kâr yüzdesi canlıda çalışıyor (v1.8.0, 50/50 seçenek).
+- **Ne yapıldı:** `src/partner.js`: seçenek JSON kutusu, satır altı ürün JSON bloğu (özet + kopyala + ham) ve turuncu rozet silindi;
+  `.tkm-maliyet` doğrudan seçenek kabının arkasına konur. `partner.css` kuralları `:has(.tkm-maliyet)`e çevrildi. Teşhis: konsolda `[Kâr Marjı]` (debug).
+- **Sonuç / doğrulama:** npm test 19/19; gerçek sayfada kutular elle kaldırılıp yeni CSS enjekte edilerek yerleşim ölçüldü. v1.9.0 yüklenmiş olarak görülmedi.
+- **Commit:** `a068819` (geri almak için önceki sürüm: `320a39e`)
