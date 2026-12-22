@@ -1,0 +1,24 @@
+# sentezservis — 2026-12-22
+
+## Bağlam
+Canlıda `aef3d82` (kategori reklam takibi) vardı; kullanıcı bir kategori (sutyen) ve 6 ürün eklemişti. İstekler: ürün ekleme formu yeniden düzenlensin, "Penti reklama girdi" bildirimi, reklamlarda firma/ürün/fiyat, bütün değişimler Telegram grubuna ayrıntılı gitsin.
+
+## Yapılanlar
+
+### 1. Tek formda ürün + kategori + rakipler
+- **Neden:** Adres adres ekleme ve toplu ekleme ayrı ayrıydı.
+- **Ne yapıldı:** "Ürün ekle" formu: ürün adı (= grup), bizim adres, kategori adı + adresi; altında alt alta karşı adres + karşı kategori. Çoklu yapıştırma satırlara bölünür. `POST /api/fiyat-takibi/urun-seti` tek işlemde yazar; kategori adresi izlenmiyorsa reklam takibine de eklenir. Var olan gruba "Rakip ekle". Eski "Adres ekle" / "Rakipleri toplu ekle" kalktı.
+- **Dosyalar:** `web/src/components/UrunSetiFormu.tsx`, `FiyatTakibiSayfasi.tsx`, `FiyatTakipUclari.cs` (`SetiDogrula`), `FiyatTakipDeposu.UrunSetiEkleAsync`
+
+### 2. Firma (mağaza) reklamları ve firma/ürün/fiyat ayrıntısı
+- **Keşif:** Trendyol listesinin üstündeki/aralarındaki "Sponsorlu" kutular `[data-testid="seller-store-widget"]` (JSON'da yalnız `widgets.single[].feedingSource=STORE_ADS`, içerik istemcide dolar). `kadin-sutyen-x-g1-c63` 14:00'te ilk kutu Penti, 14:10'da Magic Form; bir dakika içindeki 5 ayrı açılışta sabit → gerçek yayın değişimi.
+- **Ne yapıldı:** `KategoriReklami` artık `Yer` (magaza/urun), `SaticiAdi`, `Fiyat`, `Urunler` taşır. Mağaza reklamının anahtarı firma. Trendyol ürün kartında yalnız `merchantId` var → firma adı mağaza sayfası başlığından bir kez okunup `fiyat_takip_saticilari`'nda saklanır. Fiyat `price.sanitizedPrice.finalPrice`. Kart şablonu değişmiş: ad/marka `title` altında. İlk okuma "izleme başladı, şu an reklamda" listesi yollar. Eski biçimli okumalar kıyasa girmez.
+- **Düzeltilen hata:** Ürün bazlı "Reklam / sıra" sütunu Trendyol'da hep "yok" veriyordu (sponsorlu kartın ekranda işareti yok); artık gömülü listeden okunuyor. Aynı kategori adresi çalışma başına bir kez açılıyor.
+- **Dosyalar:** `KategoriReklamlari.cs`, `KategoriReklamDeposu.cs`, `TarayiciKaziyici.cs`, `FiyatTakipJob.cs`, migrasyon `027_kategori_reklam_ayrintilari.sql`, `docs/fiyat-takibi.md`
+- **Doğrulama:** Gerçek Trendyol ve Hepsiburada sayfaları okundu; .NET 948, UI 118 test geçti.
+- **Commit:** `c1b6045`
+
+### 3. Canlıya kurulum + Telegram
+- **Ne yapıldı:** `yayinla.ps1` → 18 dosya, menü önceki paketle aynı → `sc stop` → kopya (VPN'de ~7 dk, bu sürede servis kapalıydı) → `cmp` ile doğrulama → canlı `appsettings.json`'a `Telegram` (Etkin, BotAnahtari) ve `FiyatTakibi.TelegramSohbetleri` eklendi → `sc start`. Bot `@modasima_bot`, grup "Modasima eticaret" (`-5152772881`); anahtar yalnız sunucuda, depoda yok.
+- **Doğrulama:** `/api/surum` `c1b6045`; `urun-seti` girişsiz 401; migrasyon 027 uygulandı.
+- **Not:** Sonraki kurulumlarda önce yeni ada kopyalayıp servisi yalnız ad değiştirirken durdurmak kesintiyi saniyelere indirir.
