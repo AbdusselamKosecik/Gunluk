@@ -24,3 +24,11 @@
   69'daki taşıma da duruyor → iki kopya aynı; Fashion'ı eski hale döndüren kopyalama (yönü bilinmiyor) artık eski değer getiremez.
 - Fashion raporu: 2160-1/2165-1/2167-1/2179-1/2188-2 484/0; 2161-2, 2181-4, 2188-1 hâlâ 364/120 → kök neden 2 (kaçak işaretleri), onay bekliyor.
 - Kaçak düzeltmesi onaylanırsa Fashion'da (asıl) VE 69'da aynı uygulanmalı.
+
+### Kaçak işaretleri düzeltildi (11:55) — kullanıcı onaylı, iki sunucuda
+- Kural: demet 17-20 aktif parent kartlar, IsRepair=0 ve IsLostTime=0; kart+işlem içinde (StartDate, Id) sırası; önceki toplam < yeni kart adedi → IsIllegal 1→0. 0→1 yapılmadı.
+- Yedek: `Transections_yedek_20261222_96403_kacak` (her iki sunucuda, yalnız değişen satırlar).
+- Fashion (10.10.10.200): 522 satır; 69: 526 satır (69'da 10 fazla okutma var).
+- REPORT_F_OrderTracking (Fashion): 2161-2 479/5, 2181-4, 2188-1, 2188-2, 2167-1 … 484/0. Kalan farklar diğer demetlerin okutulmamasından
+  (örn. 2182-1R 7 demet, 2115-1 8 demet); demet 17-20 işlemlerde 238'e yakın/tam.
+- **Geri alma:** `UPDATE t SET IsIllegal=y.IsIllegal FROM Transections t JOIN Transections_yedek_20261222_96403_kacak y ON y.Id=t.Id`.
