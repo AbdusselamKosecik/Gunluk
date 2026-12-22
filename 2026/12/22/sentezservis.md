@@ -33,3 +33,13 @@ Canlıda `aef3d82` (kategori reklam takibi) vardı; kullanıcı bir kategori (su
 - **Commit:** `8163260`
 - **Önceki kurulumun ilk turu (14:25):** 7/7 sayfa okundu, sunucu Telegram mesajını kendisi gönderdi; gruba ayrıca örnek bildirim atıldı.
 - **Açık:** Üstü çizili yazı gerçek bir Telegram bildiriminde henüz görülmedi; ilk fiyat/kampanya değişiminde bakılacak.
+
+### Trendyol maliyet / brüt kâr API'si (17:40)
+- **Neden:** Başka bir proje barkod ve pazaryeri oranını gönderip brüt kârı alacak. Önce ModaSimaModule'e yazılmıştı; kullanıcı buraya istedi, taşındı.
+- **Ne yapıldı:** `GET /api/trendyol-maliyet?barkod=&oran=17.5[&satisFiyati=]`. Toplam = dolar×kur + kargo + kargo×%10 + satış×oran/1,2 + (satış/1,1)×%11 + panel 9; brüt kâr = (satış/1,1)/toplam − 1 (yüzde).
+- **Kararlar:** Dolar alış = 01 şirketi MLYT (kullanıcı onayı). Kur = pazartesi USD Genel Satış; satış fiyatı verilmezse son Trendyol siparişi (ikisi varsayım, kullanıcıya bildirildi). Sabitler `appsettings.json` `TrendyolMaliyet`; `IOptionsMonitor` ile yeniden başlatmadan geçerli. Dış çağrı `X-Api-Key` ister; ayarda anahtar yoksa yalnız oturum açan kullanıcı.
+- **Dosyalar:** `src/SentezServis.Core/TrendyolMaliyet/*`, `src/SentezServis.Host/Api/TrendyolMaliyetUclari.cs`, `Ayarlar.cs`, `Program.cs`, `tests/.../TrendyolMaliyetTestleri.cs`, `docs/trendyol-maliyet.md`
+- **Doğrulama:** .NET 967/967. Uç tek başına yerelde ayağa kaldırılıp canlı ERP'ye (salt okuma) HTTP ile çağrıldı: 6831 → %23,66; 2657 → −%20,73; 400/401/404 doğru.
+- **Tuzak:** Testleri `--artifacts-path` ile koşturma; kaynak tarayan testler depoyu bulamayıp düşüyor.
+- **Commit:** `cfdfa42`
+- **Açık:** Canlıya (192.168.1.4) kurulmadı; canlı `appsettings.json`'a `ApiAnahtari` eklenecek.

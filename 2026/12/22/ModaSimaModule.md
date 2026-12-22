@@ -60,3 +60,6 @@ faturanın siparişe eşitlenmesi istendi. Önce sentezservis düşünüldü; ku
 - DLL'in LiveServer'a kurulup ucun denenmesi.
 - İptal/iade + yeni oluştur: tasarım sunuldu, "CRS'te de iptal edilsin mi" kararı bekliyor.
 - `ModaSimaModule.csproj`'da commit'lenmemiş değişiklik (SiparisFaturaFark.xaml Page→Resource): bu haliyle DLL'e derlenmiş baml değil ham xaml giriyor; kullanıcıya soruldu.
+
+### Trendyol maliyet ucu kaldırıldı (17:40)
+- Kullanıcı isteğiyle sentezservis'e taşındı (`cfdfa42`); burada yalnız iptal/iade işleri kalacak. Revert: `47d453b`, `685c186`. Release DLL yeniden derlendi (17:37, 0 hata, 26/26 test); 17:33 DLL'i kullanılmamalı.
