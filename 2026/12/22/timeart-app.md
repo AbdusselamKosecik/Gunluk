@@ -22,6 +22,24 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 - **Ne yapıldı:** denetim önce sınırı 365 güne ayarlayıp bakıyor (`server/smoke.sh`).
 - **Sonuç:** smoke 648 geçti, yalnız beklenen iki iyzico denetimi kaldı. Not: makbuz numaraları yıla bağlı (`2026-…`); 2027'de başka denetimler de kalabilir.
 
+### 3. İş talepleri (Modasima PRD madde 1: departmanlar arası talep ve SLA)
+- **Neden:** Kullanıcı PRD'deki eksikleri sırayla istedi; ilki bölümler arası talep ve SLA.
+- **Ne yapıldı:**
+  - `server/core/src/sla.rs`: iş takvimi (günler, saatler, resmi tatil, yarım gün) ya da 7/24; `add`, `between`, `standing`. Birim testleri.
+  - `017_service_requests.sql`: `service_category` (bölüm, hedefler, 7/24, onay), `service_request` (yıllık sıra no, hedefler kopyalanır, `paused_minutes`, ilk çözüm ve zamanında mı, uyarı damgaları), `service_request_event`, `service_request_counter`.
+  - `server/api/src/service.rs`: katalog, liste (gönderdiklerim / bölümüme gelenler / onayımı bekleyenler), özet (uyum oranı; ölçüm yoksa null), ayrıntı (`actions` sunucudan), adımlar (satır kilitli), mesajlar, dakikalık uyarı işi (%80, aşım, atanmadı) ve 5 gün sonra kendiliğinden kapanma.
+  - Görünürlük: talep eden, onaylayan, hedef bölüm ve üst bölümlerinin üyeleri, bölüm yöneticileri (müdür, vekil, şef), admin ve İK.
+  - `workflow.rs` `Target::Member`; `mail.rs` posta metinleri (yalnız no ve konu); ayar `service_hours`; `resources.rs` `service-categories`.
+  - Web: `web/app/src/service/requests.tsx` (liste, ayrıntı, katalog ve iş saatleri), menüde herkese "İş talepleri", bildirim bağlantıları, 11 dil (138 anahtar).
+- **Doğrulama:** smoke bölüm 23 (19 denetim), e2e uyarı denetimi (dakikalık iş), birim testleri, migration; sahte veriyle başsız Chrome ekran görüntüleri.
+- **Commit:** `b8cb39a`.
+
+### 4. Bordro sorusu: 80.000 net yerine 72.586,58
+- **İnceleme:** Demo Tekstil, sicil 103, Aralık 2026. Netten brüte doğru (120.954,45). Aralık puantajında 4 gün devamsız; 27/30 gün ödendi. 16, 17, 18 ve 21 Aralık'ta okuma yok (demo veri 18.12'de yüklendi, okumalar 15.12'ye kadar). Hesap hatası değil; ay bitmeden ve okumasız günlerle hesaplanmış.
+
+### 5. Canlıya alma
+- `backup/before-014-017.dump` (pg_restore --list 530 satır), `bash deploy/deploy.sh all`; migration 014-017 uygulandı, Caddyfile yeniden yüklendi.
+
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
-- Canlıya alınmamışlar: `a4672b0`, `2789db0`, `449b3cf`, `30c8371` (migration 014, 015, 016; önce yedek).
+- Sıradaki PRD maddeleri: görevleri büyütme, projeler, hedef/KPI, performans, pozisyon ve görev tanımı, yasal takvim, küçükler.
