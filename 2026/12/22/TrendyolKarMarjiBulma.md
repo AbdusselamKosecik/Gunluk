@@ -57,3 +57,13 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
 - **Ne yapıldı:** `src/maliyet.js` `goster`: yazı "%23,66"; ipucuna (title) brüt kâr, satış fiyatı, komisyon eklendi. `partner.css`: 15px kalın.
 - **Sonuç / doğrulama:** npm test 19/19; tarayıcıda denenmedi (uç yayında değil).
 - **Commit:** `f6a3a56`
+
+### 4. v1.8.0 — yeni uç yolu ve API anahtarı
+- **Neden:** Uç `GET /api/trendyol-maliyet?barkod=&oran=&satisFiyati=` + `X-Api-Key` başlığı oldu; alan adı aynı (`https://ms-p.uzmanadres.com`).
+- **Ne yapıldı:** `src/maliyet.js` yol, 401/403 → "API anahtarı geçersiz", uç yoksa (404) geçici hata; `src/arkaplan.js` başlığı ekler,
+  `redirect:'error'`; Ayarlar sayfasında anahtar alanı → `chrome.storage.local` `maliyetApiAnahtari` (sync'e ve depoya gitmez);
+  `src/partner.js` anahtar değişince hemen yeniden sorar.
+- **Sonuç / doğrulama:** npm test 19/19; arka plan betiği node'da: anahtarsız istek atılmıyor, anahtarla başlık gidiyor. Canlı adres
+  hâlâ 404 "Böyle bir uç yok"; tarayıcıda denenmedi.
+- **Commit:** `320a39e`
+- **Açık:** uç ms-p'ye yayınlanacak, anahtar Ayarlar'dan girilecek, sonra gerçek sayfada kontrol.
