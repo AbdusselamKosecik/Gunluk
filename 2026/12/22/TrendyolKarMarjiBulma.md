@@ -81,3 +81,16 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
   `.tkm-maliyet` doğrudan seçenek kabının arkasına konur. `partner.css` kuralları `:has(.tkm-maliyet)`e çevrildi. Teşhis: konsolda `[Kâr Marjı]` (debug).
 - **Sonuç / doğrulama:** npm test 19/19; gerçek sayfada kutular elle kaldırılıp yeni CSS enjekte edilerek yerleşim ölçüldü. v1.9.0 yüklenmiş olarak görülmedi.
 - **Commit:** `a068819` (geri almak için önceki sürüm: `320a39e`)
+
+### 7. v1.10.0 — girilen fiyatın kârı + tek hizada yüzdeler
+- **Neden:** Kullanıcı fiyat kutusuna yazdığı tutarın kârını altında görmek istedi; yüzdeler farklı yüksekliklerdeydi.
+- **Ne yapıldı:**
+  - `[data-testid=inline-currency-input]`: komisyon tutarın düştüğü aralıktan (`aralikBul`: "ve altı" sınırlarından fiyata en yakın; hiçbiri
+    değilse "ve üstü"). `[data-testid=ty-plus-inline-currency-input]`: tutar ≤ Plus fiyatı ise Plus komisyonu, değilse "Plus fiyatının üstünde".
+  - Sonuç `.price-text` arkasına; yazım durduktan 600 ms sonra istek (`input` olayı dinlenir). Açılan beden satırında (`tr.barcode-row`)
+    o bedenin barkodu (`satirBarkodu`: bilinen barkodlarla eşleştirir, metin "…923Beden" diye bitişik geliyor).
+  - `partner.css`: `.price-box` min 120px, Plus üst kısmı 155px, etiket altı 17px → 5 yüzde ve 2 giriş kutusu aynı hizada.
+- **Dokunulan dosyalar:** `src/partner.js`, `src/maliyet.js`, `src/partner-veri.js`, `partner.css`, `manifest.json`, `README.md`, `test/*.test.js`
+- **Sonuç / doğrulama:** npm test 21/21. Gerçek sayfada CSS enjekte edilip 10 satırda hiza ölçüldü (fark 0px), aralık bulma gerçek kartlarla denendi.
+  v1.10.0 yüklenmiş olarak ve elle fiyat yazılarak denenmedi.
+- **Commit:** `dbed918`
