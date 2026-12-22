@@ -39,6 +39,7 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 
 ### 5. Canlıya alma
 - `backup/before-014-017.dump` (pg_restore --list 530 satır), `bash deploy/deploy.sh all`; migration 014-017 uygulandı, Caddyfile yeniden yüklendi.
+- Canlı `smoke.sh`: 595 denetimin hepsi geçti (ALL OK).
 
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
