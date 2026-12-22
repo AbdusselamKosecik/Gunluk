@@ -61,6 +61,11 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 - **Düzeltme 2:** `termination_pay(..., extras, ...)` kıdem/ihbarı (ücret + düzenli ekler) ile, izni çıplak ücretle hesaplar; yeni `termination_deductions`: kıdemden `severance.levies` (damga), ihbardan yılın kümülatif dilimiyle gelir vergisi + damga (SGK yok), izinden SGK+işsizlik+gelir vergisi+damga. Paket alanları `severance.levies`, `notice_taxation` (`countries/TR.json`, `docs/country-pack.md`). API: net ücretin brütü, personelin sabit ek kazançları varsayılan ekler, `?extras=` ile değiştirilir, yılın matrahı bordrolardan. Ekran: ekler alanı, kesintiler ve net toplam, 11 dil. Testler: birim testi + 2 smoke denetimi; e2e 678 ok. Commit `35c25e6`, canlıya alındı.
 - **Ders:** canlı smoke çalışırken `smoke.sh` düzenlenirse bash yarıda bozulur (satır 425/976 sözdizimi hatası); iki smoke aynı hesapta paralel koşarsa dil denetimi çakışır. Artık betiğin kopyası (`scratchpad/smoke-copy.sh` + yanında `api/tests/cv`) tek başına koşuluyor.
 
+### 10. Canlı denetim ve iki ek düzeltme
+- Canlı smoke (görevler + işten çıkış sonrası, kopya betikle tek başına): 606 ok, ALL OK.
+- **AZ ikinci iş** (`c03c372`): `countries/AZ.json` `main_job` alanı (varsayılan evet), hayırsa `income_tax.personal_allowance` 0 (Vergi Məcəlləsi 102.1.6). Test: petrol-gaz/kamu 2.000 AZN'de vergi 252 → 280.
+- **TR engellilik indirimi** (`1bc9631`): yeni paket alanı `income_tax.monthly_deduction` (matrahın kendisinden düşer, kümülatif matrah taşır, asgari ücret istisnasını değiştirmez); `TR.json` `disability` alanı ve kurallar: 1. derece 12.000, 2. derece 7.000, 3. derece 3.000 TL/ay (332 seri no. GVGT, 2026; alomaliye, PwC kaynakları). Test: 100.000 brütte matrah 12.000, vergi 1.800 azalır. İşten çıkış hesabı artık `values_for_employee` ile kişinin kurallarını kullanıyor. Canlıya alındı.
+
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
 - Sıradaki PRD maddeleri: görevleri büyütme, projeler, hedef/KPI, performans, pozisyon ve görev tanımı, yasal takvim, küçükler.
