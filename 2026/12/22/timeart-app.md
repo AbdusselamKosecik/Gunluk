@@ -45,7 +45,7 @@ Kullanıcı "Modasima 360" adlı bir PRD yapıştırdı: belgeye göre eksikleri
 - **Neden:** 80.000 net sorusu okumasız günlerden çıktı; bordro bunu söylemiyordu.
 - **Ne yapıldı:** `server/api/src/payroll.rs` maaş bordrosuna iki uyarı: `absent_days_unpaid` (devamsız gün sayısı) ve `month_not_finished` (çalışan ay). 11 dilde `payroll.warning_*` metinleri; ekran mevcut uyarı gösterimini kullanır.
 - **Doğrulama:** smoke'a çalışan ayın bordrosu denetimi; e2e smoke 668 geçti (yalnız beklenen iki iyzico).
-- **Commit:** `57d7dde`, canlıya alındı (migration yok). Demo şirketin Aralık bordrosunda uyarı yeniden hesaplanınca görünür.
+- **Commit:** `57d7dde`, canlıya alındı (migration yok). Canlı smoke: 596 denetimin hepsi geçti. Demo şirketin Aralık bordrosunda uyarı yeniden hesaplanınca görünür.
 
 ## Açık kalanlar
 - Modasima PRD'sine göre eksikler için öncelik kullanıcıdan bekleniyor.
