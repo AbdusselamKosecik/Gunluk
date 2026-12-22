@@ -51,3 +51,9 @@ tek tabloda. Uzantı v1.5.0 satırları eşliyordu (10/10) ama kutular bozuktu. 
   şu an uç yerine panelin HTML'ini 200 ile dönüyor → "Sunucu hazır değil". Tarayıcıda ve gerçek JSON'la denenmedi.
 - **Commit:** `62d31c1` — Partner: her secenege maliyet servisinden brut kar (v1.7.0)
 - **Açık:** uç yayınlanınca gerçek sayfada kontrol; uçta kimlik doğrulama yok, maliyetler herkese açık olur.
+
+### 3. v1.7.1 — ekranda yalnız yüzde
+- **Neden:** Kullanıcı: ekranda "%23.66" gibi görünsün, diğer hesaplar üstüne gelince gelsin.
+- **Ne yapıldı:** `src/maliyet.js` `goster`: yazı "%23,66"; ipucuna (title) brüt kâr, satış fiyatı, komisyon eklendi. `partner.css`: 15px kalın.
+- **Sonuç / doğrulama:** npm test 19/19; tarayıcıda denenmedi (uç yayında değil).
+- **Commit:** `f6a3a56`
