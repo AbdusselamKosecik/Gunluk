@@ -22,3 +22,14 @@ Canlıda `aef3d82` (kategori reklam takibi) vardı; kullanıcı bir kategori (su
 - **Ne yapıldı:** `yayinla.ps1` → 18 dosya, menü önceki paketle aynı → `sc stop` → kopya (VPN'de ~7 dk, bu sürede servis kapalıydı) → `cmp` ile doğrulama → canlı `appsettings.json`'a `Telegram` (Etkin, BotAnahtari) ve `FiyatTakibi.TelegramSohbetleri` eklendi → `sc start`. Bot `@modasima_bot`, grup "Modasima eticaret" (`-5152772881`); anahtar yalnız sunucuda, depoda yok.
 - **Doğrulama:** `/api/surum` `c1b6045`; `urun-seti` girişsiz 401; migrasyon 027 uygulandı.
 - **Not:** Sonraki kurulumlarda önce yeni ada kopyalayıp servisi yalnız ad değiştirirken durdurmak kesintiyi saniyelere indirir.
+
+### Fiyat değişimlerinde eski değer üstü çizili (öğleden sonra)
+- **Neden:** Kullanıcı bildirimde eski ve yeni fiyatı yan yana, yalnız farklıysa ve eskisi üstü çizili görmek istedi.
+- **Ne yapıldı:** Telegram'da eski fiyat, biten kampanya ve eski satıcı üstü çizili; "Şimdi:" satırında satış/sepet/birim için yalnız değişenin eskisi yazılır, kalkan sepet fiyatı "(artık yok)" olur. Ekranda "Bugün / Bu hafta değişenler" ayrıntısı da aynı.
+- **Karar:** HTML yerine metinde `~~…~~` işareti; `TelegramGonderici.Bicimle` işareti silip Telegram `entities` (strikethrough, UTF-16 konumu) üretir. Kampanya adındaki `&`, `<` mesajı bozmasın diye. Veritabanı ve değişim kuralları aynı (tetikleyici yine birim fiyat).
+- **Dokunulan dosyalar:** `src/SentezServis.Core/Bildirim/TelegramGonderici.cs`, `src/SentezServis.Core/FiyatTakibi/FiyatTakipJob.cs`, `web/src/pages/FiyatTakibiSayfasi.tsx`, testler, `docs/fiyat-takibi.md`.
+- **Doğrulama:** .NET 950/950, web 118/118, tsc temiz.
+- **Kurulum:** Paket servis çalışırken `yeni-8163260` klasörüne `robocopy /E /COMPRESS /MT:8` ile kopyalandı (~3 dk), `diff -rq` ile doğrulandı; sonra servis durdurulup dosyalar taşındı. Önceki sürüm sunucuda `eski-c1b6045` klasöründe.
+- **Commit:** `8163260`
+- **Önceki kurulumun ilk turu (14:25):** 7/7 sayfa okundu, sunucu Telegram mesajını kendisi gönderdi; gruba ayrıca örnek bildirim atıldı.
+- **Açık:** Üstü çizili yazı gerçek bir Telegram bildiriminde henüz görülmedi; ilk fiyat/kampanya değişiminde bakılacak.
