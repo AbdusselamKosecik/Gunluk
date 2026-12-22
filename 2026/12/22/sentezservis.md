@@ -43,3 +43,7 @@ Canlıda `aef3d82` (kategori reklam takibi) vardı; kullanıcı bir kategori (su
 - **Tuzak:** Testleri `--artifacts-path` ile koşturma; kaynak tarayan testler depoyu bulamayıp düşüyor.
 - **Commit:** `cfdfa42`
 - **Açık:** Canlıya (192.168.1.4) kurulmadı; canlı `appsettings.json`'a `ApiAnahtari` eklenecek.
+- **Kurulum (17:45, kullanıcı isteğiyle):** `yayinla.ps1 -Hedef <geçici>` → servis çalışırken `yeni-cfdfa42` klasörüne `robocopy /E /COMPRESS /MT:8` (~2 dk) → 18 dosyanın SHA256'sı WinRM (`Invoke-Command`) ile sunucuda karşılaştırıldı → dosya geçişi sunucu tarafında betikle, açılmazsa otomatik geri dönüşlü. Kesinti 6 sn. Önceki sürüm ve ayar dosyası sunucuda `eski-8163260`.
+- **Ayar:** Canlı `appsettings.json`'a `TrendyolMaliyet` bölümü eklendi; `ApiAnahtari` rastgele üretildi, yalnız sunucuda (depoda ve günlükte yok).
+- **Doğrulama:** `/api/surum` = `cfdfa42`; canlı uç 6831 → %23,66, 2657 → −%20,73; bilinmeyen barkod 404, anahtarsız 401.
+- **Karar:** Çağıran proje KDV dahil satış fiyatını `satisFiyati` ile gönderecek. Verilmezse son Trendyol siparişi kullanılır, `satisFiyatiKaynagi` bunu söyler.
