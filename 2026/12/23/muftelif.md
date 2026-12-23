@@ -24,6 +24,12 @@ Kapsam yazışması sürüyor. Bu tur kod yok: cevap maili taslağı ve şablonu
 ### 2. Cevap maili taslağı
 - **Dosya:** `C:\Users\abdus\Downloads\Yikama-Plani-Cevap-Maili-2.txt` (gönderilmedi, kullanıcı gönderecek).
 
+### 3. TimeCraft'ta girilen GSD hareket kodu sayısı (salt okunur)
+- **Neden:** Maildeki "şu ana kadar kaç kod girildi" sorusunu sayıyla desteklemek.
+- **Sorgu:** SentezLive `Erp_Process` `SpecialCode='GSD'`; bağlantılar `UZM_GSD_ProcessItems`.
+- **Sonuç:** 2 kayıt. `C` (RecId 2935, ad "aaaa", süre boş, 10.12.2025) ve `R` (4815, adsız, süre 4, 09.09.2026). `InsertedBy`=0, giren belli değil.
+  Ekranda seçilebilen kod 16. `ProcessItems`: 9 satır, 4 operasyon, hepsi `C` kodu.
+
 ## Açık kalanlar / sonraki adım
 - Kapsam onayı (önceki maildeki B ve D) ve 8 sorunun cevabı bekleniyor; onaydan önce geliştirmeye başlanmayacak.
 - `Yeni Sip List.xlsm` istendi.
