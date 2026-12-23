@@ -40,3 +40,9 @@ Kullanıcı en son Sentez HRM kodunu (`Y:\defactor\HRMModule`, `HRMRprModule`, `
 ## Açık kalanlar
 - KKTC: resmî Gelir ve Vergi Dairesi ile teyit, işveren işsizlik payı, kıdem fonu, Mevlit/arife, 31 yaş 6. basamak kuralı.
 - Canlı smoke (ff5a9ef sonrası) çalışıyor; bitince cdbe160 yayına alınacak.
+
+### 2. Canlı smoke ve yayın
+- **Canlı smoke (ff5a9ef sonrası, kopya betikle):** 601 ok, 5 FAIL — hepsi görüşme bölümü. Neden: smoke görüşmeyi sabit 2026-12-20'ye kuruyordu, tarih geçmişte kaldı, sunucu doğru olarak reddetti (ürün hatası değil).
+- **Düzeltme:** `server/smoke.sh` 1109: `IVD=$(date -d "+7 days" +%F)`, görüşme tarihi ve liste aralığı IVD; satır 49 ülke sayısı 13 → 14 (CT).
+- **e2e smoke:** yalnız 2 beklenen iyzico hatası. **Commit:** `0392822`.
+- **Yayın:** `bash deploy/deploy.sh server` → /api/countries 14 ülke, CT canlıda.
