@@ -26,13 +26,29 @@ Frederic paketleme/sevkiyat WPF uygulaması (`X:\Gitlab\fredericTr\paketlemevese
 - **Ne yapıldı:** sondaki CR silindi; `3e933b4`'e göre toplam fark yine tek satır.
 - **Commit:** `2fd24e6` — MainWindow.xaml.cs satir sonlari duzeltildi
 
+### 3. Güncelleme paketi
+- **Neden:** 04-08'in istasyonlara dağıtılması.
+- **Ne yapıldı:** `FolderProfile` (Release, win-x64, framework-dependent, .NET 8 Desktop Runtime ister) ile yayınlandı, zip'lendi:
+  `X:\Gitlab\fredericTr\paketlemevesevkiyat-paket-2026-12-23-2fd24e6.zip`.
+- **Komutlar:**
+  ```bash
+  dotnet publish PaketlemeVeSevkiyat.csproj -p:PublishProfile=FolderProfile -p:PublishDir=<geçici klasör>/
+  # içerik zip'lendi; First*.xlsx hariç
+  ```
+- **İçerik:** `2fd24e6` + commit edilmemiş `Views/PACKINGLIST.xaml.cs`. Bu değişiklik 06.11 yayınında da vardı (DLL decompile ile görüldü);
+  onsuz paket sahadaki sürüme göre geri giderdi.
+- **Sonuç / doğrulama:** 06.11 yayınıyla decompile karşılaştırması: tek kod farkı `04-08`. Zip içeriği yayın klasörüyle hash olarak aynı.
+  Uygulama açılıp denenmedi.
+
 ## Kararlar
 - "4-8" mevcut kod biçimine göre `04-08` olarak yorumlandı.
 - Raporlara dokunulmadı: Report_OrderList/OrderDetail/WorkOrderList/WorkOrderDetail depo listesi kullanmıyor, sorgularda
   `UD_WarehouseId=5` sabit.
+- Pakete `First*.xlsx` konmadı (06.11 paketinde de yoktu; istasyondaki şablon ezilmesin). `Output.prn` repoda/projede hiç yok, koli etiketi
+  program klasöründen okur → güncellemede eski klasör silinmez, dosyalar üstüne kopyalanır.
 
 ## Açık kalanlar / sonraki adım
-- Yeni sürümün istasyonlara dağıtılması; girişten sonra Depo kutusunda 04-08'in göründüğünün kontrolü.
+- Paketin istasyonlara kopyalanması; girişten sonra Depo kutusunda 04-08'in göründüğünün kontrolü.
 - `Views/PACKINGLIST.xaml.cs`'de önceden var olan, commit edilmemiş değişiklik duruyor (çeki listesinde sayfa sayısını döngüyle
   üretme, 54+ kalem) — bu turda dokunulmadı, push edilmedi.
 - Raporlardaki sabit depo 5'e 04-08 de dahil edilecek mi? Kullanıcı kararı.
