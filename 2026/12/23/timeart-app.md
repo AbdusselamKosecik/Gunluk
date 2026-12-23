@@ -46,3 +46,15 @@ Kullanıcı en son Sentez HRM kodunu (`Y:\defactor\HRMModule`, `HRMRprModule`, `
 - **Düzeltme:** `server/smoke.sh` 1109: `IVD=$(date -d "+7 days" +%F)`, görüşme tarihi ve liste aralığı IVD; satır 49 ülke sayısı 13 → 14 (CT).
 - **e2e smoke:** yalnız 2 beklenen iyzico hatası. **Commit:** `0392822`.
 - **Yayın:** `bash deploy/deploy.sh server` → /api/countries 14 ülke, CT canlıda.
+
+### 3. Eksik kontrolü: KKTC paketindeki hatalar ve düzeltmeleri
+- **Neden:** Kullanıcı "bir eksik var mı kontrol eder misin" dedi.
+- **Hafta tatili (benim hatam):** CT.json `work.weekly_rest` `[0]` yazılmıştı; motor pazartesi=1…pazar=7 kullanır → pazar tatil sayılmıyordu. `[7]` yapıldı. Canlıda CT kullanan şirket yoktu (tenant sorgusu 0). Yeni test bütün paketlerde günün 1–7 olduğunu denetler.
+- **Hastalık izni** türü eksikti, eklendi (ücreti sigortadan; gün sayısı kaynakta yok).
+- **Demo verisi:** `demo.rs` PLACES'e CT (Lefkoşa) eklendi; e2e.sh demo döngüsüne CT.
+- **Site:** `web/landing/src/main.tsx` COUNTRIES'e CT, ad `country.name_CT` (Intl CT'yi bilmez), 11 dilde 13 → 14 ülke; `auth.benefit_countries`, README, docs/scope.md.
+- **İşten çıkış vergisi (eski hata, annual/monthly tarifeli tüm ülkeler):** izin parası maaş yokmuş gibi vergileniyordu, çoğu zaman 0. `payroll.rs`: kişi tarifesi `wage_tax`'a ayrıldı; `one_off_tax` = V(maaş + tutar) − V(maaş); `termination_deductions` artık aylık brütü de alır. Kümülatif (TR) değişmedi. Örnek: 100.000 maaş, 30 gün izin → vergi 25.478.
+- **e2e eski derlemeyle çalışıyordu:** `cargo build -p api` yapılmadan e2e koşulunca `/target/debug/timeart` eski kalıyor; önceki turdaki (cdbe160) e2e yeni motoru denememişti. e2e.sh artık kaynak daha yeniyse durur. Sıra: `bash deploy/remote.sh cargo build -q -p api`, sonra smoke|migration|billing paralel.
+- **Doğrulama:** birim 157; e2e smoke 680 ok + 2 beklenen iyzico, migration 13, billing 17. Asgari ücretin neti 52.737,65; kktcsoftware 52.738 (Ocak 2026) → tutuyor.
+- **Commit:** `19f094c`; `deploy.sh all`, canlıda weekly_rest 7 ve sitede Kuzey Kıbrıs görüldü.
+- **Varsayımlar (teyit gerekir):** Ocak–Haziran tavanı 424.326 (7 kat oranından türetildi), İhtiyat Sandığı'nda aynı sınırlar, ihbar tazminatının vergisi (şimdilik kesintisiz).
