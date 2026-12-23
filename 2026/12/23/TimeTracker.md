@@ -58,6 +58,29 @@ tasarım: `docs/superpowers/specs/2026-12-23-timetracker-design.md`.
   açılış çöküyordu); oturum sonunda kutu kapanınca `Tracker.Shutdown()` çağrılmıyordu.
 - **Commit:** `fd22cec` — feat: TimeTracker uygulaması (kutu, seçici, yönetim, döküm, tepsi, kurulum)
 
+### Düzeltme turu 1 (Görev 2 incelemesi)
+- **Neden:** İnceleme 1 kritik, 3 önemli, 10 küçük bulgu verdi. En önemlisi: kullanıcı yokken Windows kapanırsa ya da elektrik
+  giderse saatler kimseye sorulmadan kayda giriyordu.
+- **Ne yapıldı:**
+  - Core: `Tracker.Shutdown(uzaktaBeri)`, `Tracker.Heartbeat(görülen)`, `Tracker.DiscardIdle(başlangıç, dönüş, sürdür)`,
+    `Reports.Overlaps`, SQLite bekleme süresi 2 sn; çalışan iş yokken kapanış "Devam et" listesini silmez.
+  - `IdleFlow` (formsuz): uzaklaşmaları sıraya koyar, sorar, uygular; `AwaySince` her nabız ve kapanışa gider.
+  - `EntryDraft` (formsuz): bitiş günü başlangıcı izler, süre, 16 saat sınırı. Formda çakışma uyarısı.
+  - Soru penceresi: başlangıçta odaklı düğme yok, Tab'dan önce boşluk/Enter yutulur.
+  - `AutoStartSwitch`: "Windows ile başlat" yalnızca kayıt bu exe'yi gösteriyorsa işaretli. Seçicide tam ad önce gelir.
+  - `install.ps1`: `IncludeNativeLibrariesForSelfExtract=true`, gerçek tek dosya.
+- **Dokunulan dosyalar:** `src/TimeTracker.Core/{Database,Reports,Tracker}.cs`, `src/TimeTracker.App/*` (yeni: `IdleFlow.cs`,
+  `EntryDraft.cs`), `tests/TimeTracker.Tests/*`, `install.ps1`, `README.md`, `docs/previews/*`
+- **Komutlar:**
+  ```bash
+  dotnet build -warnaserror
+  dotnet test
+  dotnet publish src/TimeTracker.App/TimeTracker.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o <geçici klasör>
+  ```
+- **Sonuç / doğrulama:** Önce 33/120 kırmızı, sonra 120/120, 0 uyarı. Yayınlanan tek exe 18 önizlemeyi üretti. Geçici
+  veritabanıyla gerçek uygulamada, bilgisayar boştayken oturum sonu denendi: boş geçen süre kayda girmedi.
+- **Commit:** `d18d6ab` — fix: Kullanıcı yokken geçen saatler kayda girmesin; inceleme turu 1
+
 ## Kararlar
 - Ad benzerliği: NFC + İ/I/ı/i tek harf sayılır + invariant küçük harf (SQLite NOCASE yalnız ASCII; makine kültüründen bağımsız).
 - `GetOrCreate` arşivdeki müşteri/projeyi arşivden çıkarır (yoksa "oluştur ve başlat" hata verirdi).
@@ -67,9 +90,8 @@ tasarım: `docs/superpowers/specs/2026-12-23-timetracker-design.md`.
 - Kutu 300 px (tasarımda ~280): olağan adlar sığmıyordu. Dar kalınca önce müşteri adı kısalır.
 - Önizleme `PrintWindow` ile alınır; `DrawToBitmap` ipucu metinlerini ve üst üste binen denetimleri yanlış çiziyor.
 - `DateTimePicker` koyu temaya uymadığı için tarih kutusu ve takvim elle yazıldı.
-- Seçiciden yeni iş başlatmak eski "Devam et" önerisini siler.
+- Uzaktayken kapanan kayıt uzaklaşılan anda biter; boşta kalma süresi "Kapalı" ise bu koruma da kapalıdır.
 
 ## Açık kalanlar / sonraki adım
 - Kurulum sahibinin kararı: `X:\GitHub\Abdusselam\TimeTracker\install.ps1`.
-- Karar bekliyor: kullanıcı uzaktayken Windows kapanırsa kayıt kapanış anına kadar sayılır, soru sorulmaz.
 - Gerçek kullanımda bakılacak: boşta kalma ve uyku dönüşü, tepsi, sürükleme, farklı DPI'lı ekranlar, odağın geri dönmesi.
