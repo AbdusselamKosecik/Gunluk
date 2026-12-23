@@ -58,3 +58,5 @@ Kullanıcı en son Sentez HRM kodunu (`Y:\defactor\HRMModule`, `HRMRprModule`, `
 - **Doğrulama:** birim 157; e2e smoke 680 ok + 2 beklenen iyzico, migration 13, billing 17. Asgari ücretin neti 52.737,65; kktcsoftware 52.738 (Ocak 2026) → tutuyor.
 - **Commit:** `19f094c`; `deploy.sh all`, canlıda weekly_rest 7 ve sitede Kuzey Kıbrıs görüldü.
 - **Varsayımlar (teyit gerekir):** Ocak–Haziran tavanı 424.326 (7 kat oranından türetildi), İhtiyat Sandığı'nda aynı sınırlar, ihbar tazminatının vergisi (şimdilik kesintisiz).
+
+- **Canlı smoke (19f094c sonrası):** 606 ok; ALL OK EXIT 0 
