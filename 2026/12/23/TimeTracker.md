@@ -95,3 +95,70 @@ tasarım: `docs/superpowers/specs/2026-12-23-timetracker-design.md`.
 ## Açık kalanlar / sonraki adım
 - Kurulum sahibinin kararı: `X:\GitHub\Abdusselam\TimeTracker\install.ps1`.
 - Gerçek kullanımda bakılacak: boşta kalma ve uyku dönüşü, tepsi, sürükleme, farklı DPI'lı ekranlar, odağın geri dönmesi.
+
+## Kontrolcü özeti — işin başı, yöntem, doğrulama ve kararlar
+
+### Bağlam
+- **İstek:** "TimeTracker diye yeni bir proje: Windows'ta ekranın üstünde duran bir kutucuk, şu anda şu müşterinin
+  şu işini yapıyorum diye; maddeler projeler olacak; yerel veritabanı yeterli." Ardından: "birden fazla işi aynı
+  anda başlatmak lazım, ona göre ayarla."
+- Kayıtlarla ne yapılacağı (fatura mı, kendine hatırlatma mı) sorusu cevapsız kaldı; süre tutan sürüm varsayıldı.
+- Örnek alınan mevcut proje: `X:\GitHub\Abdusselam\BildirimLambasi` (her zaman üstte duran WinForms uygulaması, .NET 10).
+
+### Yöntem (yeniden yapmak için)
+1. Tasarım: `TimeTracker/docs/superpowers/specs/2026-12-23-timetracker-design.md`.
+   Plan (2 görev, arayüz imzaları ve test adlarıyla): `docs/superpowers/plans/2026-12-23-timetracker.md`.
+2. Depo: `git init -b main`, `gh repo create TimeTracker --private --source . --remote origin --push`.
+3. Her görev ayrı ajana verildi, bitince başka bir ajan inceledi, bulgular aynı ajana düzelttirildi, düzeltme
+   dar kapsamlı yeniden incelendi.
+
+| Adım | Yapan | İnceleyen | Commit |
+|---|---|---|---|
+| Tasarım ve plan | kontrolcü | — | `573f0db` |
+| Görev 1: çekirdek kitaplık + testler | Sonnet | Sonnet: onay, yalnızca küçük notlar | `1cc7b71` |
+| Görev 2: uygulamanın tamamı | Opus | Sonnet (tüm depo): 1 kritik, 3 önemli, 10 küçük | `fd22cec` |
+| Düzeltme turu 1 | aynı Opus | Sonnet: temiz, 9 senaryo elle izlendi | `d18d6ab` |
+
+### İncelemenin bulduğu ve düzeltilen gerçek hatalar
+- **Başında değilken süre yazılması (kritik):** ayrıldıktan sonra Windows yeniden başlar, elektrik gider ya da
+  uygulama çökerse boş saatler kayda giriyordu. Şimdi boşta kalma eşiği geçildiğinde kalp atışı "ayrıldığın an"ı
+  yazar; kapanış ve açılıştaki kurtarma kayıtları o anda kapatır. (Boşta kalma "Kapalı" ise bu koruma da kapalıdır.)
+- **Kayıt düzenlemede 25 saatlik kayıt:** bitiş tarihi başlangıcı izler, süre canlı görünür, 16 saati aşan kayıt onay ister.
+- **"Süreyi düş" fazla siliyordu:** artık döndüğün an esas alınır; soru açıkken ikinci kez ayrılırsan o aralık ayrıca sorulur.
+- **Boşta kalma sorusu yanlışlıkla cevaplanabiliyordu:** hiçbir düğme baştan seçili değil.
+- Küçükler: soru açıkken kutu kapalı; "Devam et" teklifi kolayca silinmiyor; kilitli veritabanında bekleme 2 sn;
+  aynı projede çakışan kayıt uyarısı; "Windows ile başlat" işareti gerçek yolu denetliyor; tek dosya yayın.
+
+### Kontrolcünün kendi doğrulaması
+```bash
+cd X:/GitHub/Abdusselam/TimeTracker
+dotnet build -warnaserror      # 0 uyarı, 0 hata
+dotnet test --no-build         # 120 geçti, 0 başarısız, 0 atlanan (d18d6ab)
+```
+- `docs/previews/` altındaki 18 ekran görüntüsünün hepsine bakıldı (kutu boş/çalışan/beş uzun satır, menü,
+  boşta kalma sorusu, seçici ×5, kayıt düzenleme ×2, döküm ×2, yönetim, takvim, onay).
+- Derlenen uygulama geçici bir veritabanıyla (`TimeTracker.exe --db <geçici dosya>`) başlatıldı: 7 sn ayakta,
+  yanıt veriyor, hata günlüğü yok; sonra kapatıldı. Gerçek veritabanına (`%APPDATA%\TimeTracker`) dokunulmadı.
+- **Denenmeyen:** gerçek boşta kalma ve uyku/uyanma, tepsi tıklamaları, sürükleme, odak dönüşü, çoklu ekran,
+  %125 dışı ölçek, renk/takvim/kaydet pencereleri, "Windows ile başlat", `install.ps1` (yalnızca yayın adımı denendi).
+
+### Kararlar (kontrolcü, kullanıcı adına)
+- Süre tutan sürüm (başlat/durdur, döküm, CSV); yalnızca durum etiketi değil.
+- C# WinForms + .NET 10 + SQLite; `BildirimLambasi` ile aynı yapı.
+- Müşteri → proje; seçilen madde projedir; alt "görev" katmanı yok, kayda not yazılır.
+- Proje başına tek açık kayıt, sınırsız paralel proje; dökümde iki toplam (işlerin toplamı, takvim süresi).
+- Boşta kalma sorusu (varsayılan 10 dk) ve kalp atışıyla kurtarma ilk sürümde var.
+- Arayüz yalnızca Türkçe.
+- `main` üzerinde çalışıldı; özel depo `AbdusselamKosecik/TimeTracker` kontrolcü tarafından açıldı.
+- Ayrı genel inceleme yok; Görev 2 incelemesi tüm depoyu kapsadı.
+- `install.ps1` yazıldı ama çalıştırılmadı; kurulum kullanıcının kararı.
+- Kutu 300 px (280 yerine), önizlemeler `PrintWindow` ile.
+- Bırakılan küçükler: saat geri alınırsa kısa kaydın silinmesi, "Kır"/"Kir" aynı ad sayılması, yaz/kış saati
+  geçiş gecesi, silmeden sonra renk tekrarı, şema yükseltme adımlarının yapılandırılması.
+
+### Açık kalanlar / sonraki adım
+- Kullanıcı uygulamayı gerçek kullanımda denemeli (yukarıdaki "denenmeyen" listesi).
+- Kurulum: `powershell -ExecutionPolicy Bypass -File X:\GitHub\Abdusselam\TimeTracker\install.ps1`
+  (`%LOCALAPPDATA%\Programs\TimeTracker` altına kurar, Windows ile başlatır). Kaldırma: aynı betik `-Uninstall`.
+- "Süreyi düş ve durdur", dönüşten sonra cevaplayana kadar yapılan işi tutmaz; düğme metni bunu açıkça söylemiyor.
+- Olası ekler: genel kısayol tuşu, ücret/fatura, yedekleme.
