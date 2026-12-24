@@ -15,3 +15,7 @@
 ### 2. Tüm varyantlar eklendi
 - **Neden:** Kullanıcı barkodsuz/stoksuz varyantların da listede olmasını istedi.
 - **Ne yapıldı:** Filtre kaldırıldı; Excel yeniden üretildi (180.236 satır, `01_Urun_Renk_Beden_Barkod_Stok_TUMU_2026-12-24.xlsx`; eski dosya Excel’de açıktı).
+
+### 3. MLYT ve KONS fiyatları eklendi
+- **Ne yapıldı:** `Erp_InventoryPriceList` PriceCode MLYT/KONS (ürün bazlı, varyant yok, hepsi USD `Meta_Forex`). Aynı kodda birden çok satırda PriceType DESC, InsertedAt DESC ilk satır (KONS alış=satış aynı değer). MLYT 356, KONS 615 üründe var.
+- **Sonuç:** `01_Urun_Renk_Beden_Barkod_Stok_Fiyat_2026-12-24.xlsx`
