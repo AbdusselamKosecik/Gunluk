@@ -54,3 +54,10 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
 - `GET hrm/employees?filter=salary>…`: yanıtta olmayan maaş süzgeçle bulunabiliyor; `hrm` modülü açık her üye deneyebilir.
 - Altı İK listesi süzgeç ve sıralamada 500 veriyor.
 - İşlemci: Windows günlüğünde 82 WHEA kaydı, sonuncusu 21:22 "Internal parity error" (MONSTER TULPAR T6, BIOS N.1.10MON06, 2024-08-21).
+
+### Sorun listesi (22:24 kararı)
+- **Neden:** Kullanıcı kararı: bütün proje Rust'a çevrilir, yolda bulunan sorunlar toplanır; .NET ayrıca düzeltilmez.
+- **Ne yapıldı:** `src/backend-rs/sorunlar/` açıldı: `README.md` (biçim), `genel.md`, `hrm.md`; öteki modüller taşınırken kendi dosyasını ekler. `origin/dev` (ad4fea17d) `rust-backend`'e alındı.
+- **Sonuç:** Kod taraması: projeksiyondan sonra süzen 104 liste dosyası (İK'deki 6'sının 500 verdiği kanıtlı, ötekiler taşınırken denenecek); süzgeci bütün alanlara açan 26 dosya; e-fatura entegratör şifresi düz metin.
+- **Commit:** `8f7a9710d`
+- **Karar bekleyen:** İK okuma uçlarında `hrm:read` aranması; yerel kurulumda lisans.
