@@ -61,3 +61,24 @@ Tuzak: `api/wwwroot` içinde 18 Kasım'dan kalma eski derleme var; 5299'dan aç�
 - Yerel deneme → onay → canlıya geçiş (yapılmadı).
 - Müşteriye sorulacak: ekranı kim düzenleyecek; 5076 OZON (ISLAK) Sentez'de 0,15 (mailde 0,3); 5202 PRESS SIKMA hiçbir rotada yok; 5123 TOP ÇEVİRME 447 sa eşlenmemiş; PP SPONGE kadrosu 0; WHITE sınırı 7.000 ama makineler 2.340.
 - Küçük, ertelendi: süresi "aynı yıkama" basamağından gelen kartlarda elle atama Haftalık Yük bölümünü değiştirmez.
+
+## Ek: Asiye Hanım'ın 24.12 (09:16) cevabı — `Yıkama Planı Güncellemeleri hk. (3).eml`
+
+Dört cevap (sarı zeminli) + ek `Yeni Sip List.xlsm`. Makro çalıştırılmadan openpyxl ile okundu.
+
+### 1. DYE/WHITE saat kapasitesi makine saatiyle
+- **Neden:** "7,25 molalar düşülmüş kişi saati; makine mola kullanmadığı için 7,5; belki 8, yıkama ile görüşüyoruz." 22.10'da 7,25 kararı verilmişti, bu cevap onu değiştiriyor.
+- **Ne yapıldı:** `yikama_grup.makine_saat` (REAL, varsayılan 7,5; eski kurulumda açılışta kolon eklenir). Yalnız `adet` tipindeki grupta okunur; kişi grupları 7,25'te kalır. Ekran: Parametreler → Gruplar ve Operasyonlar → WSH-DYE → "Çalışma (saat/vardiya)".
+- **Dokunulan:** `SablonGrup` (`MakineVardiyaSaat`, `Grup.VardiyaSaati`), `YikamaTanim.TanimGrup.MakineSaat`, `YikamaOzetKurucu`, `YikamaPlanExport`, `TanimDogrulama` (1-24), `OperasyonRepository`, `PlaningDb`, `planning.ts`, `TanimPanel`, `YikamaKadroPanel`, `YikamaOzetTablo`, README.
+- **Sonuç:** DYE 391,5 → 405 sa/hafta (şablonun G55'i). Yük ve yüzdeler değişmedi (adetten geliyor); başka hiçbir satır oynamadı. 8 girilince 432.
+- **Doğrulama:** 392/392 test, `tsc`/`eslint` temiz, gerçek DB kopyasıyla API + tarayıcı (8,5 kaydet → kadro ve özet 459).
+- **Commit:** `75ea96d`
+
+### 2. Kod gerektirmeyenler
+- **Kurutma × 2:** "Reçetede adımlar ayrı ayrı varsa 2'ye gerek yok" dedi. Var: Sentez'de rota başına kurutma 1 kez 1.066, 2 kez 2.640, 3 kez 1.150 kart; ekteki dosyada da (607 reçete) çoğunlukla 2 ayrı adım. Program zaten yalnız × 1,4.
+- **Excel satır 84-85 kayması:** "Sorun göremedim" dedi, ama kayma var. Formül `SUMIF(Data!$AU$10:$AU$647,"X",Data!BW$11:BW$647)`: işaret 10'dan, adet 11'den başlıyor. 13:23 haftası Cut of Hem 8,21 (doğrusu 39,76), Attach Front 27,02 (doğrusu 46,26). Doğrusu `$AU$11:$AU$647`. Program Excel formülü kullanmadığı için etkilenmez.
+- **Yeni Sip List.xlsm:** `formulas orj` = yıkama reçeteleri (2016-2023), `fit template` = model bilgisi. Güncel değil; bilgiler Sentez'den alınacak, dosya programa bağlanmadı.
+
+### Not
+- Yerel API/web, bellek azalınca Claude Code tarafından kapatıldı; "Yerelde çalıştırma" komutlarıyla yeniden açılır.
+- Açık sorular (yukarıdaki liste) bu mailde cevaplanmadı.
