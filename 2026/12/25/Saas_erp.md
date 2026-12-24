@@ -45,8 +45,10 @@
 - **Taşınmayan:** `supervisor/queue-status`, `supervisor/active-channels` (canlı santral bağlantısı ister).
 - **Kaynakta doğrulanan .NET hatası:** otelde doluluk tahmini, günlük özet, pansiyon listesi ve acente satışları her istekte 500 (`GetForecast.cs:31` ve üç benzeri: bölgesiz tarih `timestamptz` ile karşılaştırılıyor). Rust'ta düzeltildi.
 
-### 7. Kalite ve Lojistik kayıt uçları (birleştiriliyor)
-- **Ne var:** `rs-e` (`5f604f33d`): Quality 45/45, Logistics 60/60; kendi kayıt karşılaştırması 2.165 / 2.165.
+### 7. Kalite ve Lojistik kayıt uçları birleşti (02:22)
+- **Ne var:** `rs-e` (`5f604f33d`): Quality 45/45, Logistics 60/60; birleşme `8868be948`. Toplam **658 / 1.674**. Tam karşılaştırma **10.402 / 10.402**, 146 test.
+- **Taşınmayan:** GİB e-irsaliye gönderimi.
+- **Bekleyen olay tüketicileri:** `ApparelBoxClosed/Voided`, `QualityInspectionCompleted` (stok); `Shipment*`, `DespatchAdviceCreated` (webhook).
 - **Kaynakta doğrulanan .NET hataları:** satırlı muayene güncellemesi hep 409 (`UpdateInspection.cs:84`); "Kritik" kusur "Minor" kaydediliyor, çünkü `Kritik = 0` ve sütunun varsayılanı `Minor` (`QualityDefectCatalog.cs:38`).
 
 ## Kararlar
