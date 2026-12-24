@@ -73,3 +73,11 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
 - **Commit:** `566a7eb90`, `84288f610`
 - **Bulgu:** 975 yazma ucunun 259'unda izin denetimi görünmüyor (Pms 58, Finance 45, Ast 41, Hrm 33, Logistics 28 …); Lojistik'te izleyicinin POST/DELETE'te 403 almadığı çalıştırılarak görüldü. Abonelik iptalinde de rol aranmıyor. Liste: `src/backend-rs/sorunlar/`.
 - **Süren:** `rs-b` şimdi Finance (84 GET).
+
+### Firma yönetimi, abonelik ve platform okuma uçları Rust'ta (23:04)
+- **Ne yapıldı:** `rs-c` birleşti: Tenant, Saas, Notifications, Messaging, Reporting, Webhooks, Workflows, Identity okuma uçları. Toplam 158 / 1.674. Çakışma: `table.rs` (alt liste okuma ortak `Reader`'a taşındı), `refusal.rs`, `input.rs` (yinelenen sorgu yordamları teke indi).
+- **Komut:** `PARITY_SLOT=3 bash parity/run.sh`
+- **Sonuç / doğrulama:** Birleşmiş kodda 2.186 / 2.186 aynı, 69 test yeşil.
+- **Commit:** `d88d0da27`
+- **Bulgular (.NET'te duruyor):** `finance:update` izni hiçbir rolde yok → muhasebe fişi düzeltme/onay/iptal ve dönem kilidi yalnız süper yöneticiye açık; İş Akışları modülü satılıyor ama izni hiçbir rolde yok; izleyici denetim kaydını (e-posta, IP) indirebiliyor; webhook kapatma düğmesi imza sırrını siliyor ve abonelik geri açılamıyor.
+- **Süren:** `rs-a` Demand+Crm+Orders, `rs-b` Finance, `rs-c` Inventory, `rs-d` yazma hattı.
