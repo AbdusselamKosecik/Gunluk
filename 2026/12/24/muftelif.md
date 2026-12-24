@@ -1,0 +1,63 @@
+# muftelif — 2026-12-24
+
+## Bağlam
+SentezPlaning yıkama planı: Asiye Hanım'ın 23 Aralık cevapları geldi (`Yıkama Planı Güncellemeleri hk. (2).eml`), yazılı onay alındı.
+Hedef: kapsam dışı işaretlenenler hariç bütün maddeler yapılsın, **canlıya gönderilmesin**, önce yerelde denensin.
+Dal: `feature/sentez-planing-gruplar` (taban `5da0a25`). Başlangıçta testler 410/410.
+
+## Yapılanlar
+
+### 1. Gruplar ve operasyon eşlemesi ekrandan tanımlanıyor
+- **Neden:** "Şu işlem şu gruba girsin" her seferinde kod değişikliği istiyordu.
+- **Ne yapıldı:**
+  - Yeni ekran: Haftalık Kapasite → Parametreler → **Gruplar ve Operasyonlar**. Grup → satır (`WSH-*`) → ERP işlemi; kod kuralı (`5199*`), sprey öncesi/sonrası ayrı atama, tamir oranı, makine/kazan, kesim eşiği.
+  - SQLite tabloları: `yikama_grup`, `islem_esleme`, `yikama_kazan`; `operasyon`a yeni kolonlar (`tamir_orani, adet_basi, makine, makine_saat, makine_vardiya, makine_gun`); meta `yikama.kesim-esik`, `yikama.tanim-surum`. Koddaki listeler yalnız ilk dolum.
+  - Üç kapasite tipi: `kisi` (kadro), `makine` (makine × saat × vardiya × gün, satırda), `adet` (haftalık sınır; 0 ise kazan toplamı).
+  - DYE ve WHITE ayrıldı (6.000 / 7.000 adet). Yeni satırlar: OZON, PRES SIKMA, SANTRİFÜJ SIKMA. Yıpratma → DESTROY, eskitme → BASIC GRINDING, 5199* → DESTROY, 5117 → LASER FOR POSITION, 5043/5044 → PERMANGANAT AĞARTMA. O/L toplamına ATTACH BUTTON ve TIE FRONT eklendi.
+  - Kurutma/ozon/sıkma süresi adet başı (kazan doluluğuna bölünmez). Kurutma ve 2ND WET × 1,4 tamir.
+  - Kesim %95'e ulaşınca yük kesilen adetten, öncesinde sipariş + kesim fazlasından.
+  - Canlı kurulum göçü: `OperasyonStore.SablonGoc5` (meta `operasyon.sablon-2026-12-24`); elle girilen ad/SMV/sınır korunur, ortak DYE & WHITE kadrosu DYE'a geçer.
+- **Dosyalar:** `api/Sentez/Planning/{YikamaTanim,YikamaOzetKurucu,TanimDogrulama}.cs` (yeni), `PlanningService.cs`, `PlanningSql.cs`, `SablonGrup.cs`, `OperasyonKatalog.cs`, `YikamaOzetEsleme.cs`, `api/Storage/{OperasyonRepository,PlaningDb}.cs`, `web/src/components/planning/{TanimPanel,YikamaOzetTablo,YikamaKadroPanel}.tsx`
+- **Uçlar:** `GET/PUT /api/sentez/planning/tanim` (403 yetki, 400 hatalı değer, 409 çakışma), `GET .../tanim/islemler`
+- **Commit:** `f669dcb`
+
+### 2. Excel'ler
+- `Weekly Capacity`: boş gelen kısıt, SMV, kişi, kapasite, makine, vardiya kolonları doldu; Max Loading, Operators ve Machine Requirement eklendi; dizilim şablonla aynı.
+- `Data`: GENEL TOPLAM satırı TOPLAM kolonunda da formüllü. `Style-Operasyon-Data`: haftalık plan adetleri + genel toplam (filtre toplamı kapsamaz).
+
+### 3. Eski haftalık operasyon parametresi kaldırıldı
+- `OperasyonGoc`, `OperasyonKapasite`, `OperasyonDogrulama`, `SablonKapasite`, `operasyon/param` ve `operasyon/goc` uçları. `operasyon_param` tablosu ve verisi **duruyor**, okunmuyor.
+- **Commit:** `7e9b21e` (README'ye "Gruplar ve operasyonlar" bölümü de burada)
+
+### 4. İnceleme düzeltmeleri
+- Sentez'de `InUse = 0` ama rota/etütte geçen 35 işlem ekranda yoktu; yükün 4.240 saati (PP SPONGE, rodeo) bunlardaydı. Şimdi "Sentez'de kullanım dışı" etiketiyle görünüyor.
+- Karma satırda bütün satır kazan doluluğuna bölünüyordu: TACKING'e tek ıslak işlem almak tacking yükünü siliyordu. Artık yalnız kazan başı pay bölünür (`YukHesap.KazanPayi`).
+- Adet alanına "6.000" yazınca 6 kaydediliyordu.
+- Listede olmayan ama elle atanan hafta Weekly Capacity'den düşüyordu.
+- `index.html` tarayıcı önbelleğinde kalıyordu; yeni API ile eski ekran çöküyordu. `Cache-Control: no-cache` + olmayan `/api` yolu 404 (`api/Program.cs`).
+- Satır değiştirince önceki panel ekranda kalıyordu: iki kardeş bileşende aynı React `key`.
+- **Commit:** `6fb7840`
+
+## Doğrulama
+- Testler 390/390 (eski parametre testleri silindi, yenileri eklendi).
+- Yerel veriyle (258 order, 10 hafta) önce davranış değiştirmeden yeniden yazım ölçüldü: 0 fark. Sonra yeni kurallar: 2ND WET 464,2 → 649,9 (× 1,4), DRYING 27,8 → 2.785,7 sa (en yoğun hafta 448,9 / 1.008), DYE en yüksek %117, Touch Up Laser %121, PP Spray %155.
+- Tarayıcıda: yeni grup + satır açma, işlem atama, kaydetme, 409/400, 39 satır/grubun tek tek açılması.
+
+## Yerelde çalıştırma
+```bash
+cd SentezPlaning/api && dotnet run        # http://localhost:5299
+cd SentezPlaning/web && npm run dev       # http://localhost:5280
+```
+Göç öncesi yerel DB yedeği: `SentezPlaning/api/data/sentez-planing.2026-12-24-oncesi.db`.
+Tuzak: `api/wwwroot` içinde 18 Kasım'dan kalma eski derleme var; 5299'dan açılırsa eski ekran gelir, 5280 kullanılmalı.
+
+## Kararlar
+- Kurutma yalnız × 1,4 (şablondaki × 2 değil): rotalarda ikinci kurutma zaten ayrı satır, × 2 çift sayardı.
+- 5066 MAKİNE SIKMA ıslakta kaldı. Yüzde, girilen sınıra göre; makine kapasitesi yanında gösterilir (WHITE 7.000 / makineler 2.340).
+- Gri "bölüm TOPLAM" satırları kalktı. Haftalık Yük tablosu ERP bölümünü kullanır; yalnız elle atama bölümü değiştirir.
+- Ekranı düzenleme yetkisi `Planing:TanimYetkilileri`; boşken giriş yapan herkes.
+
+## Açık kalanlar / sonraki adım
+- Yerel deneme → onay → canlıya geçiş (yapılmadı).
+- Müşteriye sorulacak: ekranı kim düzenleyecek; 5076 OZON (ISLAK) Sentez'de 0,15 (mailde 0,3); 5202 PRESS SIKMA hiçbir rotada yok; 5123 TOP ÇEVİRME 447 sa eşlenmemiş; PP SPONGE kadrosu 0; WHITE sınırı 7.000 ama makineler 2.340.
+- Küçük, ertelendi: süresi "aynı yıkama" basamağından gelen kartlarda elle atama Haftalık Yük bölümünü değiştirmez.
