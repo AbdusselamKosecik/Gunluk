@@ -90,3 +90,9 @@ Dört cevap (sarı zeminli) + ek `Yeni Sip List.xlsm`. Makro çalıştırılmada
 - **Süre:** kodda sabit süre yok, yerel DB'de elle girilmiş SMV de yok. Sentez'deki bugünkü değerler: 5075 0,2143 · 5076 0,15 · 5085 0,30 · 5123 10 · 5202 0,17 dk.
 - **5123 TOP ÇEVİRME neden eşlenmiyor (11:31, Sentez salt okunur sorgu):** Sentez'de var (üstü 50 WASHING, 10 dk, 1 Nisan 2026'da açılmış) ve 11 rotada geçiyor, ama hepsinde `UD_IslemBolumu` boş. Bölüm bir rotada bile dolarsa program öğrenir (`IslemCte`). Bölüm "Islak İşlem" olursa süre kazan başı sayılıp 50/70/100'e bölünür; ekrandan elle atamada bölünmez, adet başı 10 dk kalır (447 sa). 10 dk'nın kazan mı adet başı mı olduğu müşteriye sorulacak.
 - **Karar (11:36):** 5123 için özel kural/parametre konmayacak, müşteriye de sorulmayacak; grubu kendileri açıp işlemi ekrandan ekleyecek.
+
+### 4. Müşteriye onay raporu (11:50)
+- **İstek:** "bunlar değişti, onaylarsanız güncelleyeyim" diye mail metni.
+- **Ne yapıldı:** `C:\Users\abdus\Downloads\Yikama-Plani-Guncelleme-Raporu.txt`. İçerik: 13 madde, eklenenler, rakam değişimi, kaldırılanlar, müşterinin gireceği değerler, kapsam dışı, Excel 84-85 düzeltmesi, onay. 5123 bilerek yazılmadı.
+- **Ölçüm (258 sipariş, 10 hafta, eski sürüm → yeni):** DRYING 27,8 → 2.785,7 · 2ND WET 467,1 → 649,9 · DESTROY 736 → 239,4 · BASIC GRINDING 239,4 → 736 · O/L & ATTACH FRONT 94,8 → 216,6. Lazer, Touch Up, Tacking, PP aynı.
+- **Canlı:** hâlâ 11 Aralık sürümü (`5da0a25`). Müşteri onayı + kullanıcının "kur" demesi beklenecek; kurulum tarifi `2026/12/10/muftelif.md` §6.
