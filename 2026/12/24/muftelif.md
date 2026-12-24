@@ -58,7 +58,7 @@ Tuzak: `api/wwwroot` içinde 18 Kasım'dan kalma eski derleme var; 5299'dan aç�
 - Ekranı düzenleme yetkisi `Planing:TanimYetkilileri`; boşken giriş yapan herkes.
 
 ## Açık kalanlar / sonraki adım
-- Yerel deneme → onay → canlıya geçiş (yapılmadı).
+- ~~Yerel deneme → onay → canlıya geçiş~~ → yapıldı, aşağıdaki §7.
 - Müşteriye sorulacak: ekranı kim düzenleyecek; 5076 OZON (ISLAK) Sentez'de 0,15 (mailde 0,3); 5202 PRESS SIKMA hiçbir rotada yok; 5123 TOP ÇEVİRME 447 sa eşlenmemiş; PP SPONGE kadrosu 0; WHITE sınırı 7.000 ama makineler 2.340.
 - Küçük, ertelendi: süresi "aynı yıkama" basamağından gelen kartlarda elle atama Haftalık Yük bölümünü değiştirmez.
 
@@ -96,3 +96,33 @@ Dört cevap (sarı zeminli) + ek `Yeni Sip List.xlsm`. Makro çalıştırılmada
 - **Ne yapıldı:** `C:\Users\abdus\Downloads\Yikama-Plani-Guncelleme-Raporu.txt`. İçerik: 13 madde, eklenenler, rakam değişimi, kaldırılanlar, müşterinin gireceği değerler, kapsam dışı, Excel 84-85 düzeltmesi, onay. 5123 bilerek yazılmadı.
 - **Ölçüm (258 sipariş, 10 hafta, eski sürüm → yeni):** DRYING 27,8 → 2.785,7 · 2ND WET 467,1 → 649,9 · DESTROY 736 → 239,4 · BASIC GRINDING 239,4 → 736 · O/L & ATTACH FRONT 94,8 → 216,6. Lazer, Touch Up, Tacking, PP aynı.
 - **Canlı:** hâlâ 11 Aralık sürümü (`5da0a25`). Müşteri onayı + kullanıcının "kur" demesi beklenecek; kurulum tarifi `2026/12/10/muftelif.md` §6.
+
+## Ek: Müşteri onayı ve canlı kurulum (15:50-16:00)
+
+Müşteri onayladı: "Yapılanları güncelleyebilirsiniz. Hazır güncellerken adını da Yıkama Planı olarak değiştirin, Haftalık Kapasite yerine."
+
+### 5. Ekran adı: Haftalık Kapasite → Yıkama Planı
+- **Ne yapıldı:** menü (`web/src/i18n/{tr,en}.json`), sayfa başlığı ve sekme (`PlanningPage.tsx`), README. Adres `/haftalik-kapasite` aynı kaldı (yer imleri bozulmasın).
+- **Çakışma:** menüde zaten "Yıkama Planı" vardı (`/yikama`, haftalık plan ile fiili yıkama çıkışı). İki aynı ad olmasın diye onun menü adı **"Yıkama Plan-Fiili"** yapıldı. Bu, müşterinin istemediği tek ek değişiklik; geri almak için `nav.yikama`.
+- **Bulgu:** `/yikama` ekranı canlıda boş. `orders` tablosunda `yikama_bitis`, `kesim_bitis`, `sonislem_bitis` 797 kaydın hiçbirinde dolu değil (kurulumdan önceki DB'de de böyleydi); Kesim ve Finish ekranları da aynı alanlara dayanıyor. Kod değişmedi.
+- **Commit:** `d66affb`
+
+### 6. Kurulum öncesi deneme (canlı DB kopyasıyla)
+- Canlı DB'nin kopyası alındı; eski paket (`5da0a25`) ve yeni paket yan yana çalıştırıldı (5301 / 5302, `Planing__SqlitePath` ile ayrı kopya, `Planing__ResmiTatil__Enabled=false`). Kopyalar iş bitince silindi.
+- Göç: `Operasyon katalogu 2026-12-24 tanimina gecirildi: 26 satir`, tanım sürümü 1. Kadrolar korundu, `WSH-DYE & WHITE` kadrosu (6) DYE'a geçti.
+- 417 order, 12 hafta, eski → yeni (saat): DRYING 43,9 → 4.676,3 (en yoğun hafta %72,8) · 2ND WET 855,7 → 1.191,1 · DESTROY 1.321,6 → 786,3 · BASIC GRINDING 734,3 → 1.321,6 · LASER 1.447,8 → 1.395,8 (5199 → DESTROY, 52 sa) · O/L & ATTACH FRONT 463,8 → 741 · OZON 94 · SANTRİFÜJ 392,2 (%50,6) · DYE en yüksek %111,7 · WHITE %101,7. Touch Up, Tacking, PP aynı.
+- Testler 392/392, `tsc` temiz.
+
+### 7. IIS kurulumu — 192.168.3.228:90 (`planing`)
+- **Paket:** `.\Deploy-IIS.ps1` → `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-24-d66affb.zip` (8,7 MB) → sunucuda `C:\Deploy\SentezPlaning-d66affb`.
+- **Adımlar:** `2026/12/10/muftelif.md` §6 ile aynı; eklenen güvenlikler: `web.config` hash'i farklıysa dur, son 3 dakikada istek varsa dur, yedekteki DB hash'i canlıyla aynı değilse dur, havuz `finally` içinde yeniden başlar.
+- **Yedek:** `C:\Deploy\SentezPlaning-yedek-20261224-1557` (DB dahil, kurulumdan önceki hali).
+- **Kapalı kalma:** 3 sn.
+- **Doğrulama:** 12 uç 200; `yikama-ozet`, `yikama-kadro`, `tanim`, `weeks` denemedeki sonuçla birebir aynı; dışarıdan yeni paket `index-QBpf43hv.js`, `Cache-Control: no-cache`. Canlıda kullanıcıyla giriş yapılıp ekran gezilmedi, giriş sayfası açıldı; ekran aynı paketle yerelde görüldü.
+- **Geri dönüş:** havuzu durdur, yedeği `C:\inetpub\Planing`'e geri kopyala (`data` dahil), havuzu başlat. Yalnız program geri alınırsa göç görmüş DB eski sürümle denenmedi.
+
+### Açık kalanlar
+- Müşterinin gireceği: pres/santrifüj makine sayısı (şu an 1/1), WHITE sınırı (7.000; makineler 2.340). PP SPONGE kadrosu canlıda zaten 19, rapordaki "şu an 0" yalnız yerel veri içindi.
+- Eşlenmeyen 5 işlem (25,7 sa): 5222-1, 5179, 5180, 5082, 189. Ekrandan atanabilir.
+- Dal `feature/sentez-planing-gruplar` henüz `main`'e alınmadı; canlı bu daldan kuruldu.
+- Kesim / Finish / Yıkama Plan-Fiili ekranlarının bitiş tarihleri neden boş, bakılmadı.
