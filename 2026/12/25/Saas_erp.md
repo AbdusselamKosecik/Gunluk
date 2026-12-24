@@ -27,11 +27,22 @@
 - **Ne yapıldı:** `rs-a` → `rust-backend` (`9a13be317`). Orders 25/26, Demand 10/11, Crm 34/34 GET. Toplam **353 / 1.674**.
 - **Taşınmayan:** `demand/attachments/{id}/url`, `orders/attachments/{id}/url` (dosya deposu bekliyor).
 - **Kaynakta doğrulanan .NET hatası:** yeni konfeksiyon emrine ek yüklenemez; `OrderDocumentAttachment.OrderReceiptId` yalnız `OrderReceipt`'e bağlı (`sorunlar/orders.md`).
-- **Doğrulama:** 120 test yeşil; birleşmiş kodda `parity/run.sh` koşuyor.
+- **Doğrulama:** 120 test yeşil; birleşmiş kodda `parity/run.sh` 5.343 / 5.343.
 - **Sıradaki:** `rs-a` şimdi Demand + Crm + Orders kayıt uçları (102).
+
+### 4. Stok okuma uçları birleşti (01:28)
+- **Ne yapıldı:** `rs-c` → `rust-backend` (`693c8269c`). Inventory 112/114 GET. Toplam **465 / 1.674**. Birleşmiş kodda tam karşılaştırma koşuyor.
+- **Kaynakta doğrulanan .NET açığı:** `InventoryAttachment`'ın `DbSet`'i ve gezinme alanı yok; firma süzgeci (`BaseDbContext.cs:98`) kurulurken modelde değil, süzgeç hiç uygulanmıyor. Kart kimliğini bilen başka firma kullanıcısı ek listesini görür, ek kimliğini bilen kaydı siler (`InventoryAttachmentFeatures.cs:107,128`). Aynı durumdaki öteki 19 varlık tarandı: gezinmeyle modele giriyor ya da hiç sorgulanmıyor. Rust'ta okuma düzeltildi.
+
+### 5. Altyapı dilimi (`rs-d`) incelendi, düzeltme bekliyor
+- **Ne var:** zamanlayıcı (`004_jobs.sql`), e-posta kuyruğu, dosya klasörü, webhook gönderimi, kimlik uçları (kayıt, 2FA, OAuth, davet). Karşılaştırma 5.680 / 5.680.
+- **Neden birleşmedi:** güvenlik incelemesi: onaysız e-postayla önceden açılmış hesaba dış girişle bağlanınca saldırganın parolası geçerli kalıyor (.NET'te de var). `dba`: iki makinede ayrı anahtar varsa e-posta siliniyor, "yeniden dene" çift gönderiyor. 12 madde `rs-d`'ye geri verildi.
+- **Uygulanan kararlar:** CSV'de formül başlatan değer kaçırılır; davet yalnız e-postası eşleşen oturumca kabul edilir; webhook başlık değerleri maskelenir.
+- **Kurulum dilimine kalan:** yerleşik TLS (sunucu bugün düz HTTP dinliyor).
 
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
 ## Açık kalanlar / sonraki adım
-- `rs-a` Demand + Crm + Orders kayıt (102), `rs-b` Production okuma, `rs-c` Inventory okuma, `rs-d` altyapı, `rs-e` Quality + Logistics kayıt. Sonra Pms, Ast, Restaurant okuma.
+- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-d` altyapı düzeltmeleri, `rs-e` Quality + Logistics kayıt, `rs-f` Pms + Restaurant + Ast okuma, `rs-g` Finance kasa/banka/çek kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
+- Sonra: Inventory tanım kayıtları, Finance fatura + muhasebe kayıtları, Production kayıtları (200), Pms/Ast/Restaurant kayıtları.
