@@ -82,3 +82,9 @@ Dört cevap (sarı zeminli) + ek `Yeni Sip List.xlsm`. Makro çalıştırılmada
 ### Not
 - Yerel API/web, bellek azalınca Claude Code tarafından kapatıldı; "Yerelde çalıştırma" komutlarıyla yeniden açılır.
 - Açık sorular (yukarıdaki liste) bu mailde cevaplanmadı.
+
+### 3. Kullanıcı kararı (11:24): açık sorular parametre kalsın, süreler Sentez'den
+- **Yetki:** şimdilik giriş yapan herkes düzenler (`Planing:TanimYetkilileri` boş). Kısıtlama isteği müşteriden gelirse listeye Sentez kullanıcı kodu yazılır.
+- **5076, 5202, 5123, PP SPONGE kadrosu, WHITE sınırı, pres/santrifüj makine sayısı:** müşteriye sorulmayacak, kendileri ekrandan girecek. Kod değişmedi; hepsi zaten parametreydi.
+- **Doğrulama (DB kopyası, API):** WHITE sınırı 7.000 → 2.340: en yoğun hafta %49 → %146,5. Santrifüj 1 → 3 makine: %33,2 → %11,1. PP SPONGE 0 → 4 normal kişi: %330,6. 5123 → DESTROY: 239,4 → 686,8 sa, eşlenmeyen 452,8 → 5,5; toplam yük aynı.
+- **Süre:** kodda sabit süre yok, yerel DB'de elle girilmiş SMV de yok. Sentez'deki bugünkü değerler: 5075 0,2143 · 5076 0,15 · 5085 0,30 · 5123 10 · 5202 0,17 dk.
