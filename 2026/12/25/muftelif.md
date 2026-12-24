@@ -21,11 +21,12 @@ Canlıda `a3a6fd9` vardı (24.12 20:48).
 - Kopyalar silindi.
 
 ### 3. Durum
-- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-6b0fda3.zip`. **Canlıya KURULMADI**, kullanıcının "kur" demesi bekleniyor (adımlar `2026/12/24/muftelif.md` §7; DB göçü yok).
+- **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-6b0fda3.zip`. **Canlıya kuruldu (01:27, kullanıcı onayıyla):** adımlar `2026/12/24/muftelif.md` §7, DB göçü yok, kapalı kalma 3 sn. Yedek: `C:\Deploy\SentezPlaning-yedek-20261225-0127` (DB dahil).
+- **Canlı doğrulama:** uçlar 200, 9 kişi grubunda ekran = Excel satırı, yeni arayüz paketi yayında. Kullanıcı hesabıyla giriş yapılıp ekran gezilmedi.
 
 ## Gözlem
 - Müşteri Gruplar ve Operasyonlar ekranını kullanmaya başlamış: `WSH-CLOSE POCKET BAG` satırını açıp 5293-1 ve 5357-1'i atamış. `TERS ÇEVİRME` satırını da açmış (grup adı "5180", 2 vardiyalı kişi) ama 5179 ve 5180'i atamamış; yükleri (10,4 sa) hâlâ "Eşlenmeyen"de. Program hatası değil, cevapta hatırlatıldı.
 
 ## Açık kalanlar / sonraki adım
-- "kur" → kurulum → müşteriye cevap.
+- Müşteriye cevap metni verildi, gönderilmesi kullanıcıda.
 - `feature/sentez-planing-gruplar` hâlâ `main`'e alınmadı.
