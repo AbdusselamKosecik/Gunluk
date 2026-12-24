@@ -36,3 +36,21 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
   ```
 - **Sonuç / doğrulama:** Karşılaştırma 87/87 aynı (yanıt + veritabanı izi). Boş PostgreSQL'den hazır olma 2,8 sn, 603 tablo, 27 MB bellek; giriş ve arayüz çalıştı. Taşınan uç: 5 / 1.674. Taşınmamış uçlar bu kipte 501 döner; yani ERP ekranları henüz çalışmaz.
 - **Sonraki adım:** firma, izin, modül ve askıya alma kapıları; Gridify süzme dili; ardından modül modül okuma uçları. Masaüstünde sunucu adresi seçimi ve kurulum programı.
+
+### Rust'a taşıma: kapılar, liste dili, İnsan Kaynakları; paralel düzen
+- **Ne yapıldı:** Firma üyeliği, izin, modül hakkı, askıya alma, bürünme kapıları (`src/gates.rs`, `src/tenant.rs`); Gridify süzme dilinin karşılığı (`src/gridify.rs`); sütun beyanından liste (`src/table.rs`). Taşınan uç: 32 / 1.674 (oturum 6, kabuk 6, İK 20 GET).
+- **Paralel düzen:** her modül kendi klasöründe (`src/routes/<modül>`, `parity/modules/<modül>`), `PARITY_SLOT` ile ayrı ortam, `parity/heavy.sh` ile derleme kilidi. Rehber: `src/backend-rs/PORTING.md`.
+- **Komutlar:**
+  ```bash
+  git worktree add -b rs-a X:/GitHub/vuo-app/wt/rs-a rust-backend    # b, c, d de aynı
+  PARITY_SLOT=1 bash parity/hold.sh &  ;  bash parity/case.sh hrm
+  bash parity/run.sh                                                  # hepsi
+  ```
+- **Sonuç / doğrulama:** 626/626 karşılaştırma beklendiği gibi (12'si .NET hatası için bilinçli fark), 55 test yeşil.
+- **Commit:** `991a4194e`, `ecd27544f`, `c8859c700`
+- **Süren iş (dallar):** `rs-a` Demand+Crm+Orders okuma, `rs-b` Quality+Logistics okuma, `rs-c` Tenant+Saas+platform okuma, `rs-d` ortak yazma hattı + İK yazma uçları. Bitince `rust-backend`'e birleşecek.
+
+#### .NET'te bulunan hatalar (düzeltilmedi, canlıda sürüyor)
+- `GET hrm/employees?filter=salary>…`: yanıtta olmayan maaş süzgeçle bulunabiliyor; `hrm` modülü açık her üye deneyebilir.
+- Altı İK listesi süzgeç ve sıralamada 500 veriyor.
+- İşlemci: Windows günlüğünde 82 WHEA kaydı, sonuncusu 21:22 "Internal parity error" (MONSTER TULPAR T6, BIOS N.1.10MON06, 2024-08-21).
