@@ -81,3 +81,16 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
 - **Commit:** `d88d0da27`
 - **Bulgular (.NET'te duruyor):** `finance:update` izni hiçbir rolde yok → muhasebe fişi düzeltme/onay/iptal ve dönem kilidi yalnız süper yöneticiye açık; İş Akışları modülü satılıyor ama izni hiçbir rolde yok; izleyici denetim kaydını (e-posta, IP) indirebiliyor; webhook kapatma düğmesi imza sırrını siliyor ve abonelik geri açılamıyor.
 - **Süren:** `rs-a` Demand+Crm+Orders, `rs-b` Finance, `rs-c` Inventory, `rs-d` yazma hattı.
+
+### Kayıt yapan uçların ortak hattı ve İK kayıt uçları (23:21)
+- **Ne yapıldı:** `rs-d` birleşti: `src/work.rs` (istek başına tek işlem; yinelenen istek → temizleme → doğrulama → dönem kilidi → iş → denetim/olay), belge numarası, yabancı kimlik denetimi, olay kutusu. İK'nın 40 kayıt ucu + 6 örnek uç. Toplam 202 / 1.674.
+- **Çakışmalar:** `input.rs` (`Checks` → `src/checks.rs`), `refusal.rs`, `app.rs`, `tenants/mod.rs`, `sorunlar/genel.md`.
+- **Komut:** `PARITY_SLOT=4 bash parity/run.sh`
+- **Sonuç / doğrulama:** 2.766 / 2.766 (okuma 2.157, kayıt 580, oturum 29), 93 test yeşil.
+- **Commit:** `edc2549f8`, `e75936f44`, `30d5d79cb`
+- **Eksik:** webhook gönderimi Rust'ta yok; kayıt karşılaştırmasında abonelik bu yüzden kapalı (`parity/writes/ortak.mjs`, "EKSİK").
+- **Süren:** `rs-a` Demand+Crm+Orders okuma, `rs-b` Finance okuma, `rs-c` Inventory okuma, `rs-d` altyapı (zamanlayıcı, webhook, e-posta, dosya, kimlik); yazma hattının güvenlik ve veritabanı incelemesi.
+
+### Donanım teşhisi
+- Çekirdeği kayıtlı 73 WHEA hatasının tamamı tek fiziksel çekirdekte: APIC 16/17 = Windows işlemcisi 4 ve 5. Bu akşam 22:59, 23:05, 23:07'de yeni hata.
+- Ağır işler o çekirdekten uzak tutuluyor: `~/.vuo-cpu-mask` = `0xFFFFFFCF`, okuyan `src/backend-rs/parity/cores.sh`. Donanım düzelince dosya silinir.
