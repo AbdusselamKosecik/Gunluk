@@ -94,3 +94,12 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
 ### Donanım teşhisi
 - Çekirdeği kayıtlı 73 WHEA hatasının tamamı tek fiziksel çekirdekte: APIC 16/17 = Windows işlemcisi 4 ve 5. Bu akşam 22:59, 23:05, 23:07'de yeni hata.
 - Ağır işler o çekirdekten uzak tutuluyor: `~/.vuo-cpu-mask` = `0xFFFFFFCF`, okuyan `src/backend-rs/parity/cores.sh`. Donanım düzelince dosya silinir.
+
+### Yazma hattı incelemesi, Finans + Talep + CRM okuma uçları (23:58)
+- **Ne yapıldı:** Güvenlik ve veritabanı incelemesi şartlı onay verdi, şartlar uygulandı (`b7401c5e4`): işlem içinde tek bağlantı, süre/boyut sınırları, beyansız kimlik sütununa ve firmasız yazma yasağı, kapalı alt modüle yazma yasağı, geciken belge ile iptalinin sırası, şema dosyası özeti (`schema.rs`, `005_indexes.sql`). Havuz kilitlenmesi ve yutulan iptal önce testle üretildi (kırmızı), sonra düzeltildi.
+- `rs-b` birleşti (`aa3dcc332`): Finance 82/84, Crm 34/34, Demand 10/11 GET. Toplam **328 / 1.674**.
+- **Komut:** `PARITY_SLOT=5 bash parity/run.sh`
+- **Sonuç / doğrulama:** 4.976 / 4.976 aynı, 113 test yeşil.
+- **Disk:** X: 25 GB'a düşmüştü; derleme çıktıları 42 GB tutuyordu. `Cargo.toml` `[profile.dev] debug = "line-tables-only"` ile kopya başına 12 GB → 1 GB; `cargo clean` ile temizlendi.
+- **Karar isteyen Finans bulguları:** nakit akışında para birimi karışıyor, vadesi geçmiş kalemler düşüyor, kursuz dövizli çek raporu çökertiyor, iki mizan ekranı farklı toplam veriyor (`sorunlar/finance.md`).
+- **Süren:** `rs-a` Orders okuma, `rs-b` Production okuma (139), `rs-c` Inventory okuma (114), `rs-d` altyapı.
