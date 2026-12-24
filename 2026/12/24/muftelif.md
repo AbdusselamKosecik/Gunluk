@@ -126,3 +126,23 @@ Müşteri onayladı: "Yapılanları güncelleyebilirsiniz. Hazır güncellerken 
 - Eşlenmeyen 5 işlem (25,7 sa): 5222-1, 5179, 5180, 5082, 189. Ekrandan atanabilir.
 - Dal `feature/sentez-planing-gruplar` henüz `main`'e alınmadı; canlı bu daldan kuruldu.
 - Kesim / Finish / Yıkama Plan-Fiili ekranlarının bitiş tarihleri neden boş, bakılmadı.
+
+## Ek: Asiye Hanım'ın 17:48 maili — `Yıkama Planı Güncellemeleri hk. (4).eml` (20:30-20:50)
+
+İki şikâyet: "Data sayfasına plan gelmiyor" ve "Oran kapasite/yük değil yük/kapasite olmalı, bazıları ters hesaplanmış" (ekran görüntüsünde satır etiketleri işaretli). "Bakmaya devam ediyorum" diyor, yani devamı gelebilir.
+
+### 8. Oran: hesap doğru, etiket yanıltıyordu
+- **Ölçüm:** canlı `yikama-ozet`te 192 yüzdenin 192'si yük ÷ kapasite (tek fonksiyon: `YikamaOzetKurucu.Yuzde`). Yazı DYE/WHITE'ta "yük / kapasite (adet) / yük %", diğerlerinde "kapasite / yük %" idi.
+- **Ne yapıldı:** `YikamaOzetTablo.tsx`: etiket hücredeki satırlarla aynı sırada, alt alta: `yük (adet)` / `kapasite (adet|saat)` / `yük / kapasite %`. "Excel'e aktar"daki `yük %` satırı da aynı ada geçti (`PlanningExport.cs`). Sayılar değişmedi.
+
+### 9. Data sayfası: plan dosyada var, toplamlar boş görünüyordu
+- **Ölçüm:** canlıdan inen iki dosyada 308/308 satırda haftalık adet var (Plan çıktısı AH-AS, Data Excel BM-BX), hafta toplamları Orders sayfasıyla aynı (200.755). Ama 334 toplam formülünün (13 + 321) hiçbirinde kayıtlı değer yoktu: ClosedXML formülü hesaplamadan yazıyor, Excel Korumalı Görünüm'de hesap yapmıyor → toplamlar boş/0.
+- IIS kaydı: aynı kullanıcı 17:37'de Sentez'den çekmiş, 17:38-17:39'da üç Excel'i de yeni sürümden indirmiş; yani eski dosya değil.
+- **Ne yapıldı:** `CiktiVeri.Kaydet` (`EvaluateFormulasBeforeSaving`) ve Data'nın sol üstüne (A6, dondurulmuş alan) "HAFTALIK PLAN ADETLERİ → BM - BY kolonları (tıklayın)" bağlantısı (`CiktiVeri.PlanLinkiYaz`).
+- **Kesin değil:** müşterinin tam neyi göremediği mailde yazmıyor; cevapta ekran görüntüsü istenecek. Bu makinede Excel COM ile açılmadı (0x80080005), Korumalı Görünüm gözle denenmedi; dosyada değerlerin yazılı olduğu XML'den doğrulandı.
+
+### 10. Doğrulama ve durum
+- 4 yeni test önce düştü sonra geçti; toplam 396/396, `tsc`/`eslint` temiz. `ArayuzSozlukTests`te bir test satır sonuna (CRLF/LF) bağlıydı, bağımsız yapıldı.
+- Canlı DB kopyasıyla yeni paket: iki Data dosyasında yalnız A6 (ve üretim saati) değişti, özet satırları ve `weeks` canlıyla birebir aynı.
+- **Commit:** `a3a6fd9`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-24-a3a6fd9.zip`.
+- **Canlıya KURULMADI**, kullanıcının "kur" demesi bekleniyor (adımlar §7 ile aynı; DB göçü yok).
