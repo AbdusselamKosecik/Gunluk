@@ -27,9 +27,23 @@ Kod ve DB'de değişiklik yapılmadı; DB'de yalnız SELECT çalıştırıldı.
 - Satır 56 `UD_IsReadInReceipt=0` ise -3 ("daha önce okutulmamış") dönüyor; sayım bu alanı hiç 1 yapmıyor → sayılan 510 kolinin 510'unda Sil reddedilir.
 - Satır 70-72 yalnız tek kalem siliyor; 510 kolinin 362'sinde birden çok kalem var.
 
-## Önerilen düzeltme (uygulanmadı, denenmedi)
-- Satır 416'dan sonra: `and ISNULL(WorkOrderReceiptItemId,0) = ISNULL(@BoxUD_WorkOrderItemId,0)`
-- Sil kontrolü `UD_IsReadInReceipt` yerine `@BoxInventoryReceiptId`'ye baksın; silme `BoxId`'nin fişteki tüm kalemlerini kapsasın.
+### 3. Prosedür düzeltildi ve canlıya alındı (16:12)
+- **Neden:** kullanıcı "prosedürü düzelt, eski kayıtları onlar düzeltsin, listesini çıkar" dedi; canlıya alma ayrıca onaylandı.
+- **Ne yapıldı:** `UZM_Sevkiyat_Sayim_BoxRead` içinde üç yer:
+  1. Kalem aramasına `and ISNULL(WorkOrderReceiptItemId,0) = ISNULL(@BoxUD_WorkOrderItemId,0)`.
+  2. Sil kontrolü `@BoxIsReadInReceipt` yerine `@BoxInventoryReceiptId` (koli bu sayım fişinde mi).
+  3. Sil, kolinin fişteki tüm kalem ve varyantlarını siler. Trigger'lar cursor ile satır satır çalışıyor, çok satır silmek sorun değil.
+- **Dosyalar:** `sql/2026-12-24-sayim-is-emri/` → `01_..._BoxRead.sql`, `01_..._geri_al.sql`, `02_duzeltilecek_koliler_listesi.sql`, `README.md`
+- **Test:** LocalDB'ye 11 tablo ve 510 gerçek koli kopyalandı (trigger'lar hariç), her iki prosedürle baştan sayıldı.
+  Eski: 2.558 kalem, 150 beden satırı farklı (canlıyla aynı). Yeni: 2.591 kalem, 0 fark; toplam adet ikisinde 9.698.
+  32 birleşmiş kolide Sil + yeniden okut → 0 fark. Test DB silindi.
+- **Canlı doğrulama:** canlı tanım = script; eski fişler değişmedi (2.558 kalem, 9.698 adet). Canlıda gerçek koli okutulmadı.
+- **Commit:** `9210442` — Sayim: ayni model farkli is emri ayri kalem, Sil duzeltmesi
+
+### 4. Düzeltme listesi
+- `X:\Gitlab\fredericTr\Sayim-Duzeltme-Listesi-2026-12-24.xlsx`: 32 koli (00003297: 12 koli / 42 adet, 00003299: 20 koli / 59 adet), beden detayı ayrı sayfada.
+- Düzeltme yolu: Depo Sayim Listesi > Duzenle > koliyi "Sil" ile okut, sonra tekrar okut.
 
 ## Açık kalanlar / sonraki adım
-- Kullanıcı onayı: SP düzeltmesi (canlı) ve 00003297 / 00003299 fişlerindeki 32 kolinin onarımı.
+- 32 kolinin yeniden okutulması (saha). Bitince `02_duzeltilecek_koliler_listesi.sql` boş dönmeli.
+- Mobil uygulama ayrı repoda: `paketlemesevkiyatmobil` (aynı günün günlüğü).
