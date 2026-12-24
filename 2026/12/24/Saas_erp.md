@@ -61,3 +61,15 @@ Kullanıcı backend'in .NET'ten Rust'a çevrilmesine karar verdi.
 - **Sonuç:** Kod taraması: projeksiyondan sonra süzen 104 liste dosyası (İK'deki 6'sının 500 verdiği kanıtlı, ötekiler taşınırken denenecek); süzgeci bütün alanlara açan 26 dosya; e-fatura entegratör şifresi düz metin.
 - **Commit:** `8f7a9710d`
 - **Karar bekleyen:** İK okuma uçlarında `hrm:read` aranması; yerel kurulumda lisans.
+
+### Kalite ve Lojistik okuma uçları Rust'ta (22:48)
+- **Ne yapıldı:** `rs-b` dalı `rust-backend`'e birleşti: Quality 29/29, Logistics 32/32 GET. Toplam 93 / 1.674.
+- **Komutlar:**
+  ```bash
+  git merge --no-ff origin/rs-b
+  PARITY_SLOT=2 bash parity/hold.sh &  ;  bash parity/case.sh kapi kabuk suzgec hrm quality logistics
+  ```
+- **Sonuç / doğrulama:** Birleşmiş kodda 1088/1088 aynı, 62 test yeşil.
+- **Commit:** `566a7eb90`, `84288f610`
+- **Bulgu:** 975 yazma ucunun 259'unda izin denetimi görünmüyor (Pms 58, Finance 45, Ast 41, Hrm 33, Logistics 28 …); Lojistik'te izleyicinin POST/DELETE'te 403 almadığı çalıştırılarak görüldü. Abonelik iptalinde de rol aranmıyor. Liste: `src/backend-rs/sorunlar/`.
+- **Süren:** `rs-b` şimdi Finance (84 GET).
