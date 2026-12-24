@@ -14,4 +14,4 @@
 
 ### 2. Tüm varyantlar eklendi
 - **Neden:** Kullanıcı barkodsuz/stoksuz varyantların da listede olmasını istedi.
-- **Ne yapıldı:** Filtre kaldırıldı; Excel yeniden üretildi (180.236 satır).
+- **Ne yapıldı:** Filtre kaldırıldı; Excel yeniden üretildi (180.236 satır, `01_Urun_Renk_Beden_Barkod_Stok_TUMU_2026-12-24.xlsx`; eski dosya Excel’de açıktı).
