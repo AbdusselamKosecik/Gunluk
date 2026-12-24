@@ -18,8 +18,25 @@ Kullanıcı VuoApp ERP için `Saas_Erp_Desktop` adında bir proje ve reposunun a
 - **Sonuç / doğrulama:** Repo PRIVATE, varsayılan dal `main`, uzak `main` = `4ea1b2b`. <https://github.com/vuo-app/Saas_Erp_Desktop>
 - **Commit:** `4ea1b2b` — chore: Saas_Erp_Desktop reposu acildi - README, CLAUDE.md, .gitignore
 
+### 2. Tauri masaüstü uygulaması, ilk sürüm
+- **Neden:** Kullanıcı kararı: masaüstü Tauri + Rust, COM port desteğiyle.
+- **Ne yapıldı:** Pencere ERP web uygulamasını sunucudaki adresinden açar (ekranlar kopyalanmaz). `crates/vuo-serial`: port açma/okuma/yazma, satır ayırma, terazi satırından ağırlık. Yerel **Cihazlar** penceresi: port ve ayar tanımı, canlı deneme. `window.vuoDesktop`: ERP sayfası yalnız tanımlı cihazı adıyla açar.
+- **Dokunulan dosyalar:** `crates/vuo-serial/`, `src-tauri/`, `ui/`, `README.md`, `CLAUDE.md`
+- **Komutlar:**
+  ```bash
+  npm install
+  VUO_SERVER_URL=https://app-dev.vuo.app cargo build -p vuo-desktop   # DEV sunucusuyla
+  npm run build                                                       # canlı kurulum paketi (NSIS)
+  cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings
+  ```
+- **Sonuç / doğrulama:** 23 birim testi yeşil. Canlı deneme (DEV adresi, gerçek COM3): açma, meşgul port, sayfa yenilenince portun boşalması, yazdırma penceresi; izinsiz komutların hepsi reddedildi. Kurulum paketi üretildi: `target/release/bundle/nsis/VuoApp_0.1.0_x64-setup.exe` (2 MB, DEV adresi içermiyor), kurulup denenmedi. Linux sanal port testi (`tests/pty.rs`) henüz koşmadı.
+- **Commit:** `cd019a3` ve sonraki `chore` commit'i
+
 ## Kararlar
-- Kod iskeleti kurulmadı: teknoloji, uygulamanın ne yapacağına bağlı ve bunu kullanıcı seçecek.
+- Sunucu adresi derlemede sabitlenir (`VUO_SERVER_URL`).
+- Port seçimi yalnız yerel pencerede; uzak sayfa port seçemez, serbest bayt gönderemez (kurul şartı).
+- Rust GNU araç zinciri kullanıldı: makinede Windows SDK yok.
 
 ## Açık kalanlar / sonraki adım
-- Kapsam ve teknoloji seçimi, ardından kurul ve iskelet.
+- Web tarafı: koli kapatmada teraziden ağırlık alma; masaüstünde `/` adresi tanıtım yerine girişe gitmeli; harici giriş düğmeleri gizlenmeli.
+- Kurulum paketini kurup denemek; imza sertifikası yok, Windows uyarı gösterebilir.
