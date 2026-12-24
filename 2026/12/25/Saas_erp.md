@@ -23,8 +23,15 @@
 - **Neden:** `X:\GitHub\vuo-app\wt` altındaki eski çalışma kopyalarında GitHub'a gitmemiş iş vardı.
 - **Ne yapıldı:** Klasörlere dokunmadan yedek dallar gönderildi: `yedek/wte35` (mobil depo), `yedek/wte36` (saha satış), `yedek/wte39` (e-fatura E1), `yedek/wte33`, `yedek/wtfix`, `yedek/wtpush` (commit edilmemiş değişiklikler). `wte37`, `wte38` dev'de zaten var. Hiçbir klasör silinmedi.
 
+### 3. Siparişler okuma uçları birleşti (00:58)
+- **Ne yapıldı:** `rs-a` → `rust-backend` (`9a13be317`). Orders 25/26, Demand 10/11, Crm 34/34 GET. Toplam **353 / 1.674**.
+- **Taşınmayan:** `demand/attachments/{id}/url`, `orders/attachments/{id}/url` (dosya deposu bekliyor).
+- **Kaynakta doğrulanan .NET hatası:** yeni konfeksiyon emrine ek yüklenemez; `OrderDocumentAttachment.OrderReceiptId` yalnız `OrderReceipt`'e bağlı (`sorunlar/orders.md`).
+- **Doğrulama:** 120 test yeşil; birleşmiş kodda `parity/run.sh` koşuyor.
+- **Sıradaki:** `rs-a` şimdi Demand + Crm + Orders kayıt uçları (102).
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
 ## Açık kalanlar / sonraki adım
-- `rs-a` Orders okuma, `rs-b` Production okuma, `rs-c` Inventory okuma, `rs-d` altyapı, `rs-e` Quality + Logistics kayıt.
+- `rs-a` Demand + Crm + Orders kayıt (102), `rs-b` Production okuma, `rs-c` Inventory okuma, `rs-d` altyapı, `rs-e` Quality + Logistics kayıt. Sonra Pms, Ast, Restaurant okuma.
