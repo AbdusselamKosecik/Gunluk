@@ -31,7 +31,7 @@
 - **Sıradaki:** `rs-a` şimdi Demand + Crm + Orders kayıt uçları (102).
 
 ### 4. Stok okuma uçları birleşti (01:28)
-- **Ne yapıldı:** `rs-c` → `rust-backend` (`693c8269c`). Inventory 112/114 GET. Toplam **465 / 1.674**. Birleşmiş kodda tam karşılaştırma koşuyor.
+- **Ne yapıldı:** `rs-c` → `rust-backend` (`693c8269c`). Inventory 112/114 GET. Toplam **465 / 1.674**. Birleşmiş kodda tam karşılaştırma 7.581 / 7.581.
 - **Kaynakta doğrulanan .NET açığı:** `InventoryAttachment`'ın `DbSet`'i ve gezinme alanı yok; firma süzgeci (`BaseDbContext.cs:98`) kurulurken modelde değil, süzgeç hiç uygulanmıyor. Kart kimliğini bilen başka firma kullanıcısı ek listesini görür, ek kimliğini bilen kaydı siler (`InventoryAttachmentFeatures.cs:107,128`). Aynı durumdaki öteki 19 varlık tarandı: gezinmeyle modele giriyor ya da hiç sorgulanmıyor. Rust'ta okuma düzeltildi.
 
 ### 5. Altyapı dilimi (`rs-d`) incelendi, düzeltme bekliyor
@@ -40,9 +40,18 @@
 - **Uygulanan kararlar:** CSV'de formül başlatan değer kaçırılır; davet yalnız e-postası eşleşen oturumca kabul edilir; webhook başlık değerleri maskelenir.
 - **Kurulum dilimine kalan:** yerleşik TLS (sunucu bugün düz HTTP dinliyor).
 
+### 6. Otel, restoran, santral okuma uçları birleşti (02:11)
+- **Ne yapıldı:** `rs-f` → `rust-backend`. Pms 38/38, Restaurant 25/25, Ast 25/27 GET. Toplam **553 / 1.674**. Tam karşılaştırma **8.833 / 8.833**.
+- **Taşınmayan:** `supervisor/queue-status`, `supervisor/active-channels` (canlı santral bağlantısı ister).
+- **Kaynakta doğrulanan .NET hatası:** otelde doluluk tahmini, günlük özet, pansiyon listesi ve acente satışları her istekte 500 (`GetForecast.cs:31` ve üç benzeri: bölgesiz tarih `timestamptz` ile karşılaştırılıyor). Rust'ta düzeltildi.
+
+### 7. Kalite ve Lojistik kayıt uçları (birleştiriliyor)
+- **Ne var:** `rs-e` (`5f604f33d`): Quality 45/45, Logistics 60/60; kendi kayıt karşılaştırması 2.165 / 2.165.
+- **Kaynakta doğrulanan .NET hataları:** satırlı muayene güncellemesi hep 409 (`UpdateInspection.cs:84`); "Kritik" kusur "Minor" kaydediliyor, çünkü `Kritik = 0` ve sütunun varsayılanı `Minor` (`QualityDefectCatalog.cs:38`).
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
 ## Açık kalanlar / sonraki adım
-- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-d` altyapı düzeltmeleri, `rs-e` Quality + Logistics kayıt, `rs-f` Pms + Restaurant + Ast okuma, `rs-g` Finance kasa/banka/çek kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
-- Sonra: Inventory tanım kayıtları, Finance fatura + muhasebe kayıtları, Production kayıtları (200), Pms/Ast/Restaurant kayıtları.
+- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-d` altyapı düzeltmeleri, `rs-e` Inventory tanım kayıtları, `rs-f` Pms + Restaurant kayıt, `rs-g` Finance kasa/banka/çek kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
+- Sonra: Production kayıtları (200), Finance fatura + muhasebe kayıtları, Ast kayıtları (72), kalan küçük modüller.
