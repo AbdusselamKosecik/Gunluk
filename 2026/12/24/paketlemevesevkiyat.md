@@ -44,6 +44,10 @@ Kod ve DB'de değişiklik yapılmadı; DB'de yalnız SELECT çalıştırıldı.
 - `X:\Gitlab\fredericTr\Sayim-Duzeltme-Listesi-2026-12-24.xlsx`: 32 koli (00003297: 12 koli / 42 adet, 00003299: 20 koli / 59 adet), beden detayı ayrı sayfada.
 - Düzeltme yolu: Depo Sayim Listesi > Duzenle > koliyi "Sil" ile okut, sonra tekrar okut.
 
+### 5. Sahada doğrulama (yeniden sayım)
+- 00003297 ve 00003299 fişleri Sentez'den silindi (`Log_Transaction`: Planlama-002, GURHAN-CAN, 16:37 ve 16:41), depo yeniden sayıldı.
+- Yeni fişler: 00003296 (04-05, 195 koli, 1.042 kalem, 3.706 adet), 00003297 (04-06, 315 koli, 1.549 kalem, 5.990 adet).
+- `02_duzeltilecek_koliler_listesi.sql` canlıda **0 satır**: order'lar ayrı yazılmış. Excel listesine gerek kalmadı.
+
 ## Açık kalanlar / sonraki adım
-- 32 kolinin yeniden okutulması (saha). Bitince `02_duzeltilecek_koliler_listesi.sql` boş dönmeli.
-- Mobil uygulama ayrı repoda: `paketlemesevkiyatmobil` (aynı günün günlüğü).
+- Yok. Mobil uygulama: `paketlemesevkiyatmobil.md`.
