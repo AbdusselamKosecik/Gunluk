@@ -11,3 +11,7 @@
 
 ## Açık kalanlar
 - Eksi stoklu 4.143 varyant incelenmedi.
+
+### 2. Tüm varyantlar eklendi
+- **Neden:** Kullanıcı barkodsuz/stoksuz varyantların da listede olmasını istedi.
+- **Ne yapıldı:** Filtre kaldırıldı; Excel yeniden üretildi (180.236 satır).

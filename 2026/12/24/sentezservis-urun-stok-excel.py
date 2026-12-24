@@ -17,7 +17,6 @@ JOIN Erp_Warehouse w ON w.RecId=t.W AND w.CompanyId=2 GROUP BY t.VarId, w.Wareho
 pv=stok.pivot_table(index='VarId',columns='Depo',values='Stok',aggfunc='sum').fillna(0)
 pv=pv.loc[:,(pv!=0).any()]; pv.insert(0,'Toplam Stok',pv.sum(axis=1))
 df=urun.merge(pv,left_on='VarId',right_index=True,how='left').drop(columns='VarId').fillna({c:0 for c in pv.columns})
-df=df[df['Barkod'].notna() | (df['Toplam Stok']!=0)]
 df=df.sort_values(['Ürün Kodu','Renk','Beden'])
 with pd.ExcelWriter(sys.argv[2],engine='openpyxl') as xw:
     df.to_excel(xw,index=False,sheet_name='Urunler'); ws=xw.sheets['Urunler']
