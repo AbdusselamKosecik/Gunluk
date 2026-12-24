@@ -145,4 +145,5 @@ Müşteri onayladı: "Yapılanları güncelleyebilirsiniz. Hazır güncellerken 
 - 4 yeni test önce düştü sonra geçti; toplam 396/396, `tsc`/`eslint` temiz. `ArayuzSozlukTests`te bir test satır sonuna (CRLF/LF) bağlıydı, bağımsız yapıldı.
 - Canlı DB kopyasıyla yeni paket: iki Data dosyasında yalnız A6 (ve üretim saati) değişti, özet satırları ve `weeks` canlıyla birebir aynı.
 - **Commit:** `a3a6fd9`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-24-a3a6fd9.zip`.
-- **Canlıya KURULMADI**, kullanıcının "kur" demesi bekleniyor (adımlar §7 ile aynı; DB göçü yok).
+- **Canlıya kuruldu (20:48, kullanıcı "kur" dedi):** adımlar §7 ile aynı, DB göçü yok. Kapalı kalma 3 sn. Yedek: `C:\Deploy\SentezPlaning-yedek-20261224-2048` (DB dahil).
+- **Canlı doğrulama:** yeni paket `index-DpylyAu4.js`; iki Data dosyasında 334 toplam formülünün hepsinde değer var, genel toplam 200.755, A6 bağlantısı yerinde. Müşteriye cevap metni verildi, gönderilmesi kullanıcıda.
