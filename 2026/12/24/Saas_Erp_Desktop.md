@@ -40,3 +40,9 @@ Kullanıcı VuoApp ERP için `Saas_Erp_Desktop` adında bir proje ve reposunun a
 ## Açık kalanlar / sonraki adım
 - Web tarafı: koli kapatmada teraziden ağırlık alma; masaüstünde `/` adresi tanıtım yerine girişe gitmeli; harici giriş düğmeleri gizlenmeli.
 - Kurulum paketini kurup denemek; imza sertifikası yok, Windows uyarı gösterebilir.
+
+### 3. Sunucu adresi seçimi
+- **Neden:** Ürün Docker'sız, yerel kurulumla çalışacak; masaüstü yerel ağdaki sunucuya bağlanabilmeli.
+- **Ne yapıldı:** Menü **Sunucu…**, `server_get` / `server_set` komutları (yalnız yerel açılış sayfası çağırabilir). Adres `%APPDATA%\app.vuo.desktop\server.txt`'de; değişince uygulama yeniden başlar. İnternette yalnız https, yerel ağda http.
+- **Dokunulan dosyalar:** `src-tauri/src/{server,commands,main}.rs`, `src-tauri/capabilities/launcher.json`, `ui/index.html`, `ui/launcher.js`
+- **Sonuç / doğrulama:** 26 test yeşil. Canlı: masaüstü → Rust `vuo-server` → boş PostgreSQL, .NET olmadan giriş yapıldı, ERP menüsü açıldı. Başka bilgisayardan http ile bağlanma (gerçek yerel ağ) denenmedi.
