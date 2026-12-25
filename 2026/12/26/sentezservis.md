@@ -41,5 +41,13 @@
 - **Veri:** 21–26.12 Shopify siparişleri yeniden çekilip test kopyasındaki fişler güncellendi.
 - **Commit:** `3b945d1`. Test: .NET 994, web 121.
 
+### 8. Fiş alanları canlıyla aynı yapıldı
+- **Neden:** Kullanıcı "diğer alanları da kontrol et" dedi. 2.607 ortak fiş (21.12'den beri) bütün sütunlarıyla karşılaştırıldı.
+- **Bulgular:** Trendyol tutarları 2.490/2.490 aynı. Eksikler: `AccessCode=V`, `IsMicro`, cari risk çarpanları, kargo firması adı, Shopify `SpecialCode`/ödeme tipi/`MarketPlaceOrderNo`/kalem açıklaması/ilçe. Eski entegrasyon Shopify kurallarını Aralık'ta değiştirmiş, `IsMicro`'yu 3 Aralık'ta yazmaya başlamış.
+- **Mikro ihracat kuralı (eski proje):** yalnız Trendyol `micro=true`; 54/54 eşleşme.
+- **Ne yapıldı:** `SentezSiparisYazici`, `SentezCariYazici`, `AdresTarayici` (adres metninden ilçe; eski projedeki Groq/AI adımı alınmadı). Hesap ayarı: Shopify `FisOzelKodu=Shopify`, `CariOzelKodu=web`, `EarsivOdemeTipi` ve ödeme carisi boşaltıldı (eski: `DIGER`; 01 `120.01.048`, 03 `120.01.003`).
+- **Test kopyası:** 2.671 fiş/cari SQL ile düzeltildi, 28 adrese ilçe yazıldı (canlıyla 16/16 aynı).
+- **Commit:** `83577f7`. Test 1009.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
