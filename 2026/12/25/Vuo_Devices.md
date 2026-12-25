@@ -28,3 +28,14 @@
 - **Test:** `tests/erp.rs::kart_eski_servis_gibi_cevaplanir_secim_ve_son_cevap_gorunur` (sahte ERP'de tek kart ucu). Tümü geçti.
 - **Yayın:** `tekbirsoft/vuo-devices:0.4.0-fd5a7fe` (= latest), Release v0.4.0, 192.168.1.20'ye `docker save|ssh docker load` ile kuruldu. **Commit:** `fd5a7fe`
 - **Not:** ERP'de kart ucu yayınlanana kadar tanımlarda olmayan kart "Bulunamadi"/"BAGLANTI YOK" alır.
+
+### 4. Mito 1.0.2.3 → 192.168.1.20
+- **Kaynak:** `SaasErp_Mito` `dev` `085f4b43`, `git archive` ile temiz kopyadan. `docker build --build-arg VERSION=1.0.2.3 -f src/backend/VuoApp.Api/Dockerfile ... src/backend` ve `-f src/frontend/Dockerfile ... src/frontend`.
+- **Yayın:** `tekbirsoft/mito-{api,spa}-dev:1.0.2.3` (= latest). Sunucuya `docker save | gzip | ssh docker load`; compose `:latest` kullanıyor, sunucuda `latest` etiketi 1.0.2.3'e çevrildi; `cd ~/vuo && docker compose up -d --pull never --no-deps vuoapp-api vuoapp-spa`.
+- **Yedek:** `~/yedek/vuo-gecis-1.0.2.3-20261225-143726.dump` (pg_dump -Fc). Geri dönüş: 1.0.2.2 imajları sunucuda (`docker tag ...:1.0.2.2 ...:latest`); migration geri alınacaksa yedek de dönmeli.
+- **Sonuç:** 1 migration uygulandı (toplam 259), api+spa healthy. Kart ucu: personel kartı 200, `adc5f4fc` demet kartı 200 (`K-0000013518 / 1`), olmayan kart 404, 92 ms. Yeni kart cihazda okutularak görülmedi.
+
+### 5. Bulgu: hattaki bozuk paketler sahte cihaz ve yanlış adet üretiyor (düzeltilmedi, karar bekliyor)
+- `/cihazlar`'da 53 cihaz var; en çok 5 paketi olan 32'sinin 66 paketinin 66'sında sağlama tutmuyor: MAC'i bozulmuş paketler.
+- Gerçek cihazlarda sağlama ~%99,9 tutuyor → kural gerçek veriyle doğrulandı. Sağlaması tutmayan paketlerden gelen sahte adet: `cc50e3d08b54` 13.941, `e098061be43b` 4.006, `483fda768ec6` 2.000.
+- Öneri: `VUO_DEVICES_SAGLAMA=1`.
