@@ -49,5 +49,11 @@
 - **Test kopyası:** 2.671 fiş/cari SQL ile düzeltildi, 28 adrese ilçe yazıldı (canlıyla 16/16 aynı).
 - **Commit:** `83577f7`. Test 1009.
 
+### 9. Shopify'da yanlış "Merkez" ilçesi
+- **Neden:** İl ile ilçe aynı yazılınca (İstanbul/İstanbul) ilçe "Merkez" sayılıyordu; ikinci karşılaştırmada 80 adres yanlış çıktı.
+- **Ne yapıldı:** Shopify'da bu kural kapatıldı; ilçe (gerekirse il) adres metninden kesin eşleşmeyle bulunur, plaka kodu da çözülür.
+- **Sonuç:** 300 adreste canlıyla farklı 80 → 0, aynı 172, boş 94 (kargo ekranından tamamlanacak). 21–26.12: 178 yeni + 122 güncellenen Shopify fişi, 0 fiyatlı kalem yok, 207 fiş indirimi satırı.
+- **Commit:** `b033b0f`. Test 1013.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
