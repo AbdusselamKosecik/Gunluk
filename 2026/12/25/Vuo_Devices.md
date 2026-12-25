@@ -20,3 +20,11 @@
 - **Ne yapıldı:** `src/protocol.rs` `display_packet` → `paket::saglama_hesapla` ekler; test `cevap_saglamasi_eski_servisle_ayni`.
 - **Sonuç:** sunucu loglarında her VERI-OK'tan sonra cihaz `OK;<mac>` dönüyor, tekrar yok. `cargo test` hepsi geçti.
 - **Yayın:** `tekbirsoft/vuo-devices:0.3.3-f688938` (= latest), Release v0.3.3. **Commit:** `f688938`
+
+### 3. Eski servis gibi cevap, seçimler ve son cevaplar (v0.4.0)
+- **Neden:** Kullanıcı: VERI-OK test cevabı kalksın, eski uygulama gibi çalışsın; listede personel/operasyon/model/order görünsün; son cevaplar görünsün. Model/order için karar: bilinmeyen kart ERP'ye anlık sorulur; ERP'ye Model, Order, Varyant kart türleri eklenecek (Mito işi ayrı ajanda).
+- **Eski davranış kaynağı:** `Uts23Service.RunBarcode` (kart türüne göre "Personel START"/kod, "Operasyon"/ad, "Model"/ad, "Order"/kod, "Variant", "Seri", "Makine", "Kayip Zaman"; bulunamazsa "Bulunamadi" + buzzer 0100) ve `SendOk` (sayaç paketine model adı / operasyon adı).
+- **Ne yapıldı:** `src/kart.rs` (tür sabitleri 1 personel, 2 demet, 4 operasyon, 10 model, 11 order, 12 varyant; ekran metinleri). `erp.rs`: `KartBilgi`, `Baglanti::kart_sor` → `GET /api/v1/production/device-gateway/cards/{kod}` (2 sn, 404 = yok). `protocol.rs`: `ekran_paketi(buzzer)`, Türkçe harf → ASCII. `cihaz_db.rs`: `secim` tablosu. `servis.rs`: seçimler/son 5 cevap bellekte, sorulan kartlar önbellekte. `web.rs`: Personel/Operasyon/Model/Order/Varyant + Son cevap (title'da son 5).
+- **Test:** `tests/erp.rs::kart_eski_servis_gibi_cevaplanir_secim_ve_son_cevap_gorunur` (sahte ERP'de tek kart ucu). Tümü geçti.
+- **Yayın:** `tekbirsoft/vuo-devices:0.4.0-fd5a7fe` (= latest), Release v0.4.0, 192.168.1.20'ye `docker save|ssh docker load` ile kuruldu. **Commit:** `fd5a7fe`
+- **Not:** ERP'de kart ucu yayınlanana kadar tanımlarda olmayan kart "Bulunamadi"/"BAGLANTI YOK" alır.
