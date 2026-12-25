@@ -20,5 +20,10 @@
 - **Karar (kullanıcı):** Sentez'de `01` (adı "Yönetici") rolündeki kullanıcı burada yönetici olur, onay beklemez. Şu an yalnız `Sentez` hesabı bu rolde.
 - Rol Sentez'de alınırsa buradaki yetki kendiliğinden düşmez. Test 988. Commit: "Giris: Sentez rolu 01 olan kullanici yonetici".
 
+### 4. Aktarımın ayrıntısı canlı akışta
+- **İstek:** "2094 sipariş yazılacak" satırından sonrası görünmüyordu.
+- **Ne yapıldı:** `PazaryeriSiparisAktarJob` ve `PazaryeriCariAktarJob` her kayıt için `[sıra/toplam] şirket pazaryeri sipariş: sonuç` satırı basar. Çalıştırma ayrıntısı ilk 200 değil bütün log satırlarını yükler.
+- **Commit:** `48a52ab` (web derlemesi kırıktı), `410b0d7` düzeltti. Kurulum, süren aktarım bitince yapılacak şekilde bekletildi.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
