@@ -34,3 +34,10 @@ ekrandan PTT Kargo numarası üretilsin (ayrı işlem); e-ticaret ekranları tek
 ## Açık kalanlar
 - Canlı ERP'ye geçiş kararı: eski entegrasyon hâlâ canlıya yazıyor; önce o durdurulmalı, sonra `EntegrasyonBaglantiCumlesi` değişmeli. PTT de o zaman açılır.
 - N11 hesabı ekrandan girilecek.
+
+### 6. Bugünün siparişleri test ERP'ye aktarıldı (kullanıcı isteği)
+- **Hedef:** `SentezCore2026Test`. Canlıya yazılmadı. Geçici konsol aracıyla (`cek` + `aktar`, şirketler paralel) çalıştırıldı.
+- **Sonuç:** 551 fiş — 01: 7, 03: 64 (Shopify 52, Trendyol 8, Boyner 4), 04: 480 (Trendyol 469, HB 7, Boyner 4). Mükerrer yok; canlıda karşılığı olan 306 fişten 305'inin tutarı aynı.
+- **Aktarılamayan 108:** 21 iptal; 79 eksik barkod (78 farklı barkodun 77'si canlıda var, test kopyası eski); 8 adet 03/Hepsiburada ödeme carisi (`120.01.013` 03'te yok, canlı `120.01.001` kullanıyor).
+- **Bulunan ve düzeltilen hata:** Shopify indirimi fişe yansımıyordu (`discount_allocations`); 27 fiş güncellendi. Commit `64ffbca`.
+- **Açık:** 01 şirketinin canlıda Hepsiburada siparişleri var (aralıkta 43) ama bizde 01/Hepsiburada hesabı tanımlı değil. Shopify adreslerinde ilçe sıkça boş.
