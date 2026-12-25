@@ -23,3 +23,13 @@ Başlangıç: `829c3ec`.
 ## Açık kalanlar / sonraki adım
 - 192.168.1.69'a (`UZM_WEB`) kurulmadı. API ve UI birlikte kurulmalı; tarif 2026/12/21 "69'a kurulum".
 - Eski ekranla fazladan değişmiş kayıtlar düzeltilmedi (izi `ChangedExp` = "TOPLU: ...", ama eski operasyon saklanmıyor).
+
+## Kurulum (13:12-13:33) — kullanıcı: "69 ile Sürme'yi güncelle"
+- **Paket:** `b9cb379`, tarif 2026/12/09 "Paket" ile aynı (publish self-contained single-file, wwwroot=ui/dist). exe SHA256 `04899ec0…6207`. Yerelde `console` ile denendi: `/` 200, `/api/Shifts` 401, `BulkChange` 401.
+- **Sürme (192.168.10.58) KURULDU:** servis `UZM Web Service` → `C:\Uzm\service\Techtsio.Presentation.exe`, port 81. Önceki sürüm 9 Aralık paketi (`c46e1dc`). Erişim: `srv69.cred` (aynı etki alanı), SMB + `sc.exe`.
+  - Yedek `C:\Uzm\service-yedek-20261225` (exe, endpoints.json, appsettings.json, web.config, wwwroot); eski exe `Techtsio.Presentation.exe.old-20261225`.
+  - Sıra: yedek + `.exe.new` yükle (servis açıkken) → durdur → adları değiştir, endpoints.json ve wwwroot kopyala → başlat. Kesinti ~58 sn. appsettings.json'a dokunulmadı.
+  - Doğrulama: exe hash = paket, wwwroot tam, `/` 200, `/api/Shifts` 401, yayındaki js'te `SourceOrderId` var.
+  - 9 Aralık'tan beri birikenler de geldi: Excel ondalık (`bbe6ecd`), rota SZ ondalık (`0bd5a7b`), aynı demet no'da eski kartları ez (`1c39d9c`). SQL değişikliği gerekmedi.
+  - **Geri dönüş:** servisi durdur, `.old-20261225` exe'yi ve yedekteki wwwroot + endpoints.json'u geri koy, başlat.
+- **69 (192.168.1.69) KURULMADI:** yedek (`C:\Techsio\Web-yedek-20261225`) ve `Techtsio.Presentation.exe.new` hazırlandı; geçişten hemen önce sunucu ağdan düştü (81/445/1433/3389/5985 ve ping yok). Servise dokunulmamıştı, eski sürüm (`1c39d9c`) duruyor. Aynı anda Sentez 192.168.1.22 de erişilemez; 1.3, 1.4, 1.10 açık. Sebep bilinmiyor.
