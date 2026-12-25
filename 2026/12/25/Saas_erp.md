@@ -115,6 +115,54 @@
 - **Karşılaştırmada görülen .NET hataları:** laboratuvar reçetesi düzenlenirken atış ya da kimyasal eklenemiyor, hep 409 (`UpdateLabRecipe.cs:79-93`); renk kartı eski sürüme dönünce doz tipi sıfırlanıyor (`RestoreDyeingRecipeRevision.cs:115`); kapalı alt modüle tanım yazılabiliyor (`CreateOperation.cs:85` ve benzerleri); kapanan emri olan makine kuyruğu sıralanamıyor (`MachineQueueCommands.cs:225`).
 - **Commit:** `0b0509228` (`rs-b`)
 
+### 15b. Üretim tanım diliminin inceleme bulguları (`rs-b`, 10:03, yeniden incelemeyi ve birleştirilmeyi bekliyor)
+- **Neden:** Güvenlik incelemesi BLOCK, veritabanı incelemesi koşullu onay verdi: iki bulgu Rust'a özgüydü (kuyruk sıralaması işlem yasağını aşıyordu, onaylı atışın dozu onaydan sonra değişiyordu), kalanı .NET'te de var.
+- **Ne yapıldı:**
+  1. Makine kuyruğu: yeri değişen her satırın alt modülünde işlem izni aranır (`Work::guard_kind`), kullanıcının görmediği satır yerinde kalır ve numarası atlanır. Miktar önce dört basamağa yuvarlanır, sonra denetlenir; bölmede toplam korunur.
+  2. Laboratuvar: onaylı ya da kart türetilmiş atış değişmez ve silinmez (409 `production.lab_shot.locked`). Atış ekranı değişmeyen atışı da kendi biçimiyle geri yolladığı için içerik karşılaştırılır (`unchanged`); aynıysa atlanır, yeni atış eklenir. Onay denetim kaydına düşer (`lab_shot.approve`).
+  3. Üretime gönderme: reçetenin tipi ne olursa olsun Boyahane açık ve yasaksız olmalı; yerine yenisi açılmış reçete gönderilmez.
+  4. Ön maliyet: onay ve modele bağlama `production:cost-read` ister; oranlar ve verilen fiyat eksi olamaz; döviz fiyatı × kur tutmuyorsa (yuvarlama payı hariç) sunucu hesaplar; harf farkıyla aynı numara yarışı firma kilidiyle kapandı.
+  5. Yeni bağlanan rota ve operasyon görünür olmalı (`check_visible`); eski bağ düzenlemeyi kilitlemez.
+  6. Personel kartının kodunu değiştirmek de `hrm:read` ister. Kilitli renk kartının laboratuvar bağı değişmez.
+  7. Satır listelerine 2.000 sınırı; toplu süreç planı adımları `unnest` ile; `SourceSampleOrderId` dizini.
+- **Dokunulan dosyalar:** `src/backend-rs/src/routes/production/commands/*.rs`, `src/module_actions.rs`, `schema/005_indexes.sql`, `parity/writes/production_cards/*.mjs`, `sorunlar/production.md` (13 satır)
+- **Komutlar:**
+  ```bash
+  cd X:/GitHub/vuo-app/wt/rs-b/src/backend-rs
+  PARITY_SLOT=2 bash parity/heavy.sh bash -c 'cargo clippy -j 6 --all-targets -- -D warnings && cargo test -j 6'
+  PARITY_SLOT=2 PARITY_DOTNET=X:/GitHub/vuo-app/wt/rust/src/backend/VuoApp.Api/bin/Release/net10.0 bash parity/run.sh
+  ```
+- **Karar:** Maliyet kartının toplamı .NET gibi yuvarlanmamış kalemlerden hesaplanır (saklanan kalemlerin toplamından 0,0001 ayrılabilir).
+- **Sonuç / doğrulama:** clippy ve testler yeşil. Tam karşılaştırma farksız: okuma 14.062/14.062, kayıt 10.118/10.118, canlı bağlantı 177/177, kalan bölümler tam. `production_cards` art arda iki kez 1.736/1.736.
+- **Commit:** `50e5cf233` … `b0450fdfb`, birleştirme `145a7d8af`
+
+### 16. Finans fatura dilimi: inceleme bulgularının düzeltilmesi (`rs-g`, 12:17, yeniden incelemeyi bekliyor)
+- **Neden:** 14. maddedeki dilim güvenlik ve veritabanı incelemesinden BLOCK aldı (12 bulgu). On ikisi de kodda doğrulandı.
+- **Ne yapıldı:**
+  1. Risk ve kara liste muafiyeti yalnız siparişi gerçekten faturalayan faturada (`invoices.rs` `is_covered_by_order`: bütün satırlar siparişe bağlı, cari aynı, sipariş onaylı, tutar faturalanmamış tutar içinde).
+  2. Eksi ödenecek tutar 400 `finance.invoice.negative_payable`.
+  3. Alacak dekontu açma ve düzeltme `finance:approve`; silme ve fatura iptali kendi izninin yanında onu da ister.
+  4. Raporlarda iptal edilen fiş ve ters kaydı birlikte sayılır (`finance/reports.rs` `counted!`); ters kayıt, çevirdiği fişin onayını alır.
+  5. Taslak dışındaki her iptal ters kayıt yazar (reddedilen fatura dahil).
+  6. Dekontta önce fatura satırı kilitlenir, sonra durum, dağıtım ve kalan miktar; iptal edilmiş faturaya dekont yok.
+  7. Fason girişi gelenden fazla faturalanamaz (409).
+  8. Aynı belgenin cari olayları sırayla işlenir (`crm/movements.rs`).
+  9. İşlenmemiş cari hareketleri risk bakiyesine katılır (`crm/risk.rs` `ACCOUNT`, tek sorgu).
+  10. `PaymentPlan(TenantId, InvoiceId)` ve `CreditNote(TenantId, OriginalInvoiceId)` dizinleri; cari hareket sorguları `IsOpening = false` koşulunu yazar.
+  11. Hesap planı ve muhasebe ayarı denetim izi bırakır.
+  12. Taslak dekont faturanın açık tutarından düşer.
+- **Dokunulan dosyalar:** `src/backend-rs/src/routes/{crm,finance}/`, `schema/005_indexes.sql`, `tests/dotnet_gates.rs`, `parity/writes/finance_guards.mjs` (yeni), `parity/writekit.mjs` (`rustAudits`), `sorunlar/finance.md`.
+- **Komutlar:**
+  ```bash
+  cd X:/GitHub/vuo-app/wt/rs-g/src/backend-rs
+  bash parity/heavy.sh cargo clippy -j 6 --all-targets -- -D warnings && bash parity/heavy.sh cargo test -j 6
+  PARITY_SLOT=9 PARITY_DOTNET=X:/GitHub/vuo-app/wt/rust/src/backend/VuoApp.Api/bin/Release/net10.0 bash parity/run.sh
+  ```
+- **Sonuç / doğrulama:** `cargo test` 294 yeşil, `clippy` temiz. `run.sh`: 23.569 / 23.569 aynı (okuma 14.062, kayıt 9.230, canlı bağlantı 177); `finance_guards` 114 / 114. Koşu, `rust-backend`'in canlı bağlantı birleşimini (`58804d2bb`) içerir.
+- **Karar bekleyen:** 7. madde .NET'teki yazılı kararla çelişiyor (`CreateSubcontractInvoice.cs:31`: "Fazla faturalama ENGELLENMEZ"). 3. madde ile kullanıcı rolü alacak dekontu açamaz oldu. İkisi de `sorunlar/finance.md`'de **KARAR**.
+- **Bilinen sınır:** elle dekontun kaynağı yazılmamış satırı faturayla kart, varyant ve ada göre eşlenir; adı değiştirilen satır sınırlanmaz.
+- **Commit:** `5c913c665` (`rs-g`)
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
