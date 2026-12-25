@@ -40,6 +40,21 @@ alınsın, sonraki okutmalarda ekranın tamamı renkle "bu siparişte / değil" 
 ### 4. Paket
 - `X:\Gitlab\fredericTr\paketlemesevkiyatmobil-0.2.0-2026-12-25-75a3e33.apk` (2,5 MB). İmza 0.1.0 ile aynı, üzerine kurulur.
 
+### 5. Sil modu ve Silinen sekmesi (0.2.1)
+- **Neden:** Kullanıcı isteği: Sil otomatik kapanmasın, tekrar basınca kapansın; silinenler ayrı sekmede dursun, Okutulan'dan kalksın.
+- **Ne yapıldı:** `OkutmaModeli` okutmadan ve hatadan sonra `sil`i kapatmıyor. `sekmelereAyir(satirlar)`: koli, son geçerli işleminin
+  sekmesinde bir kez görünür; Sentez'in reddettiği silme Okutulan'da kırmızı kalır; silinip yeniden okutulan koli Okutulan'a döner.
+  Sekme sayısı yalnız kolileri sayar, palet satırını saymaz. Sevkiyat ve Sayım'da geçerli (Sayım'da artık sekmeler var).
+- **Dosyalar:** `cekirdek/Sekmeler.kt`, `ekran/OkutmaModeli.kt`, `ekran/OkutmaActivity.kt`, `SekmelerTest.kt`
+- **`test-db/kur.sh` düzeltmesi:** Konteyner yeni açılırken `SentezLive` daha açılmadan siliniyordu; kaydı gidip dosyası kalıyordu. Betik artık
+  `databasepropertyex('SentezLive','Collation')` dolana kadar bekliyor (`state` o anda yanıltıcı biçimde ONLINE görünüyor).
+- **Sonuç:** 35 test geçti, canlı test atlandı; emülatörde sevk, sayım ve palet silme denendi.
+- **Commit:** `a082ffc`. APK: `X:\Gitlab\fredericTr\paketlemesevkiyatmobil-0.2.1-2026-12-25-a082ffc.apk`
+
+### 6. Cihaza yükleme (yapılamadı)
+- Kullanıcının terminali ağda ADB ile görünüyor (`192.168.11.40:5555`), ama bu bilgisayara izin verilmedi (`unauthorized`).
+  Cihaz ekranında hata ayıklama izni onaylanınca: `adb connect 192.168.11.40:5555 && adb install -r <apk>`
+
 ## Kararlar
 - Aynı APK, adı "Kontrol", Sentez'e kayıt yok, ikinci okutma sarı (kullanıcı).
 - Liste yalnız bellekte (kullanıcı, 2. yol): uygulama kapanırsa kontrol baştan başlar.
