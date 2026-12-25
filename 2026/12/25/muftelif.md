@@ -73,4 +73,15 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - **Varsayım (müşteri onaylamadı):** makineler ve DYE/WHITE sınırı da tatilde düşer.
 
 ### Bulgu: canlıdaki DİKİM takviminde Ramazan Bayramı 2027 bir gün kaymış
-- Eski kaynak (Nager.Date) bayramı 10-12 Mart veriyordu; Google ve Diyanet takvimi haberleri 9-11 Mart. Canlı `work_days`: 8 Mart 540, 9 Mart 270, 10-12 Mart 0. Doğrusu: 8 Mart 270, 9-11 Mart 0, 12 Mart 540. Kayıtlı güne senkron dokunmadığı için kendiliğinden düzelmez. **Dokunulmadı**, kullanıcıya soruldu.
+- Eski kaynak (Nager.Date) bayramı 10-12 Mart veriyordu; Google ve Diyanet takvimi haberleri 9-11 Mart. Canlı `work_days`: 8 Mart 540, 9 Mart 270, 10-12 Mart 0. Doğrusu: 8 Mart 270, 9-11 Mart 0, 12 Mart 540. Kayıtlı güne senkron dokunmadığı için kendiliğinden düzelmez.
+- **Düzeltildi (13:31, kullanıcı onayıyla "Düzelt hacim"):** programın kendi ucundan (`PUT /api/sentez/uretim-plan/calisma-takvimi`, 5 gün); yazmadan önce eski değerler kontrol edildi. Sonuç: 8 Mart 270, 9-11 Mart 0, 12 Mart 540; çevredeki günler değişmedi.
+
+### 7. İngilizce ad ve Sentez birim süreleri (13:30 isteği)
+- "eleman ihtiyacı" → Excel'deki adı **Weekly Operators Requirement**.
+- Gruplar ve Operasyonlar'da her satırın yanında içindeki ERP işlemlerinin **Sentez birim süresi** (`Erp_Process.StandartTime`; ör. "0,75 dk/adet", birden fazlaysa aralık). Hesap zaten bunu kullanıyordu, elle SMV yok; ekranda "SMV 0" yazdığı için görünmüyordu. Yalnız etütten gelen işlemde karttaki etüt süresi (`StandartTime1`) kullanılır.
+- **Commit:** `85fb782`.
+
+### Gerçek siparişlerle deneme (6 ve 7)
+- Canlıyla karşılaştırma: tatilsiz 11 haftada fark 0; yalnız 2026-53 değişti. PP SPONGE 855 → 684 sa, %107,7 → %134,7, ihtiyaç 20,5 → 25,6; WHITE %101,7 → %122; DRYING %68,3 → %81,9. Plan çıktısında fark yalnız Weekly Capacity'de (gün satırları + 53. hafta).
+- Ekran: başlık, Çalışma Günleri (4,5 yaz → 769,5 sa / %119,7, geri al → otomatik), birim süreler; konsol hatasız.
+- **Paket dersi:** `publish` mutlaka `-r win-x64 --self-contained false` ile alınır; `-r`'siz paket 26 MB ve `web.config`'i farklı (processPath dotnet). Doğru komut: `dotnet publish api/SentezPlaning.Api.csproj -c Release -r win-x64 --self-contained false -o publish` (önce `publish` silinir, web `npm run build`).
