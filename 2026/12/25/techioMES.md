@@ -33,3 +33,11 @@ Başlangıç: `829c3ec`.
   - 9 Aralık'tan beri birikenler de geldi: Excel ondalık (`bbe6ecd`), rota SZ ondalık (`0bd5a7b`), aynı demet no'da eski kartları ez (`1c39d9c`). SQL değişikliği gerekmedi.
   - **Geri dönüş:** servisi durdur, `.old-20261225` exe'yi ve yedekteki wwwroot + endpoints.json'u geri koy, başlat.
 - **69 (192.168.1.69) KURULMADI:** yedek (`C:\Techsio\Web-yedek-20261225`) ve `Techtsio.Presentation.exe.new` hazırlandı; geçişten hemen önce sunucu ağdan düştü (81/445/1433/3389/5985 ve ping yok). Servise dokunulmamıştı, eski sürüm (`1c39d9c`) duruyor. Aynı anda Sentez 192.168.1.22 de erişilemez; 1.3, 1.4, 1.10 açık. Sebep bilinmiyor.
+
+### 69 KURULDU (13:43) — sunucu 13:38'de geri geldi
+- Kesinti sonrası: 69 ve Sentez (1.22) ikisi de açık, `UZM_WEB` ve SQL çalışıyordu, dosyalar yerindeydi. Kesintinin sebebi bilinmiyor.
+- **Yöntem (Sürme'dekinden iyi, kesinti ~2 sn):** exe → `.exe.new`, wwwroot → `wwwroot.new`, endpoints.json → `endpoints.new` servis çalışırken yüklenir; servis durunca yalnız ad değişir (eskiler `.old-20261225`), sonra başlatılır.
+- **İlk deneme başarısız:** betikteki fonksiyonun adı `Ren` idi; PowerShell'de `ren` = `Rename-Item` takma adı ve fonksiyondan önce gelir. Hiçbir dosya değişmedi, servis eski sürümle yeniden açıldı (fazladan bir kısa kesinti). Ad `Rename-LiveItem` yapıldı, yerelde geçiş + geri dönüş provası yapıldı.
+- **Doğrulama:** servis Running, `/` 200, `BulkChange` 401 (oturumsuz), yayındaki js'te `SourceOrderId` var, appsettings.json değişmedi.
+- **Geri dönüş:** `UZM_WEB` durdur, `.old-20261225` adlı exe, wwwroot ve endpoints.json'u eski adlarına çevir, başlat. Ayrıca `C:\Techsio\Web-yedek-20261225`.
+- **Açık:** iki sunucuda da oturum açılıp ekrandan denenmedi.
