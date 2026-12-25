@@ -138,3 +138,7 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - **Doğrulama:** 418/418 test. Canlı DB kopyasında: lazer dışında hiçbir satır değişmedi, işlem toplamı aynı (30.094,9); LASER 52. hafta 255,9 + 4,2 = 260,1 sa / 435 = %59,8. Ekranda 3 operasyonlu ortak grup, satırdan yeni grup açma, grup silme, kaydetme; iki Excel; konsol hatasız.
 - **Bulgu:** 1ST WET ve 2ND WET aynı 5 makineyse 53. hafta %73 + %27 değil **%99,7** (597,9 / 600). Müşteriye sorulacak.
 - **Commit:** `97f3dcb`, `05db5d3`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-05db5d3.zip`. **Canlıya KURULMADI**, "kur" bekleniyor.
+
+### Kurulum: `05db5d3` canlıda (15:22, kullanıcı "Güncelle böyle")
+- Makine grupları canlıda. Kapalı kalma 3 sn, DB kopyalamada değişmedi. Yedek: `C:\Deploy\SentezPlaning-yedek-20261225-1522` (DB dahil).
+- **Karar:** "Kaynak yok" bulgusu (71 siparişin kartının yalnız model koduna göre seçilmesi) kullanıcı kararıyla **düzeltilmiyor** ("düzeltme kaynak kısmını").
