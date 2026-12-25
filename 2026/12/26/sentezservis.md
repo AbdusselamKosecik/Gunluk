@@ -35,5 +35,11 @@
 - `BarkodTeshisi`: barkod hiç yok / pasif / başka şirkette / canlıda var ama kopyada yok. Örnek 04/8699170389521: canlıda var (6518), test kopyasında yok.
 - **Commit:** `4e65be1` (5 ve 6). Test: .NET 990, web 121.
 
+### 7. Shopify indirimi fiş indirimi oldu
+- **Neden:** İndirimi kalem fiyatından düşüyorduk; kampanya ürünü 0,00 TL görünüyor, indirim görünmüyordu (kullanıcı: "0 olmaz, fiş indirimi girmemiz lazım").
+- **Ne yapıldı:** `FisIndirimi.cs`: kalem gerçek fiyatla, sonda `ItemType=100` satırı (oran + tutar), kalemlere oranlı dağıtım. Canlı 67867 fişiyle aynı rakamlar (birim test). İndirim `discount_allocations`'tan; kargo indirimi ve çıkarılan kalem sayılmaz.
+- **Veri:** 21–26.12 Shopify siparişleri yeniden çekilip test kopyasındaki fişler güncellendi.
+- **Commit:** `3b945d1`. Test: .NET 994, web 121.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
