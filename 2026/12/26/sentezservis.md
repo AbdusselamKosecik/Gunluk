@@ -25,5 +25,15 @@
 - **Ne yapıldı:** `PazaryeriSiparisAktarJob` ve `PazaryeriCariAktarJob` her kayıt için `[sıra/toplam] şirket pazaryeri sipariş: sonuç` satırı basar. Çalıştırma ayrıntısı ilk 200 değil bütün log satırlarını yükler.
 - **Commit:** `48a52ab` (web derlemesi kırıktı), `410b0d7` düzeltti. Kurulum, süren aktarım bitince yapılacak şekilde bekletildi.
 
+### 5. Kargo ekranında adres düzenleme
+- **İstek:** Kargo numarası (PTT) ekranında adres güncellensin, Sentez'de de değişsin.
+- **Ne yapıldı:** `KargoAdresServisi` (açık adres, il, ilçe, telefon → hedef Sentez `Erp_Address`), `AdresDuzenleModal.tsx`, `GET /api/ptt-kargo/iller`, `PUT /api/ptt-kargo/adres` (müdahale yetkisi + denetim).
+- **Bulunan sorun:** Aktarım koşarken adres yazımı deadlock aldı. `DEADLOCK_PRIORITY LOW` + 5 deneme eklendi; aktarım hiçbir zaman kurban olmaz.
+- **Doğrulama:** Test kopyasında gerçek adres değiştirilip geri alındı.
+
+### 6. Aktarılamama nedeni sipariş detayında
+- `BarkodTeshisi`: barkod hiç yok / pasif / başka şirkette / canlıda var ama kopyada yok. Örnek 04/8699170389521: canlıda var (6518), test kopyasında yok.
+- **Commit:** `4e65be1` (5 ve 6). Test: .NET 990, web 121.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
