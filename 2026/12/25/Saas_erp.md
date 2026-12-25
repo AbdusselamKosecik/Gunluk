@@ -90,6 +90,14 @@
 - **Karşılaştırmada görülen .NET hataları:** dövizli faturanın fişi döviz tutarıyla yazılıyor (`InvoiceGLPostingService.cs:139-148`); iptal edilen faturanın taksitleri açık kalıyor (`UpdateInvoiceStatus.cs:127`); iadesi olan fatura iptal edilebiliyor; vade farkı dövizli kesilince kur 1 yazılıyor (`CreateTermDifferenceInvoice.cs:167`).
 - **Commit:** `cc1527051` (`rs-g`)
 
+### 14. Kural değişti: önce inceleme, sonra birleştirme (08:01'den beri)
+- **Neden:** 13. maddedeki incelemede ciddi bulgular birleşmiş koddan çıktı. Artık her dilim güvenlik (gerekiyorsa veritabanı) incelemesinden geçmeden `rust-backend`'e girmiyor.
+- **Sonuçlar:** fatura/muhasebe (`rs-g`) BLOCK, stok fişleri (`rs-h`) BLOCK, santral (`rs-e`), canlı bağlantı + MQTT (`rs-d`), ekler + ödeme (`rs-a`) koşullu onay. Bulgular yazan ajana gönderildi; ayrıntı ilgili `sorunlar/*.md`.
+- **Ortak desen (.NET'te de var):** risk limiti yalnız ilk onayda soruluyor; siparişte, faturada ve irsaliyede sonraki değişiklik limiti aşabiliyor.
+- **Yeni belgeler:** `docs/runbooks/rust-gecis.md` (geçiş ve geri dönüş).
+- **Yeni dilimler:** `rs-c` e-fatura, `rs-i` kurulum (Windows hizmeti, setup, TLS, yedek, MinIO taşıma, NSIS).
+- `.NET dev` dalında backend'e dokunan yeni commit yok; taşınan kod eskimedi.
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
