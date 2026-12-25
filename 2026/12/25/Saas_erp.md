@@ -98,6 +98,23 @@
 - **Yeni dilimler:** `rs-c` e-fatura, `rs-i` kurulum (Windows hizmeti, setup, TLS, yedek, MinIO taşıma, NSIS).
 - `.NET dev` dalında backend'e dokunan yeni commit yok; taşınan kod eskimedi.
 
+### 15. Üretim tanım, reçete, maliyet ve planlama kayıt uçları (`rs-b`, 08:41, incelemeyi ve birleştirilmeyi bekliyor)
+- **Neden:** Production modülünün emirsiz kayıt uçları (.NET → Rust).
+- **Ne yapıldı:** 89 kayıt ucu ve iki ek indirme adresi: makine, istasyon, operasyon, rota, ürün ve işletme reçetesi, renk kartı ve sürümleri, laboratuvar, program kartı, maliyet kartı ve hesabı, ön maliyet ve ekleri, konfeksiyon süreç planı, makine kuyruğu, planlama, verimlilik, cihaz, bant, üretim kartı, emir bilgisi. Bu uçların hiçbiri olay yaymaz.
+- **Taşınmayan (sonraki dilim, stok hareketi yapanlar):** `apparel-orders`, `orders`, `dyeing-orders`, `barcoded-movements`, `cutting-lays`, `fabric-inspections`, `finishing-processes`, `job-transactions`, `piece-labor`, `warp-beams`, `weaving/*`.
+- **Dokunulan dosyalar:** `src/backend-rs/src/routes/production/commands/`, `parity/writes/production_cards.mjs` ve `parity/writes/production_cards/`, `sorunlar/production.md`. Ortak: `table.rs` (`Reader::all`, `Reader::opens`), `sight.rs`, `entity.rs`, `work.rs`, `decimal.rs`, `parity/{suite,writekit}.mjs`, `tests/permissions.rs` (yalnız okuyan `POST` listesi), `PORTING.md`. Belge eki yardımcısı `rs-a`'dan `60c76e071` ile alındı.
+- **Komutlar:**
+  ```bash
+  PARITY_SLOT=2 bash parity/hold.sh                                      # ortam
+  PARITY_SLOT=2 bash parity/case.sh yazma production_cards               # tek grup: PRODUCTION=recipes,lab
+  bash parity/heavy.sh bash -c 'cargo clippy -j 6 --all-targets -- -D warnings && cargo test -j 6'
+  PARITY_SLOT=2 bash parity/run.sh
+  ```
+- **Doğrulama:** clippy ve testler temiz. Üretim senaryoları arka arkaya üç koşuda 1.644 / 1.644. Tam koşu 24.161 / 24.186: 24 fark `ekler.mjs`'in `60c76e071`'deki eski halindendi (son hali alınınca 207 / 207), biri üretim senaryosunun belirsiz sırasıydı, düzeltildi. Tam koşu bu düzeltmelerden sonra yinelenmedi.
+- **Kararlar:** kapalı alt modülün tipiyle kayıt 403 olur. Güncel sürüm silinince önceki sürüm yeniden günceldir. Renk kartının arşiv sürümüne doz tipi de yazılır; eski arşivlerde bu bilgi yoktur, dönülünce 0 kalır. Kullanılan tanımın silinmesi .NET'teki gibi bırakıldı (öneri: pasife alınsın).
+- **Karşılaştırmada görülen .NET hataları:** laboratuvar reçetesi düzenlenirken atış ya da kimyasal eklenemiyor, hep 409 (`UpdateLabRecipe.cs:79-93`); renk kartı eski sürüme dönünce doz tipi sıfırlanıyor (`RestoreDyeingRecipeRevision.cs:115`); kapalı alt modüle tanım yazılabiliyor (`CreateOperation.cs:85` ve benzerleri); kapanan emri olan makine kuyruğu sıralanamıyor (`MachineQueueCommands.cs:225`).
+- **Commit:** `0b0509228` (`rs-b`)
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
