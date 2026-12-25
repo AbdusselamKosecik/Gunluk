@@ -59,3 +59,18 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 ### Gözlem
 - 5293-1 "Arka Cep Torba Kapama" CLOSE POCKET BAG'e atalı, ama 5357-1 "Ön Cep Torba Kapama" TIE FRONT B/LOOPS'ta (dün CLOSE POCKET BAG'deydi, büyük ihtimalle yanlışlıkla). İkisi de yalnız 3 kartta, yüklü listede yok; yük 0.
 - Sentez SQL portuna bu bilgisayardan birkaç dakika ulaşılamadı (12:27-12:31), kendiliğinden düzeldi; canlı etkilenmedi.
+
+### 6. Yıkama kapasitesi resmi tatile göre (13:15-…) — kullanıcı kararı: "Takvim işini Google'dan alalım, resmi tatiller baz alalım"
+- **Neden:** kapasite her hafta vardiyalı 6 / normal 5 gün sayılıyordu; tatil haftasında yük % düşük görünüyordu (mail 6, madde 3).
+- **Kaynak:** Google'ın herkese açık "Türkiye'deki Tatiller" takvimi (iCal, anahtar yok; adres `GoogleTatilTakvimi.Url`). Canlı sunucudan da erişiliyor (200). "Kutlama" günleri (31 Aralık, 10 Kasım) ve yalnız kamuya verilen idari izinler (adı "Holiday" geçenler, ör. 25.05.2026) alınmaz.
+- **Kural:** vardiyalı Pzt-Cmt, normal Pzt-Cum; tatil 1, arife 0,5 gün düşürür (Cumartesi tatili yalnız vardiyalıyı düşürür). Kişi kapasitesi, eleman ihtiyacı, makine kapasitesi (vardiyalıyla aynı gün), DYE/WHITE haftalık sınırı (6 güne orantılı) ve alttaki Haftalık Yük tablosu o haftanın günüyle hesaplanır. "Mevcut Kapasite sa/hafta" kolonu tatilsiz haftayı gösterir.
+- **Elle düzeltme:** Parametreler → Kapasite → **Çalışma Günleri**; boş kutu otomatik (`yikama_hafta_gun`, `PUT /api/sentez/planning/hafta-gun`).
+- **Ekran/Excel:** hafta başlığında "5 / 4 gün" (tatil haftası sarı, üstüne gelince tatilin adı); Plan çıktısı Weekly Capacity satır 2-3 ve Yıkama Özet'in altında çalışma günleri; Kapasite sayfasında ÇALIŞMA GÜNÜ kolonu.
+- **Dayanıklılık:** liste günde bir çekilip `resmi_tatil` tablosuna yazılır, hesap ağa çıkmaz; Google'a ulaşılamazsa son liste kullanılır, 1 saatte bir yeniden denenir; liste hiç yoksa ekran uyarır.
+- **Dosyalar:** yeni `CalismaGunu.cs`, `GoogleTatilTakvimi.cs`, `CalismaGunuRepository.cs`, `HaftaGunPanel.tsx`; değişen `ResmiTatilService/SyncService`, `YikamaOzetKurucu`, `SablonGrup`, `YikamaTanim`, `PlanningService/Controller/Export/Models`, `YikamaPlanExport`, `YikamaOzetTablo`, `CapacityPanel`, `PlanningPage`.
+- **Doğrulama:** 412/412 test (12 yeni), `tsc` temiz, yeni lint bulgusu yok. DB kopyasında gerçek Google listesi geldi (188 gün, 2021-2031), elle gün yaz/geri al ve hatalı giriş 400 çalıştı.
+- **Commit:** `7d4eb5f`. **Canlıya KURULMADI.**
+- **Varsayım (müşteri onaylamadı):** makineler ve DYE/WHITE sınırı da tatilde düşer.
+
+### Bulgu: canlıdaki DİKİM takviminde Ramazan Bayramı 2027 bir gün kaymış
+- Eski kaynak (Nager.Date) bayramı 10-12 Mart veriyordu; Google ve Diyanet takvimi haberleri 9-11 Mart. Canlı `work_days`: 8 Mart 540, 9 Mart 270, 10-12 Mart 0. Doğrusu: 8 Mart 270, 9-11 Mart 0, 12 Mart 540. Kayıtlı güne senkron dokunmadığı için kendiliğinden düzelmez. **Dokunulmadı**, kullanıcıya soruldu.
