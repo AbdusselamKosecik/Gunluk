@@ -123,3 +123,9 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - Müşteri makine sayılarını satırlara girecek (lazer, ıslak, kurutma, ozon, sıkma dolu; zımpara, PP, kılçık, yıpratma boş).
 - Etütteki süre mi standart zaman mı (PP SPONGE ~-%15): kullanıcı kararı bekleniyor.
 - Dikim makine yükü (mail 6, madde 4): kapsam/fiyat.
+
+### Bulgu: WSH-CLOSE POCKET BAG "Kaynak yok" → sipariş yanlış karttan süre okuyor (15:00, henüz DÜZELTİLMEDİ)
+- Satırdaki iki işlem (`5293-1`, `5357-1`, 0,75'er dk) hiçbir rotada yok; yalnız 3 kartın etüdünde var: `2189-1355-WASHED BLACK`, `2299-1355-WASHED BLACK`, `2305-576-WBLK`. Listede bu kartların siparişi var: 95713 (502), 96640 (302), 96702 (302 adet).
+- **Kök neden:** `PlanningSql.KartCte` kartı yalnız model koduyla seçiyor (birebir kod, yoksa rotası olan ilk varyant); yıkamaya ve iş emrine bakmıyor. 95713 → `2189-1355` (PLAN FOR DYE), 96702 → `2305-576-BEZAL`, 96640 → `2299-1355` (PFD).
+- **Etki:** 417 siparişin 71'inde (27.496 / 200.755 adet, %14) seçilen kart, Sentez iş emrinin kartından farklı; 65'inde rota da farklı ya da yok. 417 siparişin hepsinin iş emri ve tek kartı bulunuyor.
+- **Öneri:** kart, sipariş numarasıyla iş emrinden alınsın (`Erp_WorkOrder.WorkOrderNo` → `Erp_WorkOrderItem.InventoryId`); iş emri yoksa bugünkü kural. Pocket bag'e yaklaşık 28 saat gelir. Diğer satırların değişimi ölçülmedi. Kullanıcı onayı bekleniyor.
