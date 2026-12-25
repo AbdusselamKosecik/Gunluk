@@ -16,5 +16,9 @@
 - **Doğrulama:** .NET 984, web 120 test; canlıda örnek hesapla yanlış parola, yetki bekliyor ve başarılı giriş denendi.
 - **Commit:** `10350ff`, sunucuya kuruldu.
 
+### 3. Sentez rolü 01 = yönetici
+- **Karar (kullanıcı):** Sentez'de `01` (adı "Yönetici") rolündeki kullanıcı burada yönetici olur, onay beklemez. Şu an yalnız `Sentez` hesabı bu rolde.
+- Rol Sentez'de alınırsa buradaki yetki kendiliğinden düşmez. Test 988. Commit: "Giris: Sentez rolu 01 olan kullanici yonetici".
+
 ## Açık kalanlar
-- `ahmet` hesabının Sentez kodu; `Sentez` hesabının rolü ve zayıf parolası.
+- `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
