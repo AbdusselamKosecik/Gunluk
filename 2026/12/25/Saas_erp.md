@@ -64,11 +64,21 @@
 - **Altyapı:** 12 inceleme maddesi uygulandı. Birleştirirken eklenen: webhook adresi başka sunucuya değişirse saklı başlıklar yeniden istenir (`webhooks.headers_required`); CSV'de telefon ve eksi tutar olduğu gibi kalır.
 - **Kaynakta doğrulanan .NET hataları:** oda girişinde yalnız "boş mu" bakılıyor, odanın başka rezervasyona ayrılmış olduğu denetlenmiyor (`CheckIn.cs:26`); rezervasyon, folyo, grup, şehir hesabı ve abonelik faturası numarası UUIDv7'nin ilk 8 hanesi, yani 65 saniyede bir değişen zaman; ikincisi tekil dizine takılıyor; CRM'de eşzamanlılık denetimi bütün tablolarda kapalı (`CrmDbContext.cs:48-52`), aynı cariye iki işlemden biri kaybolur; ortak birimi silerken yalnız kendi firmasının kartlarına bakılıyor (`DeleteUnit.cs:27`).
 
-### 10. Talep, CRM, Siparişler kayıt uçları birleşti (04:20, karşılaştırma koşuyor)
+### 10. Talep, CRM, Siparişler kayıt uçları birleşti (04:20), 1.203 uç doğrulandı (07:02)
 - `rs-a` → `4126c58d6`: Demand 19/21, Crm 42/42, Orders 35/39. Kalan altısı dosya ekleri.
 
 ### 11. Disk
 - X: 27 GB'a düştü. Derleme klasörleri `C:\vuo-derleme\<kopya>` altına yönlendirildi (`target` bir junction'dır, silinmez). Betik: scratchpad `hedef.sh`.
+
+### 12. 1.203 ucun doğrulanması
+- Tam karşılaştırma 22.300 / 22.312. Kalan 12 fark test tarafındaydı: koşu 02:00 UTC'yi geçince abonelik kapatma işi süresi geçmiş iki test aboneliğini kapattı; .NET artık İstanbul saatini bulduğu için sahada açılan sipariş doğrudan karşılaştırılıyor; RFQ yarışı kilitle kuruldu. Gruplar yeniden: abonelik 245/245, sipariş 632/632.
+- 04:35-06:42 arası kullanım sınırı yüzünden iş durdu, 06:42'de yedi iş kaldığı yerden sürdü.
+
+### 13. Birleşmiş kayıt uçlarının güvenlik ve veritabanı incelemesi (`3969ff576`, `e1fa4081b`)
+- **Neden:** kalite, lojistik, finans, otel, restoran, talep, CRM ve sipariş kayıt uçları incelenmeden birleşmişti. Güvenlik: BLOCK (iki yüksek bulgu). Veritabanı: koşullu onay.
+- **Düzeltilen (hepsi .NET'te de var):** risk limiti ve kara liste `risk:manage` olmadan kaldırılabiliyordu; kullanıcı rolü açılış bakiyesiyle cari deftere onaysız tutar yazabiliyordu; onaylı sipariş risk sorulmadan büyüyordu; kesilmiş irsaliyenin carisi ve tarihi değişiyordu; yasaklı alt modülün emri koliye okutulabiliyordu.
+- **Veritabanı:** barkod okutma ve gece denetimi dizinleri, şema güncellemesinde 30 sn kilit sınırı, toplu sevk düzeltmesi istek başına 1.000 sipariş, sayı taşınca bağlantı kapanmak yerine 500.
+- **Doğrulama:** CRM 506, sipariş 639, lojistik 1.022, finans 1.319, kalite 552, ortak 115; hepsi aynı ya da bilerek farklı. Bakılmayan yerler: stok kartları, lojistiğin bir kısmı, finans tanımları, otel/restoran kartları.
 
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
