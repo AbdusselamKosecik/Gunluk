@@ -47,7 +47,7 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
   - `PUT tanim` artık tanımın tamamı: gelmeyen, ekrandan eklenmiş satır/grup silinir. Sürüm eskiyse hiçbir şey silinmez.
 - **Dosyalar:** `TanimDogrulama`, `YikamaTanim` (`SablonSatirlar`/`SablonGruplar`), `OperasyonStore`, `OperasyonRepository`, `PlanningController`, `planning.ts`, `TanimPanel.tsx`.
 - **Doğrulama:** 400/400 test (2 yeni, önce düştü), `tsc`/`eslint` temiz. Müşterinin DB kopyasında tarayıcıdan aynı iş yapıldı: WSH-CLOSE POCKET BAG → O/L grubuna, yanlış satır ve boş CEP TORBA KAPAMA grubu silindi, kaydedildi. Canlıyla karşılaştırma: başka hiçbir satır değişmedi, işlem toplamı 30.094,7 = 30.094,7.
-- **Commit:** `39b0adf`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-39b0adf.zip`. **Canlıya KURULMADI**, "kur" bekleniyor (DB göçü yok).
+- **Commit:** `39b0adf`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-39b0adf.zip`. **Canlıya kuruldu (12:34, kullanıcı onayıyla):** kapalı kalma 3 sn, DB göçü yok. Yedek: `C:\Deploy\SentezPlaning-yedek-20261225-1234` (DB dahil). Doğrulama: yeni paket yayında, müşterinin tanımı aynen duruyor (sürüm 7, 29 satır, 15 grup), işlem toplamı aynı.
 - Müşterinin canlı tanımına dokunulmadı; düzeltmeyi kendisi ekrandan yapacak (adımlar cevapta).
 
 ### 5. Takvim ve dikim (3 ve 4): kodlanmadı, kullanıcı kararı
