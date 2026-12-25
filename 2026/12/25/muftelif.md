@@ -69,7 +69,7 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - **Dayanıklılık:** liste günde bir çekilip `resmi_tatil` tablosuna yazılır, hesap ağa çıkmaz; Google'a ulaşılamazsa son liste kullanılır, 1 saatte bir yeniden denenir; liste hiç yoksa ekran uyarır.
 - **Dosyalar:** yeni `CalismaGunu.cs`, `GoogleTatilTakvimi.cs`, `CalismaGunuRepository.cs`, `HaftaGunPanel.tsx`; değişen `ResmiTatilService/SyncService`, `YikamaOzetKurucu`, `SablonGrup`, `YikamaTanim`, `PlanningService/Controller/Export/Models`, `YikamaPlanExport`, `YikamaOzetTablo`, `CapacityPanel`, `PlanningPage`.
 - **Doğrulama:** 412/412 test (12 yeni), `tsc` temiz, yeni lint bulgusu yok. DB kopyasında gerçek Google listesi geldi (188 gün, 2021-2031), elle gün yaz/geri al ve hatalı giriş 400 çalıştı.
-- **Commit:** `7d4eb5f`. **Canlıya KURULMADI.**
+- **Commit:** `7d4eb5f`.
 - **Varsayım (müşteri onaylamadı):** makineler ve DYE/WHITE sınırı da tatilde düşer.
 
 ### Bulgu: canlıdaki DİKİM takviminde Ramazan Bayramı 2027 bir gün kaymış
@@ -85,3 +85,21 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - Canlıyla karşılaştırma: tatilsiz 11 haftada fark 0; yalnız 2026-53 değişti. PP SPONGE 855 → 684 sa, %107,7 → %134,7, ihtiyaç 20,5 → 25,6; WHITE %101,7 → %122; DRYING %68,3 → %81,9. Plan çıktısında fark yalnız Weekly Capacity'de (gün satırları + 53. hafta).
 - Ekran: başlık, Çalışma Günleri (4,5 yaz → 769,5 sa / %119,7, geri al → otomatik), birim süreler; konsol hatasız.
 - **Paket dersi:** `publish` mutlaka `-r win-x64 --self-contained false` ile alınır; `-r`'siz paket 26 MB ve `web.config`'i farklı (processPath dotnet). Doğru komut: `dotnet publish api/SentezPlaning.Api.csproj -c Release -r win-x64 --self-contained false -o publish` (önce `publish` silinir, web `npm run build`).
+
+### Kurulum: `85fb782` canlıda (13:58, kullanıcı "Şimdi kur")
+- 13:42 ve 13:52'de kullanan vardı, betik durdu; kullanıcı beklemeden kurmamı istedi. Kapalı kalma 3 sn, DB kopyalamada değişmedi. Yedek: `C:\Deploy\SentezPlaning-yedek-20261225-1358` (DB dahil). Yeni tablolar (`resmi_tatil`, `yikama_hafta_gun`) açılışta kendiliğinden oluştu.
+- Doğrulama: Google listesi geldi, 2026-53 = 5 / 4 gün, PP SPONGE 684 sa / %134,7; diğer haftalar ve işlem toplamı (30.094,7) aynı.
+- Müşteri sil/taşı ekranını kullanmış (tanım sürümü 7 → 10): WSH-CLOSE POCKET BAG O/L grubunda, yanlış satır ve CEP TORBA KAPAMA silinmiş.
+- **Ders:** bekleyen `Invoke-Command` yerelde durdurulunca sunucudaki yarısı (wsmprovhost) çalışmaya devam ediyor; elle kapatılmazsa sonradan ikinci kez kurar.
+
+### 8. Sıralama (14:00 isteği: "hem ana kategoriler hem alt kategoriler")
+- **Neden:** sıra yalnız satır/grup seçilince sağda çıkan oklarla değişiyordu, fark edilmiyordu.
+- **Ne yapıldı:** Gruplar ve Operasyonlar listesinde grup ve satır **sürükle-bırak** (yeşil çizgi bırakılacak yeri gösterir), yanında yukarı/aşağı ok. Satır başka gruba da bırakılır. Her taşımada bütün sıralar ağaca göre baştan numaralanır; özet tablo, Weekly Capacity ve Data kolonları aynı dizilir. Kütüphane eklenmedi.
+- **Dosyalar:** yeni `web/src/components/planning/siralama.ts`, `TanimPanel.tsx`, `YikamaTanimTests.cs`.
+- **Doğrulama:** 413/413 test, sıralama kuralları ayrıca node ile denendi (repoda web test altyapısı yok). DB kopyasında tarayıcıdan 3 taşıma + ok + kaydet; özet, Weekly Capacity ve Data yeni sırada, işlem toplamı aynı, konsol hatasız.
+- **Commit:** `ca45f9a`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-ca45f9a.zip`. **Canlıya KURULMADI**, "kur" bekleniyor.
+
+### Süre kaynağı ölçümü ("süreleri operasyonun standart zamanından alıyoruz, değil mi?")
+- **Rotadaki işlem** (listedeki 3.891 kayıt): evet, `Erp_Process.StandartTime`; rotada iki kez geçen iki kat sayılır.
+- **Yalnız etütte olan işlem** (937 kayıt): karttaki etüt süresi (`Erp_InventoryWorkStudy.StandartTime1`); 610'u standart zamandan farklı.
+- Hepsi standart zamana geçse: PP SPONGE yaklaşık -948 sa (6.129 → ~5.180, -%15; ör. 5208-2 standart 0,7546, kartlarda 0,75-1,285), TACKING +20, TIE FRONT -15, diğerleri önemsiz. **Değiştirilmedi**, kullanıcı kararı.
