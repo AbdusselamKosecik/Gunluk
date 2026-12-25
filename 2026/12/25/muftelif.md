@@ -30,3 +30,32 @@ Canlıda `a3a6fd9` vardı (24.12 20:48).
 ## Açık kalanlar / sonraki adım
 - Müşteriye cevap metni verildi, gönderilmesi kullanıcıda.
 - `feature/sentez-planing-gruplar` hâlâ `main`'e alınmadı.
+
+## Ek: Asiye Hanım'ın 09:33 maili — `Yıkama Planı Güncellemeleri hk. (6).eml` (12:20-12:40)
+
+Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
+1. Yanlışlıkla eklenen satır/grup silinemiyor.
+2. Var olan satır başka gruba eklenemiyor (cep torba kapama → O/L & ATTACH FRONT).
+3. Kapasite çalışma takvimine göre hesaplansın; tatil haftasında vardiyalı ve normal çalışanın günü farklı olabiliyor.
+4. Gruplar ve Operasyonlar yapısı dikimde de olsun, kısıtlı makinelerin yükü görülsün. "Olur mu?"
+
+### 4. Silme ve gruba taşıma (1 ve 2)
+- **Kök neden:** taşıma vardı ama satırın içindeki "Grup" listesinde gizliydi. Müşteri CEP TORBA KAPAMA grubuna hedef grubun adını (`WSH-TOTAL O/L & ATTACH FRONT`) yeni satır diye yazmış; ikinci, boş bir satır oluşmuş. Silme hiç yoktu, yalnız pasife alma vardı.
+- **Ne yapıldı:**
+  - Satır ve grupta **Sil** (iki adımlı onay). Yalnız ekrandan eklenenler silinir; programın kendi 26 satırı ve 13 grubu ad kuralının hedefi olduğu için silinmez (düğme kapalı, sunucu da 400 döner). Satır silinince atamaları kalkar, işlem otomatik kurala ya da Eşlenmeyen'e döner. Grup silinince içindeki satırlar "Grubu olmayanlar"a geçer, kadrosu silinir.
+  - Grup ekranında **"Var olan bir satırı bu gruba taşı"** listesi. Aynı adlı satır başka gruptaysa "Bu gruba taşı" çıkar; başka bir grubun adı satır diye yazılırsa uyarır, eklemez.
+  - `PUT tanim` artık tanımın tamamı: gelmeyen, ekrandan eklenmiş satır/grup silinir. Sürüm eskiyse hiçbir şey silinmez.
+- **Dosyalar:** `TanimDogrulama`, `YikamaTanim` (`SablonSatirlar`/`SablonGruplar`), `OperasyonStore`, `OperasyonRepository`, `PlanningController`, `planning.ts`, `TanimPanel.tsx`.
+- **Doğrulama:** 400/400 test (2 yeni, önce düştü), `tsc`/`eslint` temiz. Müşterinin DB kopyasında tarayıcıdan aynı iş yapıldı: WSH-CLOSE POCKET BAG → O/L grubuna, yanlış satır ve boş CEP TORBA KAPAMA grubu silindi, kaydedildi. Canlıyla karşılaştırma: başka hiçbir satır değişmedi, işlem toplamı 30.094,7 = 30.094,7.
+- **Commit:** `39b0adf`. **Paket:** `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-39b0adf.zip`. **Canlıya KURULMADI**, "kur" bekleniyor (DB göçü yok).
+- Müşterinin canlı tanımına dokunulmadı; düzeltmeyi kendisi ekrandan yapacak (adımlar cevapta).
+
+### 5. Takvim ve dikim (3 ve 4): kodlanmadı, kullanıcı kararı
+- İkisi de yıkama kapsamında ilk kez isteniyor; Ekim'deki takvim işi dikim içindi.
+- **Takvim, bugünkü durum:** kapasite her hafta sabit (vardiyalı 7,25 × 6, normal 9 × 5). Çalışma takvimi (`work_days`) dikim için var, 1 Ocak Cuma tatil işlenmiş; yıkama okumuyor. Örnek: 53:26'da PP SPONGE %107,7 görünüyor, normal çalışan 4 günle %134,7 olurdu (921,1 / 684).
+- **Netleşmesi gereken:** vardiyalı/normal gün sayısı haftaya elle mi girilecek; makine satırları ve DYE/WHITE adet sınırı da tatilde düşecek mi; eleman ihtiyacı o haftanın gününe mi bölünecek.
+- **Dikim:** hangi makineler, makine sayıları ve operasyon → makine bilgisinin Sentez'de olup olmadığı bakılmadı.
+
+### Gözlem
+- 5293-1 "Arka Cep Torba Kapama" CLOSE POCKET BAG'e atalı, ama 5357-1 "Ön Cep Torba Kapama" TIE FRONT B/LOOPS'ta (dün CLOSE POCKET BAG'deydi, büyük ihtimalle yanlışlıkla). İkisi de yalnız 3 kartta, yüklü listede yok; yük 0.
+- Sentez SQL portuna bu bilgisayardan birkaç dakika ulaşılamadı (12:27-12:31), kendiliğinden düzeldi; canlı etkilenmedi.
