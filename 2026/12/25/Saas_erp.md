@@ -58,12 +58,21 @@
 - **Uygulanan kararlar:** para birimi ve KDV oranı bütün firmalarda ortak kayıt, yalnız süper yönetici değiştirir; kilitli ayda iptal ve çek hareketi yok; fişi olan banka hesabı silinmez.
 - **Test düzeneği:** kapılar 55xxx → 45xxx (Windows geçici bağlantı aralığı 49152+; MQTT kapısı kapılmıştı).
 
-### 9. Altyapı dilimi birleştiriliyor
-- 12 inceleme maddesi `rs-d`'de uygulandı (`e6a3a9484`). Birleştirirken eklenen: webhook adresi başka sunucuya değişirse saklı başlıklar yeniden istenir; CSV'de telefon ve eksi tutar olduğu gibi kalır.
+### 9. Altyapı, stok tanımları, üretim okuma, otel ve restoran kayıt birleşti (04:19)
+- **Ne yapıldı:** `rs-d` (`2eaca2d71`), `rs-e` (`1d6be6385`), `rs-b` (`63fb5a9bf`), `rs-f` (`357d02696`) → `rust-backend`. Toplam **1.107 / 1.674** uç.
+- **Doğrulama:** tek tam karşılaştırma 20.915 / 20.917; kalan iki fark test verisinde aynı anda eklenmiş üyelerin sırasıydı, veri düzeltildi. 255 test yeşil.
+- **Altyapı:** 12 inceleme maddesi uygulandı. Birleştirirken eklenen: webhook adresi başka sunucuya değişirse saklı başlıklar yeniden istenir (`webhooks.headers_required`); CSV'de telefon ve eksi tutar olduğu gibi kalır.
+- **Kaynakta doğrulanan .NET hataları:** oda girişinde yalnız "boş mu" bakılıyor, odanın başka rezervasyona ayrılmış olduğu denetlenmiyor (`CheckIn.cs:26`); rezervasyon, folyo, grup, şehir hesabı ve abonelik faturası numarası UUIDv7'nin ilk 8 hanesi, yani 65 saniyede bir değişen zaman; ikincisi tekil dizine takılıyor; CRM'de eşzamanlılık denetimi bütün tablolarda kapalı (`CrmDbContext.cs:48-52`), aynı cariye iki işlemden biri kaybolur; ortak birimi silerken yalnız kendi firmasının kartlarına bakılıyor (`DeleteUnit.cs:27`).
+
+### 10. Talep, CRM, Siparişler kayıt uçları birleşti (04:20, karşılaştırma koşuyor)
+- `rs-a` → `4126c58d6`: Demand 19/21, Crm 42/42, Orders 35/39. Kalan altısı dosya ekleri.
+
+### 11. Disk
+- X: 27 GB'a düştü. Derleme klasörleri `C:\vuo-derleme\<kopya>` altına yönlendirildi (`target` bir junction'dır, silinmez). Betik: scratchpad `hedef.sh`.
 
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
 ## Açık kalanlar / sonraki adım
-- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-e` Inventory tanım kayıtları, `rs-f` Pms + Restaurant kayıt, `rs-g` Finance fatura + muhasebe kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
-- Sonra: Production kayıtları (200), Ast kayıtları (72), kalan küçük modüller.
+- Süren: `rs-a` dosya ekleri + Stripe/iyzico + kur, `rs-b` Production tanım/reçete/maliyet kayıt, `rs-d` SignalR uyumlu canlı bağlantı + MQTT, `rs-e` Ast kayıt + AMI, `rs-f` Tenant/Saas/Notifications/Messaging/Reporting/Workflows kayıt, `rs-g` Finance fatura + muhasebe kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
+- Sonra: Production stok hareketi yapan kayıtlar, e-fatura ve e-irsaliye, olay tüketicilerinin bağlanması, web düğmelerinin izne göre gizlenmesi, kurulum programı (Windows hizmeti, TLS), masaüstüyle uçtan uca deneme.
