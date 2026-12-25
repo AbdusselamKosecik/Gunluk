@@ -41,3 +41,5 @@ Başlangıç: `829c3ec`.
 - **Doğrulama:** servis Running, `/` 200, `BulkChange` 401 (oturumsuz), yayındaki js'te `SourceOrderId` var, appsettings.json değişmedi.
 - **Geri dönüş:** `UZM_WEB` durdur, `.old-20261225` adlı exe, wwwroot ve endpoints.json'u eski adlarına çevir, başlat. Ayrıca `C:\Techsio\Web-yedek-20261225`.
 - **Açık:** iki sunucuda da oturum açılıp ekrandan denenmedi.
+- **69 günlüğünde görülen (kurulumdan önce, düzeltilmedi):** 09:08:59 ve 09:10:17'de kart gönderiminde `UPDATE Cards SET IsDeleted` iki kez hata verdi (~3,5-4 sn sonra; logda exception metni yok, sebep bilinmiyor). İkincisi 21.12'de eklenen "aynı demet no'da eski kartları ez" sorgusu. 16-24 Aralık günlüklerinde yok. Sabahki gönderimin kartları kontrol edilmeli.
+- Uygulama günlüğü girişte jwtToken ve refreshToken'ı açık yazıyor (`Authenticate Start` satırları); kapatılmalı.
