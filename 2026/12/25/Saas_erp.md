@@ -181,6 +181,33 @@
 - **Birleştirme:** `rs-h` + `rs-b` = `372b28e75` (`origin/rs-h`); `rust-backend`'e stok düzeltmesinden sonra girecek.
 - **Üretimin kalanı üçe bölündü:** `rs-h` emirler/boya/terbiye (test öneki ebxx), `rs-b` barkod/iş hareketi/parça başı/kesim/konfeksiyon (ecxx), `rs-j` dokuma top/iplik/levent (edxx).
 
+### 20. İkinci tur düzeltmeleri birleşti (`6a56b5080`, 13:38) ve sahipsiz uç sayımı
+- **Ne yapıldı:** `rs-k` birleşti: cari fişi toplamı, puantaj yetkisi, çek-taksit bağı (şema 013), kapanmış belge kilitleri, `routes/order_links.rs` (kapalı alt modülün emrine bağlanma; kalite belgeleri dahil), Rust'a özgü `DELETE hrm/time-cards/{id}`.
+- **Doğrulama:** birleşmeden önce tam koşu 0 fark; son düzeltmelerden sonra kalite, lojistik, İK, otel, restoran 3861/3861.
+- **Sayım (`kalanlar.mjs`):** 1.674 .NET ucundan yalnız 5'inin hiçbir dalda karşılığı yoktu: kesim bağları (3, `rs-b`), saha tahsilatı ve SEPA XML (`rs-k`).
+- **Karar:** günlük kur yazmak ve silmek Rust'ta `finance:approve` ister (risk hesabı kayıtlı kura dayanıyor, kuru kullanıcı rolü değiştirebiliyordu). E-faturada canlı gönderim `EInvoice__Live` ile, varsayılan kapalı; belge toplamı kuruşa yuvarlanan satırlardan, sınır yuvarlanan tutar başına yarım kuruş.
+
+### 21. Kullanıcı isteğiyle durduruldu (14:01)
+Bütün ajanlar, derlemeler ve `vuo-parity*` konteynerleri kapalı. Bütün commit'ler uzakta; commit edilmemiş iş `yedek/rs-*-disk` dallarında, geçici klasördeki betikler `yedek/gecici-klasor-1225` dalında.
+
+Doğrulanmış: **1.277 / 1.674**. `rust-backend` = `6a56b5080`; birleşik taban `rust-toplu` = `6e05226ab` (stok + üretim tanımları + kur denetimi; henüz derlenmedi).
+
+| Dal | Son commit | Nerede kaldı | Devamında |
+|---|---|---|---|
+| `rs-g` fatura | `ed5e75eba` | `rust-toplu`'nun ilk halini aldı; otel, restoran, finans temiz, tam koşu yarıda | Tam koşu yeşilse `rust-backend`'e ileri sar: stok, üretim tanımları ve fatura birlikte girer |
+| `rs-k` kur/tahsis | `6e05226ab` + 11 dosya diskte | Dört düzeltmenin kodu yazıldı, derlenmedi; saha tahsilatı taslağı geçici klasör yedeğinde | Derle, grupları koştur; stok incelemecisi son kez baksın (BLOCK buna bağlı) |
+| `rs-c` e-fatura | `692189dce` | Bitti, 1479/1479 | `rs-g`'den sonra birleşir |
+| `rs-e` santral canlı olay | `37267c064` | Yazıldı, santral 89/89; son koşuda canlı bölüm 204/205 | Kalan farka bak, birleştir |
+| `rs-a` ek/ödeme | `170ab9965` | Test ve clippy temiz, tam koşu yarıda | Tam koşu, birleştir |
+| `rs-f` firma/abonelik | `4076cbe97` + birleştirme yarıda (60 dosya) | İnceleme maddeleri kodlandı; "13 kurulu veritabanı 9'u atlar mı" sorusuna bakıyordu | Birleştirmeyi bitir, tam koşu, yeniden inceleme (BLOCK) |
+| `rs-h` üretim emirleri | `1d670f146` + 3 dosya | Uçlar yazıldı, senaryolar koşuluyordu | Yeşil → güvenlik ve veritabanı incelemesi |
+| `rs-b` atölye kayıtları | `29cbaa57b` | 656/656; kesim bağları yazıldı, koşulmadı | Yeşil → inceleme |
+| `rs-j` dokuma | `fc9aa6952` + 1 dosya | İlk bölüm 1026/1026 ve koşullu onaylı; top/iplik/levent yazıldı, ilk koşu yarıda | Yeşil → yeni uçların incelemesi |
+| `rs-i` kurulum | `4ab33ad4e` | Kurulum denemesi çalışıyor; tam koşudaki farklar oturum jetonunun 15 dakikada dolmasından | `rs-f`'deki 4 saatlik test oturumunu al, inceleme |
+| `rs-w` web | `fc36cf465` | Oturum, e-fatura iptali, ödendi işareti, yedek durumu, cari kartı bitti | Puantaj, laboratuvar, ön maliyet, dekont, renk kartı uyarısı, CSP; sonra ekran denetimi |
+
+Şema numaraları: 7 santral, 8 ödeme, 9 firma, 11 e-fatura, 12 kurulum, 13 çek, 14 santral canlı olay. Test öneki sıradaki: eexx.
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
