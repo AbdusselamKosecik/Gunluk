@@ -80,6 +80,16 @@
 - **Veritabanı:** barkod okutma ve gece denetimi dizinleri, şema güncellemesinde 30 sn kilit sınırı, toplu sevk düzeltmesi istek başına 1.000 sipariş, sayı taşınca bağlantı kapanmak yerine 500.
 - **Doğrulama:** CRM 506, sipariş 639, lojistik 1.022, finans 1.319, kalite 552, ortak 115; hepsi aynı ya da bilerek farklı. Bakılmayan yerler: stok kartları, lojistiğin bir kısmı, finans tanımları, otel/restoran kartları.
 
+### 14. Finans fatura ve muhasebe kayıt uçları (`rs-g`, 08:02, birleştirilmeyi bekliyor)
+- **Neden:** Finance modülünün kalan kayıt uçları (.NET → Rust).
+- **Ne yapıldı:** 33 uç: fatura (elle, siparişten, irsaliyeden, fason), alacak ve borç dekontu, hesap planı, muhasebe fişi ve bağlantısı, vade farkı, kur değerleme önerisi, ödeme planı uygulama, geriye dönük doldurma, fatura yerleşimi, e-fatura seri öneki, SEPA dosyası. Olay tüketicisi: `CityLedgerSettledEvent`, `CityLedgerPaidEvent`.
+- **Taşınmayan:** `send-einvoice` (entegratör), fatura ekleri (dosya deposu).
+- **Dokunulan dosyalar:** `src/backend-rs/src/routes/finance/commands/`, `parity/cari.mjs`, `parity/writes/finance_invoices.mjs`, `sorunlar/finance.md`. Ortak: `audit.rs` (`audit_amounts`), `bind.rs` (listeyle gelen gövdede hata yolu), `crm/ledger.rs`, `crm/risk.rs`, `orders/commands/status.rs`.
+- **Doğrulama:** `cargo test` 294 yeşil, `clippy -D warnings` temiz. `PARITY_SLOT=8 bash parity/run.sh`: 23.277 / 23.278; fatura bölümü 941 / 941. Kalan tek fark webhook senaryosunun zamanlaması (deneme kaydı yazıldıktan hemen sonra işin kapandığına bakıyor); bölüm tek başına üç kez 63 / 63.
+- **Karar:** faturanın ters muhasebe kaydı dönem kilidinden muaf kaldı (.NET'teki kurul kararı K-10). Dövizli fatura fişi yerel parayla yazılır. İptal edilen faturanın ödeme planı da kapanır.
+- **Karşılaştırmada görülen .NET hataları:** dövizli faturanın fişi döviz tutarıyla yazılıyor (`InvoiceGLPostingService.cs:139-148`); iptal edilen faturanın taksitleri açık kalıyor (`UpdateInvoiceStatus.cs:127`); iadesi olan fatura iptal edilebiliyor; vade farkı dövizli kesilince kur 1 yazılıyor (`CreateTermDifferenceInvoice.cs:167`).
+- **Commit:** `cc1527051` (`rs-g`)
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
