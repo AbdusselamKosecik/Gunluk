@@ -163,6 +163,24 @@
 - **Bilinen sınır:** elle dekontun kaynağı yazılmamış satırı faturayla kart, varyant ve ada göre eşlenir; adı değiştirilen satır sınırlanmaz.
 - **Commit:** `5c913c665` (`rs-g`)
 
+### 17. Canlı bağlantılar ve santral birleşti, 1.277 uç (`58804d2bb` 09:08, `d06e62f94` 12:17)
+- **Neden:** İnceleme koşulları kapanan ilk iki dilim. İkisinde de birleşen ağaç, ajanın test ettiği ağaçla birebir aynıydı (`git diff --quiet HEAD origin/rs-X`), bu yüzden uzun karşılaştırma yinelenmedi.
+- **Ne yapıldı:** `rs-d` (SignalR hub'ları, MQTT; imzalı Redis iletisi, numara maskesi, abonelik sınırları, nginx jeton günlüğü kapalı) ve `rs-e` (santral 74 uç, AMI istemcisi; sunucunun adresi değişince parola silinir, dinleme tam kanal adıyla, aranmayacaklar listesi elle aramada da geçerli).
+- **Sonuç:** okuma 14063/14063, kayıt 9517/9517, canlı 177/177. Doğrulanmış uç: **1.277 / 1.674 (%76)**.
+- **Eksik çıkan:** santrali dinleyip `live::calls::publish` çağıran arka plan işi yoktu; `rs-e`'de yazılıyor.
+
+### 18. İkinci güvenlik turu: iki ciddi .NET açığı (08:50)
+- **Bulgu:** (1) Cari fişinde `totalAmount` satırlarla karşılaştırılmıyor, 1 TL'lik satırla 100.000 TL'lik fatura kapanıyor (`ApproveReceipt.cs`, `CreateReceipt.cs:92`). (2) Puantaj kaydı hiç izin istemiyor (`HrmController.cs:426`), çalışan kendi kartına ek ödeme ve mesai çarpanı yazabiliyor, kesinleşmemiş kart bordroya giriyor. İkisi .NET kaynağında görüldü.
+- **Ne yapıldı:** 11 maddelik düzeltme `rs-k`'da (yeni şema dosyası `013_cheque_installments.sql`: çekle kapanan taksit, çek iptal olunca yeniden açılır). Eski uyumsuz fişleri bulan salt okunur sorgu: `sorunlar/tarama/cari-fisi-satirla-uyusmuyor.sql`.
+- **.NET'e dokunulmadı;** kullanıcıya ".NET'te de kapatılsın mı" diye bildirildi.
+
+### 19. "Dur" kararlarının yeniden incelenmesi ve üretimin son bölümü (12:16-12:23)
+- **Neden:** Kullanım sınırı işleri 09:35-12:16 arasında durdurdu; diskteki işler `yedek/rs-*-disk` dallarına kopyalandı (`yedekle.sh`: `git commit-tree`, çalışma kopyasına dokunmaz).
+- **Sonuç:** Üretim tanımları (`rs-b`) PASS. Fatura (`rs-g`) veritabanı PASS, güvenlik koşullu. Stok (`rs-h`) hâlâ BLOCK: uydurma kurla risk limiti atlanıyor.
+- **Karar:** Kur denetimi tek yerde, `src/rates.rs`; risk hesabı istemcinin kuruyla değil kayıtlı günlük kurla yapılır. Kaydı hiç olmayan dövizde, risk denetimi açık carinin belgesi onaylanmaz.
+- **Birleştirme:** `rs-h` + `rs-b` = `372b28e75` (`origin/rs-h`); `rust-backend`'e stok düzeltmesinden sonra girecek.
+- **Üretimin kalanı üçe bölündü:** `rs-h` emirler/boya/terbiye (test öneki ebxx), `rs-b` barkod/iş hareketi/parça başı/kesim/konfeksiyon (ecxx), `rs-j` dokuma top/iplik/levent (edxx).
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
