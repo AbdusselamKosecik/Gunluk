@@ -51,9 +51,19 @@
 - **Bekleyen olay tüketicileri:** `ApparelBoxClosed/Voided`, `QualityInspectionCompleted` (stok); `Shipment*`, `DespatchAdviceCreated` (webhook).
 - **Kaynakta doğrulanan .NET hataları:** satırlı muayene güncellemesi hep 409 (`UpdateInspection.cs:84`); "Kritik" kusur "Minor" kaydediliyor, çünkü `Kritik = 0` ve sütunun varsayılanı `Minor` (`QualityDefectCatalog.cs:38`).
 
+### 8. Finans kasa, banka, çek, ödeme kayıt uçları birleşti (03:16)
+- **Ne yapıldı:** `rs-g` → `rust-backend` (`995b457de`), 79/81 uç. Toplam **737 / 1.674**. Tam karşılaştırma **11.721 / 11.721**, 150 test.
+- **Taşınmayan:** `daily-forex-rates/fetch` (dış servis), `POST sepa-payments` (dosya; ikinci finans dilimine verildi).
+- **Canlı veriyi ilgilendiren .NET hatası (kaynakta ve karşılaştırmada doğrulandı):** kuru boş, carili banka tahsilatı onaylanınca para bankaya girer, cari borcu düşmez. `ApproveBankReceipt.cs:69` kura bakmıyor; `LedgerMath.ToLocal` cari olayında hata fırlatıyor, olay denemelerden sonra kapanıyor. Ekran kuru boş açıyor (`bank_receipt_create.page.tsx:72,167`). Etkilenen fişleri bulan salt okunur sorgu: `src/backend-rs/sorunlar/tarama/banka-tahsilati-cariye-islenmemis.sql` (yalnız deneme verisinde çalıştırıldı, canlıya bağlanılmadı).
+- **Uygulanan kararlar:** para birimi ve KDV oranı bütün firmalarda ortak kayıt, yalnız süper yönetici değiştirir; kilitli ayda iptal ve çek hareketi yok; fişi olan banka hesabı silinmez.
+- **Test düzeneği:** kapılar 55xxx → 45xxx (Windows geçici bağlantı aralığı 49152+; MQTT kapısı kapılmıştı).
+
+### 9. Altyapı dilimi birleştiriliyor
+- 12 inceleme maddesi `rs-d`'de uygulandı (`e6a3a9484`). Birleştirirken eklenen: webhook adresi başka sunucuya değişirse saklı başlıklar yeniden istenir; CSV'de telefon ve eksi tutar olduğu gibi kalır.
+
 ## Kararlar
 - Kullanıcı komut ve sonraki adım için soru istemiyor: önerilen, geri alınabilir seçenek doğrudan uygulanır ve yazılır.
 
 ## Açık kalanlar / sonraki adım
-- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-d` altyapı düzeltmeleri, `rs-e` Inventory tanım kayıtları, `rs-f` Pms + Restaurant kayıt, `rs-g` Finance kasa/banka/çek kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
-- Sonra: Production kayıtları (200), Finance fatura + muhasebe kayıtları, Ast kayıtları (72), kalan küçük modüller.
+- `rs-a` Demand + Crm + Orders kayıt, `rs-b` Production okuma, `rs-e` Inventory tanım kayıtları, `rs-f` Pms + Restaurant kayıt, `rs-g` Finance fatura + muhasebe kayıt, `rs-h` Inventory fiş/lot/transfer kayıt.
+- Sonra: Production kayıtları (200), Ast kayıtları (72), kalan küçük modüller.
