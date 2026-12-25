@@ -103,3 +103,23 @@ Eleman ihtiyacı düzenlemesi tamam ("Düzenleme olmuş"). Dört konu:
 - **Rotadaki işlem** (listedeki 3.891 kayıt): evet, `Erp_Process.StandartTime`; rotada iki kez geçen iki kat sayılır.
 - **Yalnız etütte olan işlem** (937 kayıt): karttaki etüt süresi (`Erp_InventoryWorkStudy.StandartTime1`); 610'u standart zamandan farklı.
 - Hepsi standart zamana geçse: PP SPONGE yaklaşık -948 sa (6.129 → ~5.180, -%15; ör. 5208-2 standart 0,7546, kartlarda 0,75-1,285), TACKING +20, TIE FRONT -15, diğerleri önemsiz. **Değiştirilmedi**, kullanıcı kararı.
+
+### 9. Hesap penceresi, küçük formüller, makineler alt operasyonda (14:10-14:50)
+- **İstekler:** "Altlarına küçük olarak formülünü yaz, popup açıp hesabı göster", "makine sayısını da getir", "alt operasyona makine eklememiz gerekiyor", "Parametrelerdekileri kaldıralım, alt kategorilere girelim, sabit bir değer olmasın".
+- **Hesap penceresi:** Yıkama Özeti'nde ya da Haftalık Yük'te bir sayıya tıklayınca açılır: siparişler (adet × dk/adet ÷ 60, işlem işlem süre ve kaynağı rota/etüt), kapasite, yüzde, eleman, makine. Uç: `GET /api/sentez/planning/yikama-ozet/detay?satir=`. Kırılım özetle aynı döngüde toplanıp bellekte tutulur (`DetayOnbellek`); ilk halinde pencere Sentez'i baştan sorguluyordu, 4 sn sürüyordu, şimdi 0,03 sn.
+- **Küçük formüller:** her sayının altında; "Formülleri göster" kutusu kapatır, tercih tarayıcıda kalır.
+- **Makine:** adet grubu dışındaki her satıra makine/vardiya/saat/gün girilir. Kişi grubunda bilgi amaçlı ("Weekly Machine Requirement", "yük / makine %"), grubun kapasitesi yine kişiden.
+- **Kalkanlar:** Kapasite ekranındaki Lazer ve Islak makine kutuları, gruptaki sabit "makine ihtiyacında vardiya (lazer 3)" böleni; kullanıcı kararıyla Haftalık Yük tablosunun Lazer ve Islak kolonları (iki tablo çelişiyordu: 53. hafta %156 / %73). Excel'de de aynı. Lazer değeri (5 makine × 7,25 sa × 2 vardiya) açılışta `WSH-LASER` satırına bir kez taşınır (meta `operasyon.lazer-makine.backfill`). `weekly_capacity`'deki eski kolonlar silinmedi, okunmaz.
+- **Sonuç:** makinesi girilmemiş satırlarda "Makine" kolonu boş; eskiden operatör sayısından tahmin ediliyordu.
+- **Dosyalar:** yeni `YukDetay.cs`, `HesapPenceresi.tsx`, `formul.ts`; `PlanningService.cs`, `YikamaOzetKurucu.cs`, `SablonGrup.cs`, `PlanningExport.cs`, `YikamaPlanExport.cs`, `PlaningDb.cs`, `YikamaOzetTablo.tsx`, `WeekLoadTable.tsx`, `CapacityPanel.tsx`, `TanimPanel.tsx`, README.
+- **Doğrulama:** 415/415 test, `tsc` ve eslint temiz. Canlı DB kopyasında 26 satır × 12 hafta = 312 hücrede pencere toplamı = tablodaki sayı (en büyük fark 0,05 sa, yuvarlama). Tarayıcıda 6 pencere, makine girişi + kaydet, formül kutusu denendi; konsol hatasız.
+- **Commit:** `2b33e08`, `4e81edd`. Paket: `X:\Gitlab\fredericTr\SentezPlaning-paket-2026-12-25-4e81edd.zip`.
+
+### Kurulum: `4e81edd` canlıda (14:48, kullanıcı "Şimdi güncelle")
+- Sıralama (`ca45f9a`) da bu paketle kuruldu. Kapalı kalma 3 sn, DB kopyalamada değişmedi. Yedek: `C:\Deploy\SentezPlaning-yedek-20261225-1448` (DB dahil).
+- Canlı özet 3,9 sn, pencere 0,03 sn. Bu bilgisayardan (VPN) sayfa açılışı ve tanım kaydından sonraki yenilenme ~23 sn; sorgular ağdan geçtiği için, canlıda yok.
+
+### Açık kalanlar
+- Müşteri makine sayılarını satırlara girecek (lazer, ıslak, kurutma, ozon, sıkma dolu; zımpara, PP, kılçık, yıpratma boş).
+- Etütteki süre mi standart zaman mı (PP SPONGE ~-%15): kullanıcı kararı bekleniyor.
+- Dikim makine yükü (mail 6, madde 4): kapsam/fiyat.
