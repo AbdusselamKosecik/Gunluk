@@ -100,3 +100,16 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Doğrulama:** test DB'den 01 faturası MOD2026000002054 (RecId 1061905, 5 kalem) ve 03 faturası MOD2026000119999 çizildi, barkodlar zxing ile okundu. 01 fişi .32'ye basıldı: baski 1 ([613198, 4074229, 10338356], '+12.5', '1317') (öncesi: once ([613197, 4074222, 10338339], '+12.5', '1317').
 - **Eksik veri:** Sentez'de 01'in Mersis no'su ve üç şirketin faksı boş.
 - **Commit:** `0293ded` (0.5.2, versionCode 9)
+
+### 10. İade adresi
+- **Ne yapıldı:** `CargoSlip.RETURN_ADDRESS` (üç şirkette aynı) firma bilgilerinin altına kalın yazılır: "Hacıkadirler Köyü, Hacıkadirler Mevkii, Ankara Sk. Güntav İnş. Sit. No:54/2 Gümüşova / Düzce".
+  Türkçe harfler kullanıcının klavyesiz yazdığından düzeltildi; "Güntav" yazımı teyit bekliyor. Yer daralırsa firma + iade bölümü 17 → 13 puana küçülür, satır atılmaz.
+- **Doğrulama:** 01, 03, 04 test faturaları çizildi, barkodları zxing ile okundu; üçü .32'ye gönderildi. Yazıcı sayaçları (etiket, inç, cm):
+```
+192.168.1.32 once [613198, 4074229, 10338356] 159,0,0,1317,
+01 [613199, 4074236, 10338373]
+03 [613200, 4074242, 10338390]
+04 [613201, 4074249, 10338407]
+159,0,0,1317,000,0,0,0,000,0,0,0 000,0,0,0,0,0,4,0,000000
+```
+- **Commit:** `5d65759` (0.5.3, versionCode 10)
