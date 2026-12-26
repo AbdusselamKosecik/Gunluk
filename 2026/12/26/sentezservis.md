@@ -153,5 +153,5 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
 - **Karar (kullanıcı):** ürün üç şirkette de aynı raftadır; ana şirket ve ana stok 01. K6 değişti: yer önce 01'de, yoksa siparişin şirketinde aranır.
 - **Dosyalar:** `PlanlamaSql.cs` (DepoYeri), sınır testi, planlama tasarım belgesi.
 - **Doğrulama:** Core testleri geçti; canlıda salt okuma ile 549 açık satırda 3 yer değişiyor (04'te 00 → gerçek raf).
-- **Açık:** yayınlanmadı (`258f881` ile birlikte bekliyor).
+- **Yayın:** 192.168.1.4, 20:18; `/api/surum` = 79ca6b7. Önceki sürüm sunucuda `eski-258f881`. Kurulum `kur.sh 79ca6b7 258f881`.
 - **Commit:** `79ca6b7`
