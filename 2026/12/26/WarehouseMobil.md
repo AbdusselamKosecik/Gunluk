@@ -217,3 +217,7 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Not:** Eski terminalin 00005944 irsaliyesinde GrandTotal iskontosuz (30.885,19); satırlara göre 25.165,71 olmalı.
 - **Paket:** `dagitim/WarehouseMobil-0.7.0.apk`; PM66 bağlı olmadığı için cihaza kurulmadı.
 - **Commit:** `5c85839`
+
+### 24. 0.7.0 bütün cihazlara gönderildi (21:19)
+- Kullanıcı isteğiyle `dagitim/WarehouseMobil-0.7.0.apk` (versionCode 18, imza öncekiyle aynı) FreeMDM'e (192.168.1.4:8097) yüklendi, 6 cihaza (4 PM66, 2 PM67) gönderildi.
+- Cihazlarda kurulum onayı gerekir. Önceki sürümler: 5 cihazda 0.6.1, birinde 0.6.4.
