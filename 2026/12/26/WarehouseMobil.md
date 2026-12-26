@@ -113,3 +113,14 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 159,0,0,1317,000,0,0,0,000,0,0,0 000,0,0,0,0,0,4,0,000000
 ```
 - **Commit:** `5d65759` (0.5.3, versionCode 10)
+
+### 11. İade kutusu, şirket kodu, ürün/adet tablosu; canlıya geçiş
+- **Ne yapıldı:** İade adresi siyah şeritli kutuda, 19 punto kalın. Unvan `Erp_Company.CompanyCode` ile ("04-VİUMA…"). Ürünlerde ÜRÜN/ADET başlığı, adet sağda hizalı, arada noktalı çizgi.
+  Test etiketi artık veritabanı istemeyen, dolu bir 04 örneği (alıcı "TEST – KARGOYA VERMEYİN").
+- **Canlıya geçiş (kullanıcı kararı):** `SentezCore2026Test` ve `SentezCore2026Logs` OFFLINE. `local.properties` `wm.db.name=SentezCore2026`; PM66 da canlıya alındı, eski test fatura kaydı (last_invoice) silindi.
+- **Doğrulama:** canlıdan yalnız SELECT ile VME2026000330034 ve 330117 fişleri çizildi, barkodlar okundu. .32'ye 1 test etiketi: +1 etiket, 16 cm. Canlıda uygulamadan fatura KESİLMEDİ.
+- **Durum:** canlıda hiç kimseye atanmış açık sipariş yok → toplama listesi boş.
+- **Commit:** `478cfa4` (0.5.4, versionCode 11)
+
+### Açık
+- `sa` ile canlı bağlantı; kısıtlı SQL kullanıcısı gerekli. PM66'da barkod okuma ve gerçek girişle uçtan uca akış denenmedi. "Güntav" yazımı teyit bekliyor.
