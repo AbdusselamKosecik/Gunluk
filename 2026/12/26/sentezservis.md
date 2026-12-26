@@ -105,6 +105,14 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
   ```
 - **Commit:** `b193429` — Depo yeri gecisi
 
+### 2. Tetikleyiciler kapalı toplu güncelleme (kullanıcı isteği)
+- **Neden:** Tetikleyicili yol ~5 saat sürecekti; 14:52'de durduruldu (varyant-in bitmiş, varyant-out 95 bin).
+- **Ne yapıldı:** `calistir.py hizli`: `Erp_InventoryReceiptItemUpdate` ve `...VariantUpdate` DISABLE → `02_toplu_guncelle.sql` (4 set-based UPDATE) → ENABLE (finally). Kapalı süre 41 sn (14:53:58–14:54:39).
+- `03_yer_toplamlari.sql` (`calistir.py toplam`): `Erp_WarehouseLocationTotal` 3 deponun yerleri için silinip Sentez `EditInventoryTotalD` + `EditWarehouseLocationTotal` kurallarıyla set-based yeniden kuruldu → 20.740 satır. İlk sürüm `IN (SELECT FROM @Yer) OR ...` filtresiyle 1 milyar okumaya düştü; depo id filtresi + HASH ipuçlarıyla saniyeler.
+- **Doğrulama:** varyant düzeyinde yer toplamı = `Erp_InventoryTotal.ActualStock` (TotalDate NULL) üç depoda fark 0. Kalem düzeyinde fark 1 / −12 / −4.114: Sentez'in kendi kalem toplamı varyant toplamıyla tutmuyor (önceden var olan tutarsızlık).
+- Boş kalan satır 0; 6 tetikleyici açık. `Erp_Warehouse.FollowUpWarehouseLocation = 1` (1, 32, 45).
+- **Commit:** `6bca3d0`
+
 ## Açık kalanlar
-- Güncelleme arka planda sürüyor (14:13 başladı).
-- Bitince: `Erp_Warehouse.FollowUpWarehouseLocation = 1` (1, 32, 45); `zz_DepoYeri*` tabloları silinebilir.
+- `dbo.zz_DepoYeriVaryant/Urun/Bos` yardımcı tabloları duruyor; Sentez'de kontrol sonrası silinebilir.
+- Kalem düzeyi `Erp_InventoryTotal` tutarsızlığı (özellikle 04 Tokat −4.114) ayrıca incelenebilir.
