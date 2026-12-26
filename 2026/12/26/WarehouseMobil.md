@@ -194,3 +194,10 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - Ürün 01/03/04'te aynı rafta kabul edilir, ana stok 01. Transfer yalnız 01'de yazılacak; planlama rafı 01'den okuyacak (sentezservis `79ca6b7`, yayınlanmadı).
 - Veri: karşılaştırılan 2814 kayıttan 9'unda raf farklı; 01'de her varyantın stoklu tek yeri var. `SentezTest` boş şema, transfer denemesine uygun değil; `SentezCore2026Test` kapalı.
 - Stok sorgu/sayım hâlâ üç şirketin toplamını gösteriyor; yalnız 01 mi olacağı soruldu.
+
+### 21. Transferde raf kontrolü (0.6.4)
+- **Şikâyet:** transfer okutulan her kodu raf kabul ediyordu.
+- **Ne yapıldı:** `docs/mssql/09-sentez-transfer-kontrol.sql` (`sp_WM_TransferCheck`, salt okuma, canlıya kuruldu). Kaynak/hedef raf 01'de yoksa, ürün 01'de ya da o rafta yoksa, miktar yetmezse, hedef = kaynak ise adım ilerlemez ve neden yazılır. Kuyruktaki miktar da düşülür.
+- **Doğrulama:** 9 durum canlıda salt okuma ile denendi. Ekran cihazda henüz denenmedi.
+- **Açık:** kuyruğu GÖNDER hâlâ çalışmaz; `sp_WM_TransferPost` yok, test DB bekliyor.
+- **Commit:** `2b3c462`
