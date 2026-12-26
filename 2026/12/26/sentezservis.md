@@ -92,7 +92,14 @@
 - **İptal kontrolü:** Pazaryerinde iptal/bozulmuş olup Sentez'de açık kalan fiş 0 (son sipariş çekimi 18:02).
 - **Doğrulama:** 31/31 Shopify fişinde genel toplam = ödenen; .NET 1034/1034. Kurulum 18:50, `/api/surum` = e242a13.
 - **Commit:** `e242a13`
-- **Açık:** `sp_WM_SiparisFaturala` 101 satırlı siparişi 51008 ile reddediyor ve masrafı faturaya 0 yazıyor. Fiş güncellemesi kalemleri silip yazdığı için planlanmış siparişin `UD_RAF1` değeri kaybolur. KR01 KDV oranı (%1,18) muhasebeye sorulmalı.
+- **Açık:** `sp_WM_SiparisFaturala` 101 satırlı siparişi 51008 ile reddediyor ve masrafı faturaya 0 yazıyor. KR01 KDV oranı (%1,18) muhasebeye sorulmalı.
+
+### 14. Fiş güncellenince planlanmış siparişin depo yeri korunur
+- **Neden:** `GuncelleAsync` kalemleri silip yeniden yazıyor, planlamanın yazdığı `UD_RAF1` kayboluyordu.
+- **Ne yapıldı:** `SentezSiparisYazici.cs`: silmeden önce ürün+varyant bazında yerler okunur, aynı işlemde geri yazılır (yalnız `DeletedBy` dolu sipariş). Sonradan giren ürünün yeri `PlanlamaSql.DepoYeri` kuralından gelir.
+- **Doğrulama:** .NET 1035/1035; eşleştirme sorgusu canlıda salt okuma ile #67955'te denendi. Uçtan uca denenmedi (canlıda planlı sipariş 0). Kurulum 19:00, `/api/surum` = eb7042d.
+- **Commit:** `eb7042d`
+- `sp_WM_SiparisFaturala` masraf düzeltmesi mobil tarafta; biz dokunmuyoruz.
 
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
