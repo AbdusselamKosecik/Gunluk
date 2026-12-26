@@ -132,3 +132,12 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Giriş ekranı (istek: "personel seçmek ızdırap"):** son giren hazır seçili (DEĞİŞTİR ile başkası), liste iki sütun ve yalnız Dep-/Ter- kodları, "TÜM PERSONEL" düğmesi. PM66'da ekran görüntüsüyle kontrol edildi.
 - **İade adresi:** "Güntav" yazımı kullanıcı tarafından onaylandı.
 - **Commit:** `fa80ef5` (0.5.5, versionCode 12), PM66'da kurulu; cihazdaki kayıtlı `sa` bilgisi silindi.
+
+### 13. Canlı veri kontrolü, imzalı sürüm, MDM
+- **Canlı veri (15:45, salt okuma):** açık+atanmış sipariş 0. 20–26 Aralık siparişlerinin tümü kapalı, son sipariş 26.12 08:44'te eklenmiş. Tetikleyiciler açık (SentezServis 15:09'da tetikleyici kapatarak toplu yer güncellemesi yapmış); gerçek depo yerleri tanımlı (depo 1/32/45).
+- **İmzalı release:** `app/build.gradle.kts` signingConfig, anahtar `C:/Users/abdus/.android/warehousemobil.jks` (kopyası `dagitim/`, git dışı), alias `warehousemobil`, parola `local.properties` `wm.sign.pass`. **Anahtar + parola ayrıca yedeklenmeli; kaybolursa kurulu uygulama güncellenemez.** Küçültme kapalı (jTDS/ScanManager reflection).
+  Demo varsayılan kapalı, yazıcı varsayılan 192.168.1.34. Paket adı `com.modasima.warehousemobil` (PM66'daki `.debug`'dan ayrı uygulama).
+- **Komut:** `./gradlew :app:assembleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease` → `dagitim/WarehouseMobil-0.6.0.apk`
+- **Doğrulama:** v1+v2 imza, APK'da sa ve imza parolası yok; emülatörde temiz kurulumda canlı kullanıcı listesi geldi.
+- **MDM:** ManageEngine MDM Plus `https://192.168.1.4:8383` (8020 yönlendirir). Uygulama havuzuna "Depo Terminali" 0.6.0 eklendi. Dağıtım YAPILMADI: kayıtlı cihaz Terminal-5 (PM67, Android 11, iş profili), 15:51'de yeni davet bekliyor; hangi cihaz olduğu sorulacak.
+- **Commit:** `3729077`
