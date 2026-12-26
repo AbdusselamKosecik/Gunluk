@@ -148,3 +148,10 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
 - **Doğrulama:** web 128, Core 1036 test geçti; sıralama ifadesi canlı SQL Server'da örnek değerlerle denendi (salt okuma).
 - **Açık:** sunucuya 19:32'de kuruldu (`/api/surum` = 258f881; .NET 1036, web 128 geçti). Raflar metin sırasıyla (10A, 1A, 2A...). Terminalin toplama listesi UD_RAF1'e göre sıralı, orada 00 hâlâ başta.
 - **Commit:** `258f881`
+
+### Depo yeri önce 01'den okunur
+- **Karar (kullanıcı):** ürün üç şirkette de aynı raftadır; ana şirket ve ana stok 01. K6 değişti: yer önce 01'de, yoksa siparişin şirketinde aranır.
+- **Dosyalar:** `PlanlamaSql.cs` (DepoYeri), sınır testi, planlama tasarım belgesi.
+- **Doğrulama:** Core testleri geçti; canlıda salt okuma ile 549 açık satırda 3 yer değişiyor (04'te 00 → gerçek raf).
+- **Açık:** yayınlanmadı (`258f881` ile birlikte bekliyor).
+- **Commit:** `79ca6b7`
