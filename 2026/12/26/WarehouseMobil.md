@@ -182,3 +182,10 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
   **00–04 SQL dosyaları örnek şemadır, Sentez'de çalıştırılmaz; 03-sp.sql bütün sp_WM_* prosedürlerini siler.**
 - **Açık:** sayım, transfer, mal kabul prosedürleri yok (stok yazar, karar gerekiyor). 0.6.3 henüz yalnız bağlı PM66'da.
 - **Commit:** `12741e6`
+
+### 19. Canlıya kurulan prosedürler (kullanıcı onayıyla, 20:11 sonrası)
+- **Fatura:** `05-sentez-fatura.sql` yeni hali (masraf satırı birebir taşınır) canlıya kuruldu. Eski hali `dagitim/sql-yedek/sp_WM_SiparisFaturala-20261226-oncesi.sql` (git dışı) ve git geçmişinde. -1 ile "Sipariş bulunamadı"; masraflı gerçek fatura henüz kesilmedi.
+- **Sayım:** `08-sentez-sayim.sql`: `sp_WM_CountShelf`, `sp_WM_CountPost` ve yeni tablo `dbo.WM_Sayim`. **Sentez stoğu değişmez**, farkı ofis düzeltir. Beklenen = 01+03+04 aynı raf toplamı. Bilinmeyen barkod da kaydedilir. Geri alınan işlemle denendi (4201 sistem, 4000 sayılan, fark -201).
+- **Kurulmadı — transfer:** Sentez'de raftan rafa transfer örneği yok (tip 17'nin aynı depolu satırları yersiz). 03/04 siparişlerinin rafı kendi şirketinin yer toplamından geliyor; yalnız 01'de taşınırsa planlama eski rafı gösterir. Test DB'de tasarlanmalı.
+- **Kurulmadı — mal kabul:** 2026'da tek alış siparişi (Erp_OrderReceipt tip 1) girilmiş; bekleyen belge kaynağı belirsiz.
+- **Commit:** `4440be9`
