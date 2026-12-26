@@ -221,3 +221,8 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 ### 24. 0.7.0 bütün cihazlara gönderildi (21:19)
 - Kullanıcı isteğiyle `dagitim/WarehouseMobil-0.7.0.apk` (versionCode 18, imza öncekiyle aynı) FreeMDM'e (192.168.1.4:8097) yüklendi, 6 cihaza (4 PM66, 2 PM67) gönderildi.
 - Cihazlarda kurulum onayı gerekir. Önceki sürümler: 5 cihazda 0.6.1, birinde 0.6.4.
+
+### 25. Ekran görüntüleri ve sunum
+- Kullanıcı isteğiyle emülatörde (Terminal_API23, demo modu) 23 ekran görüntüsü alındı: `docs/ekran-goruntuleri/`. Ayarlar ekranında sunucu bilgisi yerine örnek değer var; yazıcı IP'leri görünüyor.
+- 13 slaytlık sunum: https://claude.ai/artifact/XfwbdvXUwqybmNUmzN2DfC (özel).
+- **Commit:** `995a7eb`
