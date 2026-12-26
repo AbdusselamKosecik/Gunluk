@@ -55,5 +55,13 @@
 - **Sonuç:** 300 adreste canlıyla farklı 80 → 0, aynı 172, boş 94 (kargo ekranından tamamlanacak). 21–26.12: 178 yeni + 122 güncellenen Shopify fişi, 0 fiyatlı kalem yok, 207 fiş indirimi satırı.
 - **Commit:** `b033b0f`. Test 1013.
 
+### 10. Filtreler ve sipariş planlama ekranı
+- **Neden:** Kullanıcı isteği: aktarılmayanlar filtresi, kargoda eksikler filtresi, planlamada sekme/tümünü seç/tümünü sil/atanan kişi/şirket-pazaryeri seçimi/kalem grupları.
+- **Pazaryeri siparişleri:** `durum=aktarilmayan` süzgeci ve sayacı. Tanım: iptal edilmemiş ve aktarım defterinde `aktarildi`/`iptal_*` olmayan sipariş (hiç denenmemiş olan dahil; iade normal yazıldığı için sayılır).
+- **Kargo:** "Bilgiler" filtresi: Eksikler, tek tek eksik türü, Eksiksiz (istemcide süzülür).
+- **Planlama:** Planla / Otomatik planla sekmeleri; Durum varsayılanı "Hepsi", "Atanan" sütunu, kişi sayaçları filtre düğmesi; şirket ve pazaryeri listesi `GET /sayaclar` → `kaynaklar`'dan; Tümünü seç (en çok 5.000), Seçilenleri sil / Tümünü sil (onaylı). Kalem grupları 1 / 2 / 3 / 4-5 / 6+ (`KalemGruplari.Aralik`), otomatik dağıtım da bunları kullanır.
+- **Kararlar:** "Sil" yalnız planı siler, sipariş silinmez. Yazma 100'erlik isteklerle (Cloudflare 100 sn sınırı). Başkasına atanmışı yeniden atarken onay.
+- **Test:** .NET 1017, web 125. **Commit:** `53a2fe7`.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
