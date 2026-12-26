@@ -42,6 +42,14 @@ Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdu
 - **Geri dönüş:** `freemdm.exe service uninstall`, sonra iki klasörü sil.
 - **Commit:** `5a93564` — Run the Windows service as LocalService instead of SYSTEM. Sürüm: v0.1.1
 
+### 5. ManageEngine MDM Plus kaldırma (192.168.1.4) — ajan KALDI
+- **Neden:** Kullanıcı istedi; kayıtlı cihaz uyarısından sonra "Hemen kaldır" (yedeksiz) seçti.
+- **Ne yapıldı:** `uems_service` durduruldu, üreticinin `setup.exe` kaldırıcısı RDP oturumunda zamanlanmış görevle çalıştırıldı
+  (WinRM'de pencere açamayıp takılıyor). Zorunlu neden alanına "No longer needed" yazıldı. Kalan klasör silindi.
+- **Sonuç:** Sunucu, veritabanı ve portları (8020, 8383) gitti. `UEMS_Agent` ajanı duruyor: kaldırmak için OTP istiyor. OTP fark
+  edilmeden `msiexec /x` denendi, hiçbir şey kaldırmadan takıldı ve durduruldu.
+- **Açık:** Ajan için OTP veya kullanıcının açık onayı; Terminal-5'teki iş profili cihazdan elle silinecek.
+
 ## Kararlar
 - İşleri yalnızca sunucu hatırlar; agent yeniden başlayınca açık işleri ister ve kurulu versionCode ile karşılaştırır.
   Böylece kendini güncellerken ölse de iş kaybolmaz.
