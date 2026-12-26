@@ -72,3 +72,11 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
   Giriş ekranı 480×800'e sığdırıldı (seçilince liste tek satır).
 - **Doğrulanmadı:** PM66'da gerçek barkod okutma (giriş parolası gerekiyor), gerçek yazıcı baskısı.
 - **Commit:** `10bd8b2` (0.4.1, versionCode 5)
+
+### 6. Gerçek yazıcı: soluk baskı, kesilen üst satır, boş etiket
+- **Durum:** İlk gerçek baskıda (.34) üst satır kesildi, yazı soluktu, ardından boş etiket çıktı.
+- **Yazıcı ayarları (iki cihaz, `^XA^HH^XZ` ve SGD getvar ile okundu):** koyuluk 12,5/30, hız 4,8 ips, gap/notch, mod REWIND, üst kayma 0, etiket boyu 1330 / 1317. Kalıcı ayar değiştirilmedi.
+- **Ne yapıldı:** `SlipRenderer`: `^MD8^PR3` (koyuluk ~20,5, yavaş), çizim 1296 → 1200 nokta, üstte 84 nokta pay, daha kalın yazı, barkod yüksekliği 100–190 arası uyarlanır,
+  ürün satırı "kod - renk - adet" (el yazısı örnek: "1204 - Siyah - 2"), en fazla 7 satır.
+- **Doğrulama:** .34'e 2 test etiketi; metraj sayacı her baskıda +1 etiket / +17 cm → boş etiket yok. Boş etiketin nedeni (çizimin aralığa taşması) tahmindir. Koyuluk ve hiza gözle bakılmadı.
+- **Commit:** `ba96132` (0.4.2, versionCode 6)
