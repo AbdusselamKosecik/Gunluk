@@ -45,3 +45,19 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - Sipariş kapanınca: `Erp_Invoice` (121) + `Erp_InventoryReceipt` (121, InvoiceId) + Item (OrderReceiptItemId) + ItemVariant (OrderReceiptItemVariantId).
 - Belge no: 01 ve 03 `MOD2026…`, 04 `VME2026…`. Sayaç tablosu bulunamadı. Aralıkta 03'te COUNT−DISTINCT = 63 mükerrer belge no var.
 - **Sıradaki iş:** SentezServis'te fatura yazma ucu; toplama bitince çağrılıp ardından fiş basılacak (henüz bağlı değil).
+
+### 4. Fatura + sipariş kapatma doğrudan veritabanından
+- **Neden:** Kullanıcı kararı: SentezServis beklenmeyecek; liste, fatura ve kapatma doğrudan DB'den.
+- **Ne yapıldı:** `docs/mssql/05-sentez-fatura.sql` → `sp_WM_SiparisFaturala(@SiparisId,@KullaniciId,@KalemSayisi,@ToplamAdet)`.
+  Erp_Invoice + Erp_InventoryReceipt + Item + ItemVariant (121) tek işlemde; stok ve IsClosed Sentez tetikleyicilerinden. Tutar/indirim siparişten kopya.
+  Belge no: `Erp_Parameter` 29/93 serisi + yıl + 9 hane, yalnız tip 121'in en büyüğü + 1 (alış kayıtlarında başka şirketin serisi var).
+  Reddettikleri: başkasına atanmış, iptal, kapalı, kısmi sevk, e-fatura mükellefi, toplama sırasında değişmiş sipariş. Fatura varsa onu döner.
+- **Uygulama:** `PickActivity.finishOrder/printSlip`, `SentezRepo.invoiceOrder`, Parametreler'de "SON FİŞİ TEKRAR BAS".
+  Düzeltme: alt düğme gerçek modda okutma yerine geçmiyor; siparişler fiş no yerine RecId ile gruplanıyor (03/04 aynı no).
+- **Doğrulama (yalnız SentezCore2026Test):** geri alınan işlemde 12 sipariş + 1 indirimli (1.069,80 = 1.069,80), tekrar çağrı "VAR", iki red durumu;
+  kolonlar Ter-6 kaydıyla karşılaştırıldı. Emülatörde uçtan uca 1 fatura KALICI yazıldı: RecId 1125123, MOD2026000119999, sipariş 00314996.
+- **Commit:** `ca9c368` (0.4.0, versionCode 4)
+
+### Canlıya geçmeden
+- Prosedürü SentezCore2026'ya kurmak (onay bekliyor), `sa` yerine kısıtlı kullanıcı, gerçek yazıcıda baskı.
+- Eski terminaller aynı anda çalışırsa belge no çakışması tamamen önlenemez (onlar kilidimize uymuyor); prosedür gördüğü çakışmada geri alır.
