@@ -47,7 +47,7 @@ Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdu
 - **Ne yapıldı:** `uems_service` durduruldu, üreticinin `setup.exe` kaldırıcısı RDP oturumunda zamanlanmış görevle çalıştırıldı
   (WinRM'de pencere açamayıp takılıyor). Zorunlu neden alanına "No longer needed" yazıldı. Kalan klasör silindi.
 - **Sonuç:** Sunucu, veritabanı ve portları (8020, 8383) gitti. `UEMS_Agent` ajanı duruyor: kaldırmak için OTP istiyor. OTP fark
-  edilmeden `msiexec /x` denendi, hiçbir şey kaldırmadan takıldı ve durduruldu.
+  edilmeden `msiexec /x` denendi, takıldı; durdurulunca devam etmeye başladı, `dcagentregister -u dc` adımında kesildi ve MSI geri aldı (1603). Ajan dosyaları ve servisleri yerinde.
 - **Açık:** Ajan için OTP veya kullanıcının açık onayı; Terminal-5'teki iş profili cihazdan elle silinecek.
 
 ## Kararlar
