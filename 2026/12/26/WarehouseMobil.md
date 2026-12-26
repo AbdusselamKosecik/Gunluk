@@ -166,3 +166,10 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Dağıtım:** `dagitim/WarehouseMobil-0.6.1.apk` (versionCode 14, imzalı) FreeMDM paneline (`http://192.168.1.4:8097`) yüklendi, 6 cihaza gönderildi (4 PM66, 2 PM67); cihazda kullanıcı onayı istiyor. ManageEngine kaldırıldığı için madde 13'teki MDM bilgisi geçersiz.
 - **Commit:** `01decc7`
 - **Açık:** masraf destekli fatura prosedürü (madde 15) canlıya kurulmadı; SentezServis planlama değişikliği (`258f881`) yayınlanmadı.
+
+### 17. Barkod okutunca ekranın kapanması (0.6.2)
+- **Şikâyet:** Toplama, sayım ve depo yeri ekranlarında barkod okutunca önceki ekrana dönüyor.
+- **Neden:** PM66 okuyucusunun normal modu klavye (Scan Demo çıkışta tür 2'ye geri alıyor). Barkodun ardından iki ENTER gelirse ikincisi odaktaki geri düğmesine basıyor. Emülatörde `input text` + 2 × `keyevent 66` ile üretildi. Gerçek cihazda Depo Terminali içindeki okutma henüz izlenmedi.
+- **Düzeltme:** `ScannerBridge.onKeyEvent` karakter/ENTER/TAB tuşlarının basma ve bırakmasını tüketir; yazı alanı olmayan pencereler `showScanSafe()` ile korunur; menüde de tuşlar yutulur. Aynı barkod hem tuş hem yayın olarak gelirse 700 ms içindeki ikincisi sayılmaz.
+- **Doğrulama:** emülatörde menü + 5 modülde çift ENTER ile ekran yerinde kaldı.
+- **Commit:** `00668b2`
