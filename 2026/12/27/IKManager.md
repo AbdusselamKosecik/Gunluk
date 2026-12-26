@@ -27,12 +27,20 @@
 - **Sonuç / doğrulama:** 160 test geçti; LocalDB senaryosu geçti (sonradan yalnız JS değişti). Uygulama LocalDB'ye bağlanıp tarayıcıda denendi: arama + sıralama → iptal → bordro düzeldi; nedensiz iptal reddedildi. Canlı veritabanına yazılmadı.
 - **Commit:** `aa115a5`
 
+### 2. Canlıya yükleme (kullanıcı onayıyla)
+- **Sorun:** `10.250.1.1` ofis ağı dışından erişilemiyor. Aynı sunucuya (MODFEXSRV) Tailscale adresi `100.119.104.122` ile ulaşıldı; WinRM için TrustedHosts'ta olmadığından betik paylaşım + sc.exe yolunu kullandı.
+- **Komutlar (ofis dışından yükleme):**
+  ```powershell
+  New-PSDrive -Name IKS -PSProvider FileSystem -Root '\\100.119.104.122\c$' -Credential (Import-Clixml "$env:USERPROFILE\srv02.cred")
+  powershell -ExecutionPolicy Bypass -File deploy\guncelle.ps1 -Sunucu 100.119.104.122 -PublishYok   # paket hazırsa
+  ```
+- **Sonuç:** TAMAM. Önceki sürüm `C:\Server\_yedek\IKManager-20261227-0235`. Site 200, yeni ekran kodu yayında, göç 021 uygulandı (3 sütun), aktif 219 avansın 219'u iptal edilebilir. Canlıda deneme iptali yapılmadı.
+
 ## Kararlar
 - Avans silinmez, nedeniyle iptal edilir (iz kalsın).
 - `appsettings.Development.json` canlı veritabanına bağlı. Yerelde deneme için bağlantılar ortam değişkeniyle (`IKManager__BaglantiCumlesi` vb.) LocalDB'ye çevrildi.
 
 ## Açık kalanlar / sonraki adım
-- **Canlıya yüklenmedi**, onay bekliyor: `powershell -ExecutionPolicy Bypass -File deploy\guncelle.ps1` (göç 021 açılışta kendiliğinden uygulanır).
 - Sicil 000065'e 24.12'de iki kez 2.000 avans girilmiş (Id 137 ve 138); mükerrerse İK iptal etmeli.
 - Avans listesindeki arama sicil numarasını aramıyor, yalnız adı arıyor.
 - Yerel LocalDB'de `IKTest_UI` deneme veritabanı kaldı; silinebilir.
