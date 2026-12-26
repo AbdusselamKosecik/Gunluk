@@ -157,3 +157,12 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Uyarı (kullanıcıya söylendi):** kargo KDV'si %1,18; 24/a'ya göre %10 olmalı. Düzeltilecekse yeri KR01 kartı / SentezServis.
 - **Doğrulama:** canlı şemada SHOWPLAN ile derlendi, çalıştırılmadı. Canlıya kurulum onay bekliyor.
 - **Commit:** `5cdb3c4`
+
+### 16. 0.6.1: yazıcı seçimi, ürün kodu sırası, FreeMDM ile dağıtım
+- **İstek:** toplama listesi ürün koduna göre; yazıcılar 01=.30, 03=.32, 04=.33, 05=.34, 06=.216 (192.168.1.x); girişten sonra yazıcı seçtirip onunla devam; APK "bizim sisteme" (FreeMDM) ve tüm cihazlara.
+- **Ne yapıldı:** `SentezRepo.PICK_SQL` ORDER BY ürün kodu (sayısal), renk, beden. `ZebraPrinter.KNOWN` 5 yazıcı. `LoginActivity.enterMenu` girişten sonra kapatılamayan yazıcı seçimi açar, seçim `Prefs.printerIp`'ye yazılır, son seçilen işaretli gelir; menü başlığında "YAZICI 04" görünür.
+- **Bulgu:** .30/.32/.33 ZQ620, .34 ZQ620 Plus, hepsi 576 nokta. **.216 Zebra gibi görünmüyor:** 9100 kapalı, yalnız 80/443 açık, MAC 08-3b-c1. IP doğrulanmalı.
+- **Doğrulama:** sorgu canlıda wm_terminal ile salt okuma çalıştı; seçim emülatörde demo modunda denendi (04 → .33 kaydedildi). Yeni yazıcılara baskı ve gerçek girişten sonraki seçim denenmedi.
+- **Dağıtım:** `dagitim/WarehouseMobil-0.6.1.apk` (versionCode 14, imzalı) FreeMDM paneline (`http://192.168.1.4:8097`) yüklendi, 6 cihaza gönderildi (4 PM66, 2 PM67); cihazda kullanıcı onayı istiyor. ManageEngine kaldırıldığı için madde 13'teki MDM bilgisi geçersiz.
+- **Commit:** `01decc7`
+- **Açık:** masraf destekli fatura prosedürü (madde 15) canlıya kurulmadı; SentezServis planlama değişikliği (`258f881`) yayınlanmadı.
