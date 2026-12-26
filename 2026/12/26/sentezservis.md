@@ -140,3 +140,11 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
 - `Erp_InventoryTotal` sipariş alanlarını `Erp_OrderReceiptItem(Variant)` tetikleyicileri (`EditInventoryOrderTotal`) da yazar → tüm silmede sipariş tarafı da yeniden oynatılmalı (2.624 satırda sipariş miktarı dolu). Talep/shipment kaynakları boş.
 - Satırlar: RI 1.177.405, RIV 1.479.382, ORI 1.018.317, ORIV 1.006.926 → cursor ile 8–12 saat.
 - **Karar:** Kullanıcı (Sentez geliştiricisiyle) kendisi halledecek.
+
+### Sipariş planlama: saat varsayılanları ve raf sırası (WarehouseMobil oturumundan)
+- **İstek:** planlamada başlangıç saati 00:00, bitiş 23:59 varsayılan olsun; sıradan aktarırken raf adresine göre gitsin, 00'lar en son gelsin.
+- **Ne yapıldı:** ekranda saatler 00:00/23:59 gelir. Sunucu bitiş saatini hariç tuttuğundan 23:59 gönderilmez, bütün gün sayılır. Varsayılan sıralama "Depo yeri"; "İlk N'yi planla" ve otomatik planlama bu sırayı kullanır. Raf sırasında 00/000 gerçek raflardan sonra, yeri bulunamayanlar en sonda. Hem 00'ı hem gerçek rafı olan sipariş gerçek rafıyla sıralanır.
+- **Dosyalar:** `PlanlamaSql.cs`, `PlanlamaDeposu.cs`, `SiparisPlanlamaSayfasi.tsx` ve testleri.
+- **Doğrulama:** web 128, Core 1036 test geçti; sıralama ifadesi canlı SQL Server'da örnek değerlerle denendi (salt okuma).
+- **Açık:** sunucuya YAYINLANMADI. Raflar metin sırasıyla (10A, 1A, 2A...). Terminalin toplama listesi UD_RAF1'e göre sıralı, orada 00 hâlâ başta.
+- **Commit:** `258f881`
