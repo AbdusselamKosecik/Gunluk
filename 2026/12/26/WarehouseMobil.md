@@ -141,3 +141,12 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Doğrulama:** v1+v2 imza, APK'da sa ve imza parolası yok; emülatörde temiz kurulumda canlı kullanıcı listesi geldi.
 - **MDM:** ManageEngine MDM Plus `https://192.168.1.4:8383` (8020 yönlendirir). Uygulama havuzuna "Depo Terminali" 0.6.0 eklendi. Dağıtım YAPILMADI: kayıtlı cihaz Terminal-5 (PM67, Android 11, iş profili), 15:51'de yeni davet bekliyor; hangi cihaz olduğu sorulacak.
 - **Commit:** `3729077`
+
+### 14. Masraf (kargo) satırının faturaya taşınması — HAZIR, CANLIYA KURULMADI
+- **Neden:** Shopify siparişi #67955'te (RecId 1271523, şirket 03) masraf satırı var (ItemType 101, ExpenseId 68 = KR01, 74,90). Kurulu prosedür masraflı siparişi 51008 ile reddediyor.
+- **Bulgu:** KR01 kartında KDV oranı 1,18 (yüzde 1,18 hesaplanıyor; muhtemelen eski %18 çarpanı). Fiş toplamı 975,58; kargo KDV dahil 74,90 ise 974,70 olmalı. Kart şirket 01 ve 03'te böyle.
+- **Bulgu:** 14.12'de Ter-5'in faturaladığı 22 masraflı siparişin hiçbirinde masraf, indirimlilerde indirim faturaya geçmemiş (ör. 67090: sipariş 673,31, fatura 1259,80). Muhasebeye gösterilecek.
+- **Ne yapıldı:** `docs/mssql/05-sentez-fatura.sql`: 101 satırı ExpenseId/ExpenseAmount/ExpenseRate ile, başlık ExpensesTotal/DistributedExpensesTotal ve kalem DistributedExpense siparişten taşınıyor. Masraf KDV oranı 0/1/10/20 değilse 51013 ile duruyor.
+- **Doğrulama:** canlı şemada SHOWPLAN ile derlendi (çalıştırılmadı). Gerçek fatura denemesi YOK; masraflı kesilmiş satış faturası örneği de yok.
+- **Açık:** muhasebeden KDV oranı + KDV dahil mi; KR01 ve fiş düzeltmesi; test DB'de deneme (SentezCore2026Test kapalı); sonra canlıya kurulum onayı. #67955 atanmamış, kargo barkodu boş (takip 2791852219300, kullanıcının verdiği paket no 7666144772315).
+- **Commit:** `ee9d630`
