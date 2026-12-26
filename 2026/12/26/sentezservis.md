@@ -63,5 +63,13 @@
 - **Kararlar:** "Sil" yalnız planı siler, sipariş silinmez. Yazma 100'erlik isteklerle (Cloudflare 100 sn sınırı). Başkasına atanmışı yeniden atarken onay.
 - **Test:** .NET 1017, web 125. **Commit:** `53a2fe7`.
 
+### 11. Sipariş saati ve son kargo
+- **Neden:** Aynı gün kargoda saat önemli; planlamada saatle seçmek gerekiyor.
+- **Bulgu:** Saat zaten çekiliyor ve `ReceiptTime`'a yazılıyordu. Canlıyla ortak 2.839 siparişte (Trendyol, Hepsiburada, Shopify) dakikası dakikasına aynı. Boyner ve Pazarama UTC saklandığı hâlde çevrilmiyordu: fiş 3 saat geriydi. Boyner'in UTC olduğu gece boşluğundan çıkarıldı (canlıda Boyner fişi yok, birebir karşılaştırma yapılamadı).
+- **Ne yapıldı:** `UtcSaklayanPazaryerleri`'ne Boyner ve Pazarama eklendi; içerik özetine `|tr-saati` eklendi ki sonraki aktarımda bu fişler yenilensin. Planlamaya başlangıç/bitiş saati, "Tarih / saat" ve "Son kargo" sütunları geldi. Trendyol `agreedDeliveryDate` → `pazaryeri_siparisleri.kargo_son_zamani` (göç 030, 20.12'den itibaren dolduruldu), süzgeç bugün / yarın / gecikmiş (`PlanlamaTerminleri`).
+- **Not:** Trendyol verisinde 00:00–14:58 siparişleri aynı gün, sonrası ertesi iş günü çıkmalı. "Son kargo" yalnız Trendyol'da var ve çekilmiş duruma dayanır.
+- **Kurulum:** scratchpad'deki `kur.sh <yeni> <eski>` (yayinla.ps1 → robocopy → durdur, değişeni taşı, başlat).
+- **Test:** .NET 1025, web 126. **Commit:** `8c32668`.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
