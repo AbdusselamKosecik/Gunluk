@@ -124,3 +124,11 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 
 ### Açık
 - `sa` ile canlı bağlantı; kısıtlı SQL kullanıcısı gerekli. PM66'da barkod okuma ve gerçek girişle uçtan uca akış denenmedi. "Güntav" yazımı teyit bekliyor.
+
+### 12. Kısıtlı SQL kullanıcısı ve giriş ekranı
+- **Kısıtlı kullanıcı (kullanıcı onayıyla, canlıda):** `wm_terminal` (`docs/mssql/06-kisitli-kullanici.sql`). Yalnız gereken tablolarda SELECT + `sp_WM_SiparisFaturala` EXECUTE; INSERT/UPDATE yok.
+  Parola yalnız `local.properties` içinde (git dışı): `wm.db.user/pass`; `sa` bilgisi `wm.admin.*` altına taşındı, APK'ya girmiyor. Disk giderse: `ALTER LOGIN wm_terminal WITH PASSWORD` ile yenile, `local.properties`'i güncelle, APK'yı yeniden derle.
+  Doğrulama: izinler HAS_PERMS_BY_NAME ile, prosedür -1 siparişle ("Sipariş bulunamadı"); tetikleyici/Edit* zinciri dbo sahipli, dinamik SQL yok. Gerçek siparişte bu kullanıcıyla fatura henüz kesilmedi.
+- **Giriş ekranı (istek: "personel seçmek ızdırap"):** son giren hazır seçili (DEĞİŞTİR ile başkası), liste iki sütun ve yalnız Dep-/Ter- kodları, "TÜM PERSONEL" düğmesi. PM66'da ekran görüntüsüyle kontrol edildi.
+- **İade adresi:** "Güntav" yazımı kullanıcı tarafından onaylandı.
+- **Commit:** `fa80ef5` (0.5.5, versionCode 12), PM66'da kurulu; cihazdaki kayıtlı `sa` bilgisi silindi.
