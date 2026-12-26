@@ -53,6 +53,15 @@ Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdu
   `WOW6432Node\ManageEngine` anahtarları silindi. Diğer servisler çalışıyor, yeniden başlatma yapılmadı.
 - **Açık:** Terminal-5'teki iş profili cihazdan elle silinecek.
 
+### 6. PM67 (Android 11): "Session relinquished" — agent 0.1.1
+- **Neden:** Depo Terminali 0.6.0 PM66'ya (Android 6) kuruldu, PM67'de iki kez `INSTALL_FAILED_INTERNAL_ERROR: Session relinquished`
+  ile düştü. Mesaj oturumun iki kez onaylandığını gösteriyor; emülatörde üretilemedi, tetikleyen kesin bilinmiyor.
+- **Ne yapıldı:** Android 7–11'de Device Owner yoksa oturum yerine Android'in yükleme ekranı (`ApkProvider`, content://).
+  Diğer sürümlerde aynı hata gelirse o ekrana düşer.
+- **Doğrulama:** Android 11 emülatör: kurulum, vazgeç, çift dokunuş, güncelleme; 4.4: kurulum. PM67'de henüz denenmedi.
+- **Canlı:** 0.1.1 agent panele yüklendi. PM67'de tarayıcıdan `/agent.apk` ile elle güncellenmeli.
+- **Commit:** `ceb6c07`, sürüm v0.1.2
+
 ## Kararlar
 - İşleri yalnızca sunucu hatırlar; agent yeniden başlayınca açık işleri ister ve kurulu versionCode ile karşılaştırır.
   Böylece kendini güncellerken ölse de iş kaybolmaz.
