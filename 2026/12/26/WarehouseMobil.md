@@ -94,3 +94,9 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Doğrulama:** zxing ile 3 fiş okundu; 5/20/60 ölü nokta simülasyonunda 20/20 okundu. .32'ye 1 gerçek test: +1 etiket ama 41 cm besleme (beklenen 17). Hemen ardından yazıcı "kapak açık" bildirdi; nedeni kapak/kâğıt işlemi olabilir, .32'de boş etiket sorunu DOĞRULANMADI. Ölçüm için 2 test etiketi daha kuyruğa gönderildi.
 - **Karar:** Başlıktaki tüm firma bilgileri (pierrecardinlingerie satırları dahil) kalır.
 - **Commit:** `46a2253` (0.5.1, versionCode 8), PM66'ya kuruldu.
+
+### 9. 01 şirketi örneği, 01/03 başlığı
+- **Ne yapıldı:** `SlipRepo` 01 ve 03 başlığını `Erp_Company`'den tam okur: telefon, faks, posta kodu/ilçe/il, vergi dairesi (`Meta_TaxOffice`), VKN, Mersis, sicil; boş alan satırı basılmaz. 04 sabit metin kaldı.
+- **Doğrulama:** test DB'den 01 faturası MOD2026000002054 (RecId 1061905, 5 kalem) ve 03 faturası MOD2026000119999 çizildi, barkodlar zxing ile okundu. 01 fişi .32'ye basıldı: baski 1 ([613198, 4074229, 10338356], '+12.5', '1317') (öncesi: once ([613197, 4074222, 10338339], '+12.5', '1317').
+- **Eksik veri:** Sentez'de 01'in Mersis no'su ve üç şirketin faksı boş.
+- **Commit:** `0293ded` (0.5.2, versionCode 9)
