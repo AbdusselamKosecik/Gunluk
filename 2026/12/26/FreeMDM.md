@@ -29,6 +29,19 @@ Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdu
   ```
 - **Commit:** `9bace77` — FreeMDM: self-hosted APK distribution for Android 4.4 - 14. Sürüm: v0.1.0
 
+### 4. Canlı kurulum (192.168.1.4, MDSMHYPERV)
+- **Neden:** Kullanıcı istedi. Makine aynı zamanda etki alanı denetleyicisi; servis SYSTEM yerine `LocalService` ile çalışacak
+  şekilde değiştirildi (v0.1.1).
+- **Ne yapıldı:** WinRM + `hyperv04.cred`. `C:\Program Files\FreeMDM\freemdm.exe`, port **8097** (8080 dolu), veri
+  `C:\ProgramData\FreeMDM`, servis adı `FreeMDM` (otomatik başlar). Agent APK'sı panele yüklendi. nginx'e dokunulmadı.
+- **Komutlar:**
+  ```powershell
+  freemdm.exe service install --port 8097 --public-url http://192.168.1.4:8097
+  ```
+- **Doğrulama:** Ağdan panel 200, `/agent.apk` özeti aynı, servis yeniden başlatıldı, diğer servisler çalışıyor.
+- **Geri dönüş:** `freemdm.exe service uninstall`, sonra iki klasörü sil.
+- **Commit:** `5a93564` — Run the Windows service as LocalService instead of SYSTEM. Sürüm: v0.1.1
+
 ## Kararlar
 - İşleri yalnızca sunucu hatırlar; agent yeniden başlayınca açık işleri ister ve kurulu versionCode ile karşılaştırır.
   Böylece kendini güncellerken ölse de iş kaybolmaz.
@@ -38,7 +51,7 @@ Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdu
   güncellenemez; yedeklenmeli.
 
 ## Açık kalanlar / sonraki adım
-- Windows servis kurulumu denenmedi (yönetici yetkisi gerekiyor).
 - Sıfırlanmış cihazda QR ile Device Owner kurulumu (Android 7+) denenmedi.
 - Gerçek el terminalinde deneme.
 - İmza anahtarının yedeği.
+- 192.168.1.4: ilk panel şifresi değiştirilmeli; `C:\ProgramData\FreeMDM` yedek planına alınmalı.
