@@ -201,3 +201,9 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Doğrulama:** 9 durum canlıda salt okuma ile denendi. Ekran cihazda henüz denenmedi.
 - **Açık:** kuyruğu GÖNDER hâlâ çalışmaz; `sp_WM_TransferPost` yok, test DB bekliyor.
 - **Commit:** `2b3c462`
+
+### 22. İlk gerçek faturalar kontrol edildi
+- 20:32–20:35, Dep-2, şirket 04, Trendyol: VME2026000330162–330166 (5 fatura, tek kalem/tek adet). Önceki son numara Ter-1'in 330161'i.
+- Salt okuma ile sipariş–fatura–irsaliye karşılaştırması: tutar, KDV, cari, depo, varyant, çıkış rafı farkı 0; siparişler kapandı; tek fatura, tekil numara; stok ve raf toplamı düştü.
+- Eski terminalden fark: `UD_ReceiptClosedTypeMobile`/`UD_ReceiptClosedListMobile` irsaliyede boş; `UD_KargoTakipNumarası` bizde dolu.
+- Masraflı ve indirimli/çok kalemli gerçek fatura henüz kesilmedi.
