@@ -101,6 +101,12 @@
 - **Commit:** `eb7042d`
 - `sp_WM_SiparisFaturala` masraf düzeltmesi mobil tarafta; biz dokunmuyoruz.
 
+### 15. E-ticaret sunumu
+- **İstek:** Yapılan e-ticaret işleri için sunum dosyası.
+- **Ne yapıldı:** 12 slayt, konuşmacı notlu: https://claude.ai/artifact/SGQdPUDPEgvcgUCYfwfefY (özel; PowerPoint/PDF için Share > Export). Akış, Aralık hacmi, dört ekran görüntüsü, Shopify tutarı, kurallar, indirimsiz irsaliyeler, canlıya geçiş, bekleyen konular.
+- **Rakamlar (canlı, salt okuma, 21:20):** 1-26 Aralık 26.353 sipariş (Trendyol 23.991, Shopify 2.113, Boyner 147, Hepsiburada 101, Pazarama 1); yazılan 343 fiş; barkod eksiğiyle atlanan 380 siparişin 5'i Sentez'de hiç yok (Shopify/03 4, Trendyol/04 1).
+- **Karar:** Görüntülerde müşteri adı, adres, telefon, sipariş ve takip no maskelendi. Kodda değişiklik yok.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
 - (26.12, md. 12) Test hedefiyle ilgili maddeler geçersiz. Eski entegrasyonun durduğu teyit edilecek; ilk canlı aktarım küçük bir aralıkla denenecek; canlıda depo yeri (raf) tanımlı değil.
