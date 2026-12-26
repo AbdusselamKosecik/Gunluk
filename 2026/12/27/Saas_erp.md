@@ -24,3 +24,28 @@
 - **UX ortamı:** `wt/rs-ux`, yerel dal `rs-ux` (`ed5e75eba` + `5a49b1ca1`, uç `b9fe699af`); birleştirilmez, push edilmedi. `parity/ux/start.sh` boş PostgreSQL ve Redis konteyneri açar, şemayı Rust sunucusuna kurdurur, karşılaştırma verisini ve test hesaplarını yükler; `devam` yalnız sunucuyu açar; `stop.sh` hepsini siler. `target` → `C:\vuo-derleme\rs-ux`.
 - **Kararlar:** webhooks ve workflows verisi yüklenmez (dışarı istek çıkarırdı), dış servis adresleri 127.0.0.1:9. İstek sınırı (dakikada 100, giriş 10) yalnız bu dalda kaldırıldı.
 - **Doğrulama:** altı hesapla API girişi; başsız Chrome'da müdür, üye, izleyici ile altı sayfa.
+
+### Platform kayıt uçları: inceleme bulgularının düzeltilmesi (`rs-f`, 02:42, yeniden incelemeyi ve birleştirilmeyi bekliyor)
+- **Neden:** Kiracı, abonelik, bildirim, mesajlaşma, iş akışı ve rapor kayıt uçlarının (`303dceb5e`) güvenlik incelemesi "dur", veritabanı incelemesi koşullu onay verdi. Bulguların çoğu .NET'te de var; .NET düzeltilmedi, `sorunlar/tenants.md`'ye dosya:satır ile yazıldı.
+- **Ne yapıldı** (`src/backend-rs/src/routes/tenants/commands/`):
+  1. Davet: adres küçük harfle saklanır ve aranır. Üyelik kapatılınca, kişi çıkarılınca ya da başka yoldan katılınca bekleyen davetleri aynı işlemde düşer (`roster::withdraw_invitations`). Kapatılmış üyelik davetle açılmaz (409). Kabulde `roster::lock`, askı denetimi ve "gönderen o rolü hâlâ verebiliyor mu" denetimi vardır.
+  2. Askı: tek ölçü `gates::suspension`: etkin üyesi kalmamış ya da `public.tenants.IsSuspended` işaretli firma. İşareti yazmak yerine bu seçildi, çünkü `public.tenants` satırı olmayan firma var, .NET'in önceden askıya aldıkları da kapsanıyor ve geri dönüşte iz kalmıyor. API anahtarı, cihaz (MQTT) ve davet kabulü bunu sorar.
+  3. Yönetici başka yöneticinin rolüne, modül, ekran ve işlem yetkisine, üyesi olduğu gruba dokunamaz (`roster::manages`).
+  4. Yasaklı yöneticinin açtığı, davet ettiği ya da yükselttiği kişiye yasakları da yazılır (`access::inherit`). `lacks` yasağın iki yazılışını da sayar (modül kapalı ya da işlem yasak). Yasaklı yönetici, yasaksız üyenin parolasını belirleyemez.
+  5. Hesabı olan kişi doğrudan eklenmez, davet edilir (409 `tenant.member.account_exists`).
+  6. `Invite` bekleyen daveti kilit altında arar. 7. Mesaj gönderme önce sohbet satırını `FOR KEY SHARE` ile tutar, sonra üyeliği okur.
+  8. `docs/runbooks/rust-gecis.md` geri dönüş tablosu: bekleyen davetler yeniden gönderilir, askıdaki firmanın anahtarı .NET'te çalışır.
+  - Kendi taramamdan: rapor formunda çok büyük ölçü 500 yerine 400, tabloda 1900 öncesi tarih bütün dosyayı düşürmez.
+- **Karşılaştırma araçları:** `suite.behind` yarışın tek bir sırasını zorlar (kilit tutulur, istek gelir, değişiklik kesinleşir). `reset()` artık `vuo_session_cut` tablosunu da siler; izlenmediği için bir dakika içindeki ikinci koşuda sahte 401 çıkıyordu. `canli.mjs` sabit süre yerine olayı bekler; "ileti yağmuru" senaryosu kendi `stop()` çağrısını sunucunun kapatması sanıyordu.
+- **Sonuç / doğrulama:** clippy temiz, 356 test geçti. Tam koşu 25.103/25.104: geçiş 58/58 ve 13/13, okuma 14.061/14.062, kayıt 10.743/10.743, canlı 199/199, giriş 10/10, 10/10, 9/9. Tek fark `hrm/shifts?filter=startTime=08:00`: Rust 500, "pool timed out"; aynı dakikalarda düz COMMIT 4,4 sn sürmüştü. `hrm` ayrıca üç kez koştu, 162/162, yinelenmedi; kök neden kanıtlanmadı, bilgisayar duraklaması sanılıyor. 25 Aralık'taki ilk tam koşu yarıda durduruldu: test oturumu 15 dakikada doluyordu, 4 saate çıkarıldı.
+- **Komutlar:**
+  ```bash
+  cd X:/GitHub/vuo-app/wt/rs-f/src/backend-rs
+  export PARITY_SLOT=7 PARITY_DOTNET=X:/GitHub/vuo-app/wt/rust/src/backend/VuoApp.Api/bin/Release/net10.0
+  bash parity/heavy.sh cargo test -j 6 --no-fail-fast
+  bash parity/run.sh
+  ```
+- **Karar bekleyenler:** ayrılan yöneticinin oluşturduğu API anahtarı çalışmayı sürdürür; süper yönetici var olan hesabı doğrudan üye yapabilir (ikisi de `sorunlar/tenants.md`, **KARAR**).
+- **Commit:** `2253e711c`, `abce2a5d4`, `41b3dd2cf`, `cd951c1ec`, `4076cbe97`, birleştirme `030207ed2`
+- **Birleştirme notu (`rs-a`, `7f32f00f8`):** orada `send_to_tenant` başka tür döndürür; `usage.rs:91` şu olmalı: `notify_tenant(work, "usage_limit_exceeded", &data).await`.
+- **Şema:** `apply_own` eksik numaraları sıraya bakmadan uygular (birim testi; gerçek veritabanında 13 varken 9 silinip açılışta geri geldi). `rs-k`nin 15. adımı da aynı listeden geçer.
