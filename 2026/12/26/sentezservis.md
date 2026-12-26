@@ -71,5 +71,18 @@
 - **Kurulum:** scratchpad'deki `kur.sh <yeni> <eski>` (yayinla.ps1 → robocopy → durdur, değişeni taşı, başlat).
 - **Test:** .NET 1025, web 126. **Commit:** `8c32668`; düzeltme `4f3c135` (Trendyol fişinde `ECMOrderNo` paket numarasıdır, son kargo sipariş numarasıyla eşlenince hiç sonuç gelmiyordu). `a916c58`: 23:59:59.999 ertesi güne yuvarlanıyordu, saniyeye kırpıldı (göç 031 eskileri düzeltir); "yarın" süzgeci "sonraki günler" oldu (cumartesi yarın = pazar, işler pazartesiye kalıyor).
 
+### 12. Test kopyası bırakıldı, hedef canlı Sentez
+- **Neden:** Kullanıcı "Sentez testi komple iptal" dedi; `SentezCore2026Test` SQL'de OFFLINE yapılmıştı, aktarım/planlama/kargo hedefsiz kalmıştı.
+- **Kararlar (kullanıcı):** hedef canlı `SentezCore2026`; eski entegrasyonu kullanıcı durduruyor, onun fişlerine dokunulmaz; fiş karşılaştırmadaki kalem ekleme de canlıya açık.
+- **Ne yapıldı:**
+  - Sunucu ve yerel `appsettings.json`: `EntegrasyonBaglantiCumlesi` ve `Baglantilar:FisAktarim` → `Database=SentezCore2026`. Eski ayar sunucuda `eski-a916c58/appsettings.json.onceki`.
+  - Göç 032: test kopyasına ait 3.050 fiş izi ve 3.498 cari `yedek_20261226_*` tablolarına alınıp silindi (kimlikler canlıda başka kayıtlara denk gelirdi); `disaridan` kolonu.
+  - `SentezdeOlanlarAdimi`: aktarımın kapatılamayan ilk adımı; fişi canlıda olan sipariş işaretlenir, cari açılmaz, fiş değişmez. Defterde başka veritabanının kimliği varsa iş durur.
+  - Boyner: eski entegrasyon paket no'yu `SpecialCode`'a yazmış (ECMOrderNo NULL); ikisine de bakılır. Yoksa 12 sipariş ikinci kez yazılırdı.
+  - Bozulan paket (`Unpackaged`) ve iptal siparişe fiş/cari açılmaz.
+- **Doğrulama:** .NET 1031, web 126 test geçti. Canlıda salt okuma: 25–26.12'den yazılacak 85 sipariş, Boyner 0. Uçlar: hedef canlı, planlama 0 açık sipariş (canlıda hepsi kapalı), kargo 22 eksik, PTT açık. Canlıya aktarım çalıştırılmadı.
+- **Commit:** `678fea2`, `5fa5188` (14:11'de kuruldu).
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
+- (26.12, md. 12) Test hedefiyle ilgili maddeler geçersiz. Eski entegrasyonun durduğu teyit edilecek; ilk canlı aktarım küçük bir aralıkla denenecek; canlıda depo yeri (raf) tanımlı değil.
