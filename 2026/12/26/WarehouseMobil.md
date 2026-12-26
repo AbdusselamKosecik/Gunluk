@@ -61,3 +61,14 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 ### Canlıya geçmeden
 - Prosedürü SentezCore2026'ya kurmak (onay bekliyor), `sa` yerine kısıtlı kullanıcı, gerçek yazıcıda baskı.
 - Eski terminaller aynı anda çalışırsa belge no çakışması tamamen önlenemez (onlar kilidimize uymuyor); prosedür gördüğü çakışmada geri alır.
+
+### 5. Canlıya prosedür + PM66 kurulumu
+- **Onay:** kullanıcı ("onay verdim sen çalıştır, apk kur bağlı cihaza").
+- **Canlı:** `SentezCore2026`'ya yalnız `sp_WM_SiparisFaturala` kuruldu (13:22). Öncesinde kolonlar ve tetikleyiciler testle aynı çıktı.
+  Olmayan siparişle çağrıldı → "Sipariş bulunamadı"; canlıda hiçbir sipariş faturalanmadı. Geri alma: `DROP PROCEDURE dbo.sp_WM_SiparisFaturala`.
+  Canlıda o an kimseye planlanmış açık sipariş yoktu.
+- **Cihaz:** Point Mobile PM66 (adb 39916cf1, Android 6.0.1, 480×800). 0.4.1 debug APK kuruldu; **test DB**'ye bağlı, demo kapalı, yazıcı 192.168.1.34 (ping var).
+- **Ne yapıldı:** `scan/PointMobileScanner.kt` (device.sdk.ScanManager reflection; okuma ekranında sonuç türü EVENT, çıkışta eski değer; yayın `device.scanner.EVENT`).
+  Giriş ekranı 480×800'e sığdırıldı (seçilince liste tek satır).
+- **Doğrulanmadı:** PM66'da gerçek barkod okutma (giriş parolası gerekiyor), gerçek yazıcı baskısı.
+- **Commit:** `10bd8b2` (0.4.1, versionCode 5)
