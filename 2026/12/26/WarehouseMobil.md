@@ -173,3 +173,12 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Düzeltme:** `ScannerBridge.onKeyEvent` karakter/ENTER/TAB tuşlarının basma ve bırakmasını tüketir; yazı alanı olmayan pencereler `showScanSafe()` ile korunur; menüde de tuşlar yutulur. Aynı barkod hem tuş hem yayın olarak gelirse 700 ms içindeki ikincisi sayılmaz.
 - **Doğrulama:** emülatörde menü + 5 modülde çift ENTER ile ekran yerinde kaldı.
 - **Commit:** `00668b2`
+
+### 18. Okuyucu barkodu uygulamaya vermiyordu (0.6.3) ve eksik prosedürler
+- **Kök neden:** `device.sdk` paylaşılan kütüphanesi manifestte bildirilmediği için ScanManager sınıfı yüklenmiyor, okuyucu EVENT moduna geçmiyordu (PM66 kaydında RESULT_COPYPASTE).
+- **Düzeltme:** `<uses-library android:name="device.sdk" android:required="false"/>`; ayrıca yapıştır tuşu gelirse barkod panodan okunur.
+- **Doğrulama:** gerçek PM66'da mod 2 → 3, ekrandan çıkınca geri 2. Fiziksel okutma kullanıcıdan bekleniyor.
+- **Prosedürler:** canlıda yalnız SiparisFaturala vardı. `docs/mssql/07-sentez-sorgu.sql` ile `sp_WM_StockQuery` ve `sp_WM_WarehouseList` (salt okuma) canlıya kuruldu, wm_terminal'e EXECUTE verildi; 8699170180364 → 4201 (01: 4250, 03: -2, 04: -47).
+  **00–04 SQL dosyaları örnek şemadır, Sentez'de çalıştırılmaz; 03-sp.sql bütün sp_WM_* prosedürlerini siler.**
+- **Açık:** sayım, transfer, mal kabul prosedürleri yok (stok yazar, karar gerekiyor). 0.6.3 henüz yalnız bağlı PM66'da.
+- **Commit:** `12741e6`
