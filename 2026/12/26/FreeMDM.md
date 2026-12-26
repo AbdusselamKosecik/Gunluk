@@ -1,0 +1,44 @@
+# FreeMDM — 2026-12-26
+
+## Bağlam
+Sıfırdan public proje: Play Store'suz Android cihazlara (4.4–14) kendi sunucumuzdan APK dağıtımı.
+Repo: https://github.com/AbdusselamKosecik/FreeMDM (MIT). Yerel: `X:\GitHub\Abdusselam\FreeMDM`.
+
+## Yapılanlar
+
+### 1. Sunucu (`server/`, Rust)
+- **Neden:** HFS + `version.json` yerine sürüm geçmişi, cihaz takibi ve "cihaza gönder" gerekiyordu.
+- **Ne yapıldı:** axum + rusqlite (bundled) + gömülü web paneli, tek exe. APK'nın paket adı, sürümü ve imzası
+  `apk-info` ile okunur. Farklı anahtarla imzalı, imzasız veya bölünmüş APK reddedilir.
+  `freemdm service install|uninstall`, `set-password`, `healthcheck` komutları; Dockerfile + compose.
+- **API:** `/api/admin/*` (çerez + `X-FreeMDM` başlığı), `/api/device/*` (cihaz anahtarı), `/enroll`, `/agent.apk`.
+- **Doğrulama:** `cargo test` 8/8; Docker imajı çalıştırıldı (healthcheck, giriş, temiz kapanış).
+
+### 2. Agent (`agent/`, Java, minSdk 19, targetSdk 34, 64 KB)
+- **Ne yapıldı:** QR (kamera, ZXing 3.3.3) veya barkod okuyucuyla kayıt, long-poll servis, kaldığı yerden devam eden
+  indirme + SHA-256, PackageInstaller (4.4'te ACTION_VIEW), Device Owner ile sessiz kurulum, kendini güncelleme.
+- **Doğrulama (emülatör):** 4.4.2, 6.0 (Device Owner) ve 14'te kayıt, kurulum, güncelleme, agent güncellemesi.
+  Ayrıca 14'te reddetme/tekrar deneme ve kameradan QR, 4.4'te barkod girişi, 6.0'da yeniden başlatma sonrası kurulum.
+
+### 3. Yayın
+- **Komutlar:**
+  ```bash
+  cd server && cargo test && cargo build --release
+  cd agent && ./gradlew assembleRelease lintRelease   # FREEMDM_KEYSTORE_PROPERTIES gerekli
+  gh release create v0.1.0 dist/freemdm.exe dist/freemdm-agent.apk dist/SHA256SUMS.txt
+  ```
+- **Commit:** `9bace77` — FreeMDM: self-hosted APK distribution for Android 4.4 - 14. Sürüm: v0.1.0
+
+## Kararlar
+- İşleri yalnızca sunucu hatırlar; agent yeniden başlayınca açık işleri ister ve kurulu versionCode ile karşılaştırır.
+  Böylece kendini güncellerken ölse de iş kaybolmaz.
+- QR'ın içeriği `http://sunucu/enroll?t=...`: kamera indirme sayfasını açar, agent aynı kodla kayıt olur.
+- Yeni sürüm kendiliğinden dağılmaz, sadece "Cihaza gönder" ile gider.
+- İmza anahtarı repoda DEĞİL: `C:\Users\abdus\.freemdm\` (jks + keystore.properties). Kaybolursa kurulu agent'lar
+  güncellenemez; yedeklenmeli.
+
+## Açık kalanlar / sonraki adım
+- Windows servis kurulumu denenmedi (yönetici yetkisi gerekiyor).
+- Sıfırlanmış cihazda QR ile Device Owner kurulumu (Android 7+) denenmedi.
+- Gerçek el terminalinde deneme.
+- İmza anahtarının yedeği.
