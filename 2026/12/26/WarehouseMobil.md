@@ -91,6 +91,6 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Neden:** Kullanıcı: başlık bilgileri ve yazı boyu aynen kalsın; adres ve barkod küçülsün, kalemler dörtte bir küçülsün; .32'de barkod altındaki yazı barkoda giriyor.
 - **Sebep:** .32'de kayıtlı `LEFT POSITION +23` yalnız yazıcının çizdiği barkodu kaydırıyordu, resim (^GFA) kaymıyordu.
 - **Ne yapıldı:** `print/Code128.kt` ile barkod resmin içine çizilir (yazıcı ayarı değiştirilmedi). Çubuk 4→3 nokta, yükseklik 200→160; adres 24→19, alıcı 27→22, kalem 28→21 (en fazla 10 satır).
-- **Doğrulama:** zxing ile 3 fiş okundu; 5/20/60 ölü nokta simülasyonunda 20/20 okundu. .32'ye 1 gerçek test: +1 etiket, boş yok.
+- **Doğrulama:** zxing ile 3 fiş okundu; 5/20/60 ölü nokta simülasyonunda 20/20 okundu. .32'ye 1 gerçek test: +1 etiket ama 41 cm besleme (beklenen 17). Hemen ardından yazıcı "kapak açık" bildirdi; nedeni kapak/kâğıt işlemi olabilir, .32'de boş etiket sorunu DOĞRULANMADI. Ölçüm için 2 test etiketi daha kuyruğa gönderildi.
 - **Karar:** Başlıktaki tüm firma bilgileri (pierrecardinlingerie satırları dahil) kalır.
 - **Commit:** `46a2253` (0.5.1, versionCode 8), PM66'ya kuruldu.
