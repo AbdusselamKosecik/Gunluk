@@ -83,6 +83,17 @@
 - **Doğrulama:** .NET 1031, web 126 test geçti. Canlıda salt okuma: 25–26.12'den yazılacak 85 sipariş, Boyner 0. Uçlar: hedef canlı, planlama 0 açık sipariş (canlıda hepsi kapalı), kargo 22 eksik, PTT açık. Canlıya aktarım çalıştırılmadı.
 - **Commit:** `678fea2`, `5fa5188` (14:11'de kuruldu).
 
+### 13. Shopify kargo bedeli fişe masraf satırı olarak yazılıyor
+- **Neden:** Kullanıcı #67955 fişinde kargonun eksik olduğunu gördü (sipariş 974,70, fiş 899,80) ve elle örnek masraf girdi. 23.09'daki "kargo fişe yazılmaz" kararı değişti.
+- **Kural:** `ItemType = 101`, kart şirketin `KR01` satış masrafı (`Erp_Expense`, `ExpenseType = 2`), oran karttan (%1,18). Bedel KDV dâhil: 74,90 = 74,02648745 + 0,87351255. Net, kalemlere `ItemTotal` oranında dağılır (`DistributedExpense`, `NetItemTotal`, `NetUnitPrice`). 1250335 fişinin rakamları birim testinde.
+- **Dosyalar:** `SiparisAktarimi/KargoMasrafi.cs` (yeni), `Toplamlar.cs`, `SentezSiparisYazici.cs`, `PazaryeriSiparisHazirlaJob.cs` (özete kargo), `ShopifySaglayici.cs` (`discounted_price`), `PlanlamaSql.cs` (101 satırı ürün sayılmaz), testler, docs.
+- **Canlı veri:** 04 şirketine (CompanyId 7) `KR01` kartı eklendi (RecId 70). 01 ve 03'te vardı; 02 "Sil" ve boş 2027 şirketlerine eklenmedi.
+- **Geriye dönük:** JOB-136849 (03, Shopify, 26.12, cari adımları kapalı): 25 fiş güncellendi, yeni fiş 0. Yedek: `SentezServices.dbo.yedek_20261226_kargo_fis/_kalem/_varyant`. Eski entegrasyonun kargolu fişleri irsaliyeli, dokunulmadı.
+- **İptal kontrolü:** Pazaryerinde iptal/bozulmuş olup Sentez'de açık kalan fiş 0 (son sipariş çekimi 18:02).
+- **Doğrulama:** 31/31 Shopify fişinde genel toplam = ödenen; .NET 1034/1034. Kurulum 18:50, `/api/surum` = e242a13.
+- **Commit:** `e242a13`
+- **Açık:** `sp_WM_SiparisFaturala` 101 satırlı siparişi 51008 ile reddediyor ve masrafı faturaya 0 yazıyor. Fiş güncellemesi kalemleri silip yazdığı için planlanmış siparişin `UD_RAF1` değeri kaybolur. KR01 KDV oranı (%1,18) muhasebeye sorulmalı.
+
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
 - (26.12, md. 12) Test hedefiyle ilgili maddeler geçersiz. Eski entegrasyonun durduğu teyit edilecek; ilk canlı aktarım küçük bir aralıkla denenecek; canlıda depo yeri (raf) tanımlı değil.
