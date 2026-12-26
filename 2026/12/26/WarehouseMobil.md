@@ -207,3 +207,13 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - Salt okuma ile sipariş–fatura–irsaliye karşılaştırması: tutar, KDV, cari, depo, varyant, çıkış rafı farkı 0; siparişler kapandı; tek fatura, tekil numara; stok ve raf toplamı düştü.
 - Eski terminalden fark: `UD_ReceiptClosedTypeMobile`/`UD_ReceiptClosedListMobile` irsaliyede boş; `UD_KargoTakipNumarası` bizde dolu.
 - Masraflı ve indirimli/çok kalemli gerçek fatura henüz kesilmedi.
+
+### 23. Toptan toplama (0.7.0)
+- **İstek:** 01'in açık siparişinden seçip ürün veya koli barkodu okutmak; 120 satış irsaliyesi kesilecek.
+- **Bulgu:** Temmuzdan beri terminalden toplanan toptan siparişlere irsaliye kesilmiş, faturayı sonra Muh-1 kesmiş. Koli barkodu = `Erp_InventoryBarcode.InventoryAssortmentId` → `Erp_InventoryAssortmentItem`; 542 koliden 94'ünün içeriği dolu.
+- **Ne yapıldı:** `docs/mssql/10-sentez-toptan.sql` (canlıya kuruldu): `sp_WM_ToptanListe / Satir / Barkod / Irsaliye`, tablo `WM_Toptan` (IstekId ile çift irsaliye önlenir). Ekran `WholesaleActivity`, kurallar `WholesaleEngine`. Yarım toplama cihazda saklanır.
+- **Kararlar:** Sipariş satır kimliği yazılır, siparişi Sentez tetikleyicisi kapatır (kullanıcı). Eksik toplanan sipariş açık kalır, çıktı basılmaz (öneri; kullanıcı itiraz etmedi). Tutar/KDV/iskonto sipariş satırından adet oranında. Çıkış yeri: 01'de en çok stoklu raf, yoksa 00. Masraf satırı varsa kesilmez. Koli sığmazsa hiç sayılmaz.
+- **Doğrulama:** 4 birim testi; emülatörde demo veriyle uçtan uca; liste/satır/barkod canlıda `wm_terminal` ile okundu; irsaliye prosedürü yalnız derlendi (SHOWPLAN) ve hata yolu denendi. **Gerçek irsaliye henüz kesilmedi.**
+- **Not:** Eski terminalin 00005944 irsaliyesinde GrandTotal iskontosuz (30.885,19); satırlara göre 25.165,71 olmalı.
+- **Paket:** `dagitim/WarehouseMobil-0.7.0.apk`; PM66 bağlı olmadığı için cihaza kurulmadı.
+- **Commit:** `5c85839`
