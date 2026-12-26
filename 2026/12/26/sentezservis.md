@@ -116,3 +116,9 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
 ## Açık kalanlar
 - `dbo.zz_DepoYeriVaryant/Urun/Bos` yardımcı tabloları duruyor; Sentez'de kontrol sonrası silinebilir.
 - Kalem düzeyi `Erp_InventoryTotal` tutarsızlığı (özellikle 04 Tokat −4.114) ayrıca incelenebilir.
+
+### 3. Toplamların yeniden kurulması — kullanıcı kendisi yapacak
+- **İnceleme:** Insert tetikleyicilerinde toplam çağrıları: kalem `EditInventoryTotal`(varyant NULL) + `EditServiceTotal` + `EditBoxTotal`; varyant `EditInventoryTotal`. `EditInventoryTotal` → `EditInventoryTotalD` iki kez (tarihsiz + yer toplamı, tarihli).
+- `Erp_InventoryTotal` sipariş alanlarını `Erp_OrderReceiptItem(Variant)` tetikleyicileri (`EditInventoryOrderTotal`) da yazar → tüm silmede sipariş tarafı da yeniden oynatılmalı (2.624 satırda sipariş miktarı dolu). Talep/shipment kaynakları boş.
+- Satırlar: RI 1.177.405, RIV 1.479.382, ORI 1.018.317, ORIV 1.006.926 → cursor ile 8–12 saat.
+- **Karar:** Kullanıcı (Sentez geliştiricisiyle) kendisi halledecek.
