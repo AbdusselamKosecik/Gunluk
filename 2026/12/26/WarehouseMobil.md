@@ -80,3 +80,9 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
   ürün satırı "kod - renk - adet" (el yazısı örnek: "1204 - Siyah - 2"), en fazla 7 satır.
 - **Doğrulama:** .34'e 2 test etiketi; metraj sayacı her baskıda +1 etiket / +17 cm → boş etiket yok. Boş etiketin nedeni (çizimin aralığa taşması) tahmindir. Koyuluk ve hiza gözle bakılmadı.
 - **Commit:** `ba96132` (0.4.2, versionCode 6)
+
+### 7. Yatay fiş, dönük barkod
+- **Neden:** Bazı yazıcıların kafasında ölü noktalar var; dik barkodda bir çubuk tamamen silinip barkod okunmuyor. 90° dönükte her çubuk yalnız bir yerden kesilir.
+- **Ne yapıldı:** `SlipRenderer` baştan: 1200×576 yatay çizim, 90° döndürülüp basılır, barkod `^BCR`. Sol sütun gönderen/alıcı/belge, sağ sütun barkod/ürünler. Adres hiç kesilmez, yer kalmazsa gönderen satırları azalır.
+- **Doğrulama:** Sahte yazıcıda test, 12 kalemli ve en uzun adresli fatura; .34 ve .32'ye birer gerçek test etiketi (çıktı: baski 1 ([226159, 1511151, 3838323], '+12.5', '1330') baski 1 ([613194, 4074189, 10338254], '+12.5', '1317') ). Barkodun okunduğu elle denenmedi.
+- **Commit:** `d52d693` (0.5.0, versionCode 7), PM66'ya kuruldu.
