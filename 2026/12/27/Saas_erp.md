@@ -18,3 +18,9 @@
 - **Sonuç / doğrulama:** typecheck ve lint temiz, vitest 4294 / 4294 (559 dosya). Tarayıcıda bakılmadı.
 - **Commit:** `4b4655ad4`, `e713a824d`, `adf44d0c5`
 - **Açık kalan:** ekran denetimi; misafir listesindeki Sil düğmesinin iki sunucuda da ucu yok; `server: "rust"` rs-i'den gelmeden kilitler görünmez.
+
+### Web (rs-w): TCMB/ECB yetkisi ve UX denetim ortamı
+- **Kur çekme:** Rust'ta `finance:approve` ister; fiş, banka fişi ve makbuz ekranlarındaki TCMB düğmesi de. .NET izin istemediğinden orada açık. Elle girildiği için atlanan dövizler (`keptManual`) sonuç iletisinde yazar. Commit `6cd18291a`; typecheck, lint temiz, vitest 4295 / 4295.
+- **UX ortamı:** `wt/rs-ux`, yerel dal `rs-ux` (`ed5e75eba` + `5a49b1ca1`, uç `b9fe699af`); birleştirilmez, push edilmedi. `parity/ux/start.sh` boş PostgreSQL ve Redis konteyneri açar, şemayı Rust sunucusuna kurdurur, karşılaştırma verisini ve test hesaplarını yükler; `devam` yalnız sunucuyu açar; `stop.sh` hepsini siler. `target` → `C:\vuo-derleme\rs-ux`.
+- **Kararlar:** webhooks ve workflows verisi yüklenmez (dışarı istek çıkarırdı), dış servis adresleri 127.0.0.1:9. İstek sınırı (dakikada 100, giriş 10) yalnız bu dalda kaldırıldı.
+- **Doğrulama:** altı hesapla API girişi; başsız Chrome'da müdür, üye, izleyici ile altı sayfa.
