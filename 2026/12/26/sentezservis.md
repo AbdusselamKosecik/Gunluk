@@ -146,5 +146,5 @@ SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01
 - **Ne yapıldı:** ekranda saatler 00:00/23:59 gelir. Sunucu bitiş saatini hariç tuttuğundan 23:59 gönderilmez, bütün gün sayılır. Varsayılan sıralama "Depo yeri"; "İlk N'yi planla" ve otomatik planlama bu sırayı kullanır. Raf sırasında 00/000 gerçek raflardan sonra, yeri bulunamayanlar en sonda. Hem 00'ı hem gerçek rafı olan sipariş gerçek rafıyla sıralanır.
 - **Dosyalar:** `PlanlamaSql.cs`, `PlanlamaDeposu.cs`, `SiparisPlanlamaSayfasi.tsx` ve testleri.
 - **Doğrulama:** web 128, Core 1036 test geçti; sıralama ifadesi canlı SQL Server'da örnek değerlerle denendi (salt okuma).
-- **Açık:** sunucuya YAYINLANMADI. Raflar metin sırasıyla (10A, 1A, 2A...). Terminalin toplama listesi UD_RAF1'e göre sıralı, orada 00 hâlâ başta.
+- **Açık:** sunucuya 19:32'de kuruldu (`/api/surum` = 258f881; .NET 1036, web 128 geçti). Raflar metin sırasıyla (10A, 1A, 2A...). Terminalin toplama listesi UD_RAF1'e göre sıralı, orada 00 hâlâ başta.
 - **Commit:** `258f881`
