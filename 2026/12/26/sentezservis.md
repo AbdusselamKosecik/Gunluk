@@ -69,7 +69,7 @@
 - **Ne yapıldı:** `UtcSaklayanPazaryerleri`'ne Boyner ve Pazarama eklendi; içerik özetine `|tr-saati` eklendi ki sonraki aktarımda bu fişler yenilensin. Planlamaya başlangıç/bitiş saati, "Tarih / saat" ve "Son kargo" sütunları geldi. Trendyol `agreedDeliveryDate` → `pazaryeri_siparisleri.kargo_son_zamani` (göç 030, 20.12'den itibaren dolduruldu), süzgeç bugün / yarın / gecikmiş (`PlanlamaTerminleri`).
 - **Not:** Trendyol verisinde 00:00–14:58 siparişleri aynı gün, sonrası ertesi iş günü çıkmalı. "Son kargo" yalnız Trendyol'da var ve çekilmiş duruma dayanır.
 - **Kurulum:** scratchpad'deki `kur.sh <yeni> <eski>` (yayinla.ps1 → robocopy → durdur, değişeni taşı, başlat).
-- **Test:** .NET 1025, web 126. **Commit:** `8c32668`.
+- **Test:** .NET 1025, web 126. **Commit:** `8c32668`; düzeltme `4f3c135` (Trendyol fişinde `ECMOrderNo` paket numarasıdır, son kargo sipariş numarasıyla eşlenince hiç sonuç gelmiyordu).
 
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
