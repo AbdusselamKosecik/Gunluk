@@ -86,3 +86,25 @@
 ## Açık kalanlar
 - `ahmet` hesabının Sentez kodu; `Sentez` hesabının zayıf parolası.
 - (26.12, md. 12) Test hedefiyle ilgili maddeler geçersiz. Eski entegrasyonun durduğu teyit edilecek; ilk canlı aktarım küçük bir aralıkla denenecek; canlıda depo yeri (raf) tanımlı değil.
+# sentezservis — 2026-12-26
+
+## Bağlam
+SentezCore2026'ya geçiş (test'ten). Kullanıcı yedek aldı. Hedef: şirket 01/03/04 '0' depolarında depo yeri takibini açmak.
+
+## Yapılanlar
+
+### 1. Depo yeri geçişi (RAF1 → Erp_WarehouseLocation → fiş satırları)
+- **Kararlar (kullanıcı):** yalnız '0' depo (Erp_Warehouse 1 / 32 / 45 = şirket 2 / 5 / 7); yalnız `Erp_InventoryBarcode.UD_RAF1`; her şirket kendi barkodundaki rafı kendi yer kaydıyla; tüm geçmiş fişler; raf yok/eşleşmiyor → '00' Boş depo yeri; test'te deneme ve doğrulama istenmedi; mesai dışı canlıda.
+- **Bulgular:** `Erp_WarehouseLocation` boştu. Fiş satırı update tetikleyicileri `EditInventoryTotal -1/+1` ile yer bazlı stok toplamını kendisi taşır → tetikleyiciler açık bırakıldı; satır başı cursor yüzünden ~143 satır/sn (2,43 milyon satır ≈ 4,5–5 saat).
+- **Tuzak:** pyodbc'de tetikleyici sonuç kümeleri okunmadan commit edilince UPDATE yarıda kalıp geri alınıyordu (rowcount hep 1, yazılan 0). Çözüm: `SET NOCOUNT ON; ...; SELECT @@ROWCOUNT` + tüm `nextset()` okunur.
+- **Ne yapıldı:** `sql/depo-yeri/01_depo_yerleri_ve_esleme.sql` → 4.893 yer (3 '00' dahil), 9.679 varyant eşlemesi (`dbo.zz_DepoYeriVaryant`), varyantsız ürün rafı 0 (`zz_DepoYeriUrun`), `zz_DepoYeriBos`. `calistir.py guncelle 5000` → önce Variant In/Out, sonra Item In/Out (kalem: varyantları tek yerdeyse o, değilse 00). Yalnız NULL'ları doldurur, yeniden başlatılabilir.
+- **Komutlar:**
+  ```bash
+  python sql/depo-yeri/calistir.py src/SentezServis.Host/appsettings.json esleme
+  python sql/depo-yeri/calistir.py src/SentezServis.Host/appsettings.json guncelle 5000
+  ```
+- **Commit:** `b193429` — Depo yeri gecisi
+
+## Açık kalanlar
+- Güncelleme arka planda sürüyor (14:13 başladı).
+- Bitince: `Erp_Warehouse.FollowUpWarehouseLocation = 1` (1, 32, 45); `zz_DepoYeri*` tabloları silinebilir.
