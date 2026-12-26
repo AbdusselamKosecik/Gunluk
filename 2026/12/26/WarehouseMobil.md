@@ -86,3 +86,11 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Ne yapıldı:** `SlipRenderer` baştan: 1200×576 yatay çizim, 90° döndürülüp basılır, barkod `^BCR`. Sol sütun gönderen/alıcı/belge, sağ sütun barkod/ürünler. Adres hiç kesilmez, yer kalmazsa gönderen satırları azalır.
 - **Doğrulama:** Sahte yazıcıda test, 12 kalemli ve en uzun adresli fatura; .34 ve .32'ye birer gerçek test etiketi (çıktı: baski 1 ([226159, 1511151, 3838323], '+12.5', '1330') baski 1 ([613194, 4074189, 10338254], '+12.5', '1317') ). Barkodun okunduğu elle denenmedi.
 - **Commit:** `d52d693` (0.5.0, versionCode 7), PM66'ya kuruldu.
+
+### 8. Fiş boyutları ve .32'de üst üste binme
+- **Neden:** Kullanıcı: başlık bilgileri ve yazı boyu aynen kalsın; adres ve barkod küçülsün, kalemler dörtte bir küçülsün; .32'de barkod altındaki yazı barkoda giriyor.
+- **Sebep:** .32'de kayıtlı `LEFT POSITION +23` yalnız yazıcının çizdiği barkodu kaydırıyordu, resim (^GFA) kaymıyordu.
+- **Ne yapıldı:** `print/Code128.kt` ile barkod resmin içine çizilir (yazıcı ayarı değiştirilmedi). Çubuk 4→3 nokta, yükseklik 200→160; adres 24→19, alıcı 27→22, kalem 28→21 (en fazla 10 satır).
+- **Doğrulama:** zxing ile 3 fiş okundu; 5/20/60 ölü nokta simülasyonunda 20/20 okundu. .32'ye 1 gerçek test: +1 etiket, boş yok.
+- **Karar:** Başlıktaki tüm firma bilgileri (pierrecardinlingerie satırları dahil) kalır.
+- **Commit:** `46a2253` (0.5.1, versionCode 8), PM66'ya kuruldu.
