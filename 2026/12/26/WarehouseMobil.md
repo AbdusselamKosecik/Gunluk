@@ -150,3 +150,10 @@ Zebra'ya etiket bas. İlk ikisi yapıldı; fatura ve etiket karar bekliyor.
 - **Doğrulama:** canlı şemada SHOWPLAN ile derlendi (çalıştırılmadı). Gerçek fatura denemesi YOK; masraflı kesilmiş satış faturası örneği de yok.
 - **Açık:** muhasebeden KDV oranı + KDV dahil mi; KR01 ve fiş düzeltmesi; test DB'de deneme (SentezCore2026Test kapalı); sonra canlıya kurulum onayı. #67955 atanmamış, kargo barkodu boş (takip 2791852219300, kullanıcının verdiği paket no 7666144772315).
 - **Commit:** `ee9d630`
+
+### 15. Masraf birebir taşınır (kullanıcı kararı)
+- **Karar:** "Sentez ne yaptıysa onu yap, ne eksik ne fazla." Masraf siparişteki tutar ve KDV oranıyla (%1,18 dahil) aynen faturaya geçer; madde 14'teki 51013 KDV kontrolü kaldırıldı. KDV'yi %10'a yeniden ayırma denemesi yazıldı, commit edilmeden geri alındı.
+- **Bulgu:** 18:52'de 25 açık Shopify siparişinin satırları yeniden yazılmış, masraf 74,03 + 0,87 = 74,90 (büyük ihtimalle SentezServis `e242a13`). #67955 toplamı 974,70; elle girilen satır ezildi. Terminal tarafından canlıya sipariş yazılmadı.
+- **Uyarı (kullanıcıya söylendi):** kargo KDV'si %1,18; 24/a'ya göre %10 olmalı. Düzeltilecekse yeri KR01 kartı / SentezServis.
+- **Doğrulama:** canlı şemada SHOWPLAN ile derlendi, çalıştırılmadı. Canlıya kurulum onay bekliyor.
+- **Commit:** `5cdb3c4`
