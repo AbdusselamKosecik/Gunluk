@@ -62,3 +62,13 @@
 - **Sonuç / doğrulama:** tür denetimi ve lint temiz, vitest 4346/4346 (565 dosya). Yeni derleme yerel yığına karşı Playwright ile denendi (yığın değiştirilmedi).
 - **Komut:** `npx vitest run --testTimeout=30000` (makine yüklüyken 5 sn sınırı sahte kırmızı veriyor)
 - **Ek:** AMI/ARI formunda sunucu seçimi de `RecordPicker` ile (`88c9bafd0`); UX yığını `stop.sh` ile kapatıldı, `rs-g` → `rust-backend` birleşince `wt/rs-ux` yeniden kurulacak.
+
+### Üretim takip kayıtları (rs-b)
+- **Neden:** .NET → Rust taşımasının atölye dilimi; demet senaryosu yazılmış ama koşulmamıştı.
+- **Ne yapıldı:** 26 kayıt ucu (okutma 6, iş hareketi 3, kimyasal yeniden dene 1, kumaş kontrolü 2, kesim 3, demet 3, parça işçiliği 5, konfeksiyon emri 3). `rust-backend` birleştirildi (şema 008 ve 013 yan yana). `parity/run.sh` artık her bölümün sunucu kaydını `parity/.out-rust-N.log` olarak tutar.
+- **Dosyalar:** `src/backend-rs/src/routes/production/commands/floor/`, `apparel_orders.rs`, `parity/writes/shop_floor/`, `sorunlar/production.md`.
+- **Komut:** `FLOOR=bundles bash parity/case.sh yazma shop_floor`
+- **Sonuç:** demet 53/53; testler 359/359; clippy hatasız, 28 uyarı (hepsi rs-h'nin henüz çağrılmayan `commands/orders` işlevleri). Tam koşu: okuma 14059/14060, kayıt 13445/13456, canlı 176/177. Farklı çıkan kayıt grupları boş makinede yeniden: 4061/4061.
+- **Tek seferlik 500'ler:** kayıtta `pool timed out while waiting for an open connection`; makine yüklüyken bağlantı havuzu 5 saniyede zaman aşımına uğruyor.
+- **Commit:** `193515a0c`. Güvenlik ve veritabanı incelemesi bekliyor; `rust-backend`'e birleşmedi.
+
