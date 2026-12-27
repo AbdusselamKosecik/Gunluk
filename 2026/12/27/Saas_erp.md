@@ -72,3 +72,24 @@
 - **Tek seferlik 500'ler:** kayıtta `pool timed out while waiting for an open connection`; makine yüklüyken bağlantı havuzu 5 saniyede zaman aşımına uğruyor.
 - **Commit:** `193515a0c`. Güvenlik ve veritabanı incelemesi bekliyor; `rust-backend`'e birleşmedi.
 
+
+### Kullanıcı isteğiyle durduruldu (05:07) — DEVAM TABLOSU
+Ajanlar, derlemeler ve `vuo-parity*` konteynerleri kapalı (konteynerler durduruldu, silinmedi). Commit'lerin hepsi uzakta; commit edilmemiş iş `yedek/rs-{e,f,h,i,k}-disk` dallarında. **`rust-backend` bugün ilerlemedi: `6a56b5080`.** Doğrulanmış uç sayısı birleşmeye kadar 1.277 / 1.674 kalır.
+
+Üç paket halinde birleşecek; her paket için bir tam karşılaştırma:
+
+| Paket / dal | Son commit | Nerede kaldı | Devamında |
+|---|---|---|---|
+| **1** `rs-g` stok + üretim tanımları + fatura (`rs-k` `560993026` içinde) | `bab4d9f60` | Stok güvenlik PASS, fatura güvenlik PASS; ilgili gruplar yeşil. Tam koşu **yarıda kesildi, sonucu yok** | Tam koşu; yeşilse `rust-backend`'i ileri sar |
+| **2** `rs-a` ödeme + ek + e-fatura (`rs-c` ve `rs-g` içinde) | `5b5094122` | Güvenlik PASS, dba koşulları kapandı; birleşme **derlenmedi** | Clippy, test, gruplar, tam koşu |
+| **3** `rs-b` atölye | `6f554cdac` | Güvenlik (7 madde) ve dba (3 madde) koşulları gönderildi, bitmedi | Maddeleri kapat; `rs-h` ve `rs-j`'yi al (`consumption.rs` kalır, `chemicals.rs` silinir, `number_receipts` çağrılır); tek tam koşu |
+| **3** `rs-h` üretim emirleri | `8791a7f6b` + 15 dosya | dba PASS; güvenlik: iç tamir örme/iplik yoluyla stok üretiyor (A), `Revise` (B), taslak partisi (C) + 4 dba notu yazılıyordu | Bitir, yarım kalan 14 kayıt grubu + canlı |
+| **3** `rs-j` dokuma | `7c1c5a088` | Stok grupları yeşil; ilk dilimin bütününde 2 fark | Farklar, sonra güvenlik + dba incelemesi |
+| `rs-f` firma/abonelik | `47ed01583` + birleştirme yarıda (6 dosya) | BLOCK kalktı; koşullar yazıldı; test havuzunun bekleme süresi uzatılıyordu | Birleştirmeyi bitir, tam koşu, kısa yeniden bakış |
+| `rs-k` saha tahsilatı + SEPA | `c26366a2d` + birleştirme yarıda (66 dosya) | `rs-g` alınıyordu; inceleme koşulları sürüyor; SEPA **oluşturma** ucu eksik olabilir | Birleştir, koşullar, hiçbir dalda olmayan uçların listesi |
+| `rs-e` santral canlı olay | `bf55dd74c` + 2 dosya | `rs-g` alındı; dolu gelen kutusunda jeton süresi denetimi yazıldı, derlenmedi | Derle, gruplar, tam koşu, inceleme |
+| `rs-i` kurulum | `4520b3dc2` + 3 dosya | Güvenlik **BLOCK** (ProgramData klasörü, yedek izinleri); düzeltmeler yazıldı | Bitir, yeniden inceleme; temiz Windows denemesi |
+| `rs-w` web | `88c9bafd0` | Bitti, 4348/4348; UX koşulları kapandı | Paket 1 girince `wt/rs-ux`'i yeniden kur, UX yeniden baksın; `rs-b`'nin anahtar/kod istekleri |
+
+- **Tek seferlik 500'ler:** kaydı saklananların hepsi `pool timed out`; makine yüklüyken veritabanı saniyelerce duruyor. Aynı anda az koşu çalıştır.
+- **Kullanıcı kararı bekleyen .NET açıkları:** 1 TL tahsilat 100.000 TL faturayı kapatıyor; puantaj ucu izin sormuyor; askıdaki firmanın API anahtarı çalışıyor; bağsız alacak dekontu limiti açıyor; SEPA alıcı IBAN'ı denetlenmiyor; üretim fişi/tamir/bölme ile stok bozulabiliyor (`sorunlar/`).
