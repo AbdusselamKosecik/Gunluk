@@ -61,3 +61,4 @@
 - **Ders:** ortak tablo `onEdit` yoksa çift tıkı düzenleme sayıyordu; birim testi geçti, tarayıcı yakaladı.
 - **Sonuç / doğrulama:** tür denetimi ve lint temiz, vitest 4346/4346 (565 dosya). Yeni derleme yerel yığına karşı Playwright ile denendi (yığın değiştirilmedi).
 - **Komut:** `npx vitest run --testTimeout=30000` (makine yüklüyken 5 sn sınırı sahte kırmızı veriyor)
+- **Ek:** AMI/ARI formunda sunucu seçimi de `RecordPicker` ile (`88c9bafd0`); UX yığını `stop.sh` ile kapatıldı, `rs-g` → `rust-backend` birleşince `wt/rs-ux` yeniden kurulacak.
