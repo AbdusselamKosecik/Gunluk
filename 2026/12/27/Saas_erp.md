@@ -49,3 +49,15 @@
 - **Commit:** `2253e711c`, `abce2a5d4`, `41b3dd2cf`, `cd951c1ec`, `4076cbe97`, birleştirme `030207ed2`
 - **Birleştirme notu (`rs-a`, `7f32f00f8`):** orada `send_to_tenant` başka tür döndürür; `usage.rs:91` şu olmalı: `notify_tenant(work, "usage_limit_exceeded", &data).await`.
 - **Şema:** `apply_own` eksik numaraları sıraya bakmadan uygular (birim testi; gerçek veritabanında 13 varken 9 silinip açılışta geri geldi). `rs-k`nin 15. adımı da aynı listeden geçer.
+
+### Web (`rs-w`): UX incelemesi bulguları, küçük kurlar, ayrılan kişinin anahtarları, yeni sunucu kodları
+- **Neden:** `6cd18291a` UX incelemesi koşullu geçti; ayrıca Rust sunucusu yeni ret kodları veriyor.
+- **Ne yapıldı:**
+  1. A grubu `6518498d1`: misafir, fatura, kur tanımı düğmeleri Rust iznine bağlı; misafirde Sil yok (uç hiç yok); denetim kaydında ret nedeni ve işlem adları; 4xx yanıt yinelenmez (`shouldRetry`); cari kartında kilitli kutular.
+  2. `c8088e0cf`: kur 8 ondalığa kadar (`formatExchangeRate`), ayrılan kişinin API anahtarları penceresi, davette yönetici parolası iletisi.
+  3. B grubu `8ba9a3bd5`: ortak `RecordPicker` (otel/İK), `Label` ardındaki alana kendisi bağlanır, `DialogContent` yalnız açıklama varsa `aria-describedby` verir, `AlertDialog` düğmeleri, 65 simge düğmesine ad, 390 px düzenleri. NaN nedeni: sunucu `revPAR` yazar, web `revPar` okuyordu; rezervasyon listesinde `dailyRate` yok, toplam/gece gösterilir.
+  4. `baf304143`: kur/dekont/ServerBusy metinleri 11 dilde; yoğun sunucuda GET `Retry-After` kadar bekleyip bir kez yinelenir; faturalı dekontta döviz ve kur kilitli.
+- **Karar:** Rust'a özgü kodlar `api-errors` kataloğuna değil `rsweb.json` → `ServerErrors`'a yazılır (katalog testi .NET'te olmayan kodu reddeder).
+- **Ders:** ortak tablo `onEdit` yoksa çift tıkı düzenleme sayıyordu; birim testi geçti, tarayıcı yakaladı.
+- **Sonuç / doğrulama:** tür denetimi ve lint temiz, vitest 4346/4346 (565 dosya). Yeni derleme yerel yığına karşı Playwright ile denendi (yığın değiştirilmedi).
+- **Komut:** `npx vitest run --testTimeout=30000` (makine yüklüyken 5 sn sınırı sahte kırmızı veriyor)
