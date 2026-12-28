@@ -40,7 +40,7 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Karar (kullanıcı):** 01 PTT kapsamı dışında. `PttKargoServisi.HaricSirket`; ekranda listelenmez, otomatik/elle numara alamaz. O ana kadar 01'e numara verilmemişti (83'ü de 03).
 
 ### 6. Planlamada yalnız depo kullanıcıları + yükleniyor göstergesi
-- **Karar (kullanıcı):** Yalnız kodu `Dep-` / `Ter-` olanlar listelenir ve atanabilir (`PlanlamaSql.AktifKullanici`; terminal girişiyle aynı kural). 18 kişi. Adı aynı olanların yanına kod yazılır (Dep-1 ve Dep-6 Hüseyin YILMAZ).
+- **Karar (kullanıcı):** Yalnız kodu `Dep-` olanlar listelenir ve atanabilir (`PlanlamaSql.AktifKullanici`). Önce `Ter-` de vardı, kullanıcı isteğiyle çıkarıldı. 12 kişi. Adı aynı olanların yanına kod yazılır (Dep-1 ve Dep-6 Hüseyin YILMAZ).
 - Liste yüklenirken gösterge; geç gelen eski yanıt yeni filtrenin listesini ezmez.
 - **Commit:** `4bffb68`, `1fd2265`. Test: .NET 1057, web 134.
 
