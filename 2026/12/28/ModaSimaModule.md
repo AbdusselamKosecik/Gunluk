@@ -1,0 +1,16 @@
+# ModaSimaModule — 2026-12-28
+
+## Bağlam
+Kullanıcı, yeniden hesaplanan faturaların veritabanında işaretlenmesini istedi.
+
+## Yapılanlar
+
+### 1. Faturaya "hesaplandı" işareti
+- **Neden:** `ReceiptCalculator` ucundan geçen faturalar ayırt edilemiyordu.
+- **Ne yapıldı:** `InvoiceBO` için `PostData` `Succeed` dönünce SQL ile `Erp_Invoice.UD_IsCalculated = 1` yazılır. İşaret yazılamazsa hesaplama yine başarılı döner, sebep `isaretHatasi` alanındadır.
+- **Dokunulan dosyalar:** `Controllers/ReceiptCalculatorController.cs`, `docs/sql/fatura_hesaplandi_alani.sql`
+- **Sonuç / doğrulama:** Derleme 0 hata, 26 test geçti. Canlıda denenmedi.
+- **Commit:** `61107bb`
+
+## Açık kalanlar / sonraki adım
+- VPN kapalıydı: SQL dosyası canlıda çalıştırılmadı, modül kurulmadı. Önce SQL, sonra modül.
