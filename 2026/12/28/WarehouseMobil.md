@@ -46,3 +46,7 @@
 - **Ne yapıldı:** `groupedByOrder()` sipariş sırasından sonra rafa göre dizer; sayılar sayı gibi (2A, 10A'dan önce), 00 en sonda. Siparişlerin kendi sırası değişmedi (ilk ürün kodu).
 - **Doğrulama:** `PickOrderTest` 2/2. **Paket:** `dagitim/WarehouseMobil-0.7.4.apk` (versionCode 22), FreeMDM'e yükleniyor.
 - **Commit:** `ed225c9`
+
+### 9. Barkod sipariş numarasının yanında (0.7.5)
+- İstek: sipariş numarasının yanına barkod. Ürünün okutulacak barkodu (`PickLine.barcode`) pazaryeri numarasıyla aynı satırda (`PickAdapter`, `item_pick_line.xml` `numbers`). Emülatörde görüldü.
+- Paket: `dagitim/WarehouseMobil-0.7.5.apk` (versionCode 23), FreeMDM e yükleniyor. **Commit:** `a028c38`
