@@ -19,3 +19,11 @@
 - **Test:** RecId 858058'i tekrar MOD2026000095802 yapmayı denedim, transaction içinde, sonra ROLLBACK → engellendi (hata 2601). Değer -1 olarak kaldı.
 - Geri alma: `DROP INDEX UX_Erp_Invoice_Company_DocumentNo ON dbo.Erp_Invoice`
 - Not: Sentez güncellemesi tanımadığı indexleri silerse yeniden kurulmalı.
+
+### 3. Kesilmiş faturaları hesaplatan iş (`fatura-hesapla`)
+- **Neden:** Terminalin kestiği, hesaplanmayan faturada cari hareket fişi (`CurrentAccountReceiptId`) eksik kalıyor.
+- **Ne yapıldı:** Her saat :05 ve :35'te, 26.12.2026 ve sonrasının işaretsiz satış faturaları sırayla `POST http://192.168.1.4:3132/ReceiptCalculator` ucuna gönderilir (LiveServer `C:\Api`). Her faturadan sonra işaret ve tutar veritabanından doğrulanır; tutar değişirse tur durur.
+- **Dokunulan dosyalar:** `src/SentezServis.Core/Fatura/FaturaHesaplaJob.cs`, `Program.cs`, `docs/fatura-hesapla.md`, testler
+- **Sonuç / doğrulama:** 1090 test geçti; canlıya kuruldu. Tek fatura (03 / 00334699) alan alan karşılaştırıldı: tutar aynı, cari fişi oluştu. İlk tur JOB-137835: 20 fatura, 0 hata, fatura başına ~4 sn. Kalan ~1.320 fatura zamanlanmış turlarla işlenecek.
+- **Commit:** `36d1dd9`
+
