@@ -100,5 +100,12 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **İade (kullanıcı onayı):** Shopify `refunded/` ve `voided/` iptal gibi işlenir, fişi iptal edilir, planlamadan düşer (`SiparisAktarimDeposu.GonderilmedenIadeSql`).
 - **Commit:** `6f5a6f7`. Test: .NET 1077.
 
+### 18. Sipariş izleme raporu (`/siparis-izleme`)
+- **Neden:** Kullanıcı her siparişin pazaryeri, Sentez, fatura, e-arşiv, iptal ve iade bilgisini tek satırda, ayrıca Detay düğmesiyle istedi.
+- **Ne yapıldı:** `src/SentezServis.Core/SiparisIzleme/*`, `SiparisIzlemeUclari.cs`, `SiparisIzlemeSayfasi.tsx`, `SiparisIzlemeModal.tsx`, Excel; alanların kaynağı `docs/siparis-izleme.md`. Yalnız okur.
+- **Kararlar:** İade faturası `ReceiptType=2` ve `DocumentNo` = "i" + asıl e-arşiv no ile bağlanır. Fatura saati `ReceiptTime`'dan okunur (`InsertedAt` terminal faturalarında saatsiz). Deftere işlenmemiş fiş okuma anında Sentez'de aranır; Aralık başındaki Hepsiburada fişlerinde `ECMOrderNo` iç kimliktir, sipariş numarasıyla bulunur. E-arşiv iptali Sentez'de tutulmuyor, CRS'e canlı sorulur.
+- **Commit:** `a347c8a`, `cb2b24b`, `bbe67c1`, `96710f6`
+- **Sonuç:** Canlıya kuruldu; .NET 1086, web 138 test geçti; liste, arama, detay, CRS sorgusu ve Excel canlıda denendi. CRS'te iptal edilmiş belge örneği görülmedi, iptal gösterimi gerçek kayıtla doğrulanmadı.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
