@@ -36,5 +36,8 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Commit:** `5c01806`, `a0c1f4f`. Test: .NET 1056, web 133, tsc temiz.
 - **Tuzak:** Çalışan bash betiğinin üstüne yazılmaz (kurulum betiği düzenlenirken eskisi koşuyordu; iptal edilip yeniden kuruldu). Kurulum betiği artık çalışan işin bitmesini bekliyor.
 
+### 5. PTT kargoda 01 şirketi yok
+- **Karar (kullanıcı):** 01 PTT kapsamı dışında. `PttKargoServisi.HaricSirket`; ekranda listelenmez, otomatik/elle numara alamaz. O ana kadar 01'e numara verilmemişti (83'ü de 03).
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
