@@ -40,3 +40,9 @@
 - **Doğrulama:** `PickOrderTest`; canlıda 205 bekleyen siparişte 11 çok kalemlinin 11'i eskiden bölünüyordu, yeni sırada 0.
 - **Paket:** `dagitim/WarehouseMobil-0.7.3.apk` (versionCode 21), FreeMDM'e yükleniyor.
 - **Commit:** `a8e4cab`
+
+### 8. Siparişin içi depo yerine göre (0.7.4)
+- **İstek:** önce sipariş sipariş, siparişin içi depo yerine göre.
+- **Ne yapıldı:** `groupedByOrder()` sipariş sırasından sonra rafa göre dizer; sayılar sayı gibi (2A, 10A'dan önce), 00 en sonda. Siparişlerin kendi sırası değişmedi (ilk ürün kodu).
+- **Doğrulama:** `PickOrderTest` 2/2. **Paket:** `dagitim/WarehouseMobil-0.7.4.apk` (versionCode 22), FreeMDM'e yükleniyor.
+- **Commit:** `ed225c9`
