@@ -65,5 +65,13 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Sonuç:** Önce tek sipariş (JOB-137358), sonra 18 (JOB-137360). Yeniden çekimde 19'u da `Picking` (03: 2, 04: 17).
 - **Commit:** `d43899e`, canlıda 05:10. Test: .NET 1063. Silinecek artık klasörlere `yeni-d43899e` eklendi.
 
+### 11. Hepsiburada'nın yeni siparişleri gelmiyordu (4677480966)
+- **Neden:** `packages/merchantid` (açık paketler) çok günlük aralıkta yeni paketleri sessizce atlıyor. 14 günlük otomatik çekim 26.12 akşamından beri 03 ve 04'ün yeni siparişlerini getirmedi; hata da vermedi. Tek gün sorulunca geldi: 03'te 16 (öncesinde elle çekimle 3), 04'te 15.
+- **Ne yapıldı:** `HepsiburadaSaglayici.Gunler`: bütün listeler gün gün sorulur (eski modül de öyle yapıyordu). Eksikler elle gün gün çekilip aktarıldı.
+- **Commit:** `bb1a4c0`. Test: .NET 1064.
+
+### 12. Shopify #68022 neden Sakarya geldi
+- Shopify kaydında il Sakarya, ilçe "Lütfen Seçin"; açık adreste Samsun. İlçe bulunamayınca Shopify'ın ili yazılmış. Aralık'ta bir örnek daha: #67518. **Öneri (onay bekliyor):** ilçe "Lütfen Seçin" ise ile güvenilmesin.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
