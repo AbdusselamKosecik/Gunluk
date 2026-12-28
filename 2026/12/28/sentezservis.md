@@ -44,5 +44,15 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - Liste yüklenirken gösterge; geç gelen eski yanıt yeni filtrenin listesini ezmez.
 - **Commit:** `4bffb68`, `1fd2265`. Test: .NET 1057, web 134.
 
+### 7. Boyner kargo numarası boş kalıyordu
+- **Neden:** Boyner siparişleri PTT ekranına düşüyordu. Biz `cargoTrackingNumber` (KP…) bekliyorduk; o ancak kargoya verilince geliyor. Eski `X:\Test\BoynerModule` (`BoynerTransferPM.cs`) `packageNumber`'ı hem `UD_KargoTakipNumarası`'na hem `ud_takipno`'ya yazıyor. Canlıda eski 132 fişin 132'si böyle.
+- **Ne yapıldı:** `SiparisAktarimDeposu.KargoTakipSql`, `SentezSiparisYazici.TakipKolonlari`; Boyner PTT listesinden ve numara üretiminden çıktı (`PttKargoServisi.HaricKaynak`).
+- **Açık:** Eski modül fişi yazınca Boyner'e `PUT /shipment-packages/{id}/status/Picking` da gönderiyordu; biz göndermiyoruz. Dışarıya yazma olduğu için kullanıcı onayı bekliyor. `BoynerSaglayici.DurumGonderAsync` farklı yol/yöntem (POST `orders/{paket}/status`) kullanıyor, düzeltilmeli.
+- **Commit:** `18743a7` ve sonraki. Test: .NET 1061.
+
+### 8. "Aktarılmayan" 16 bin kayıt
+- **Neden:** Canlıya 26.12 öğleden sonra geçildi; 1-14 Aralık siparişlerinin fişini eski entegrasyon yazmıştı, defterde işaretli değildi. Gerçekten Sentez'de olmayan 14 sipariş.
+- **Ne yapıldı:** 3-4 Aralık Shopify fişleri `ECMOrderNo`'da sipariş numarası taşıyor; eşleştirme ona da bakıyor. Commit `51dc3cb`.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
