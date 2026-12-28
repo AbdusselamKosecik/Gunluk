@@ -42,3 +42,7 @@ pause
 ```
 
 - **Açık kalan:** VS Code / terminal ajanı bağlantısı seçilmedi.
+
+### Global CLAUDE.md'ye yerel model eklendi
+- **Neden:** Kullanıcı istedi; her projede Claude yerel modeli bilsin.
+- **Ne yapıldı:** `C:\Users\abdus\.claude\CLAUDE.md` sonuna "3. Yerel kodlama modeli" bölümü eklendi (adres, model adı, başlatma, yalnızca istenince kullanma, tek istek sınırı). Yedek: `CLAUDE.md.bak-20261228`.
