@@ -160,3 +160,6 @@ git log --oneline bc4e322..HEAD   # 14 commit
 - **Doğrulama:** `cargo test` → 30 test geçti; `curl` ile çalışan sunucu kontrol edildi.
 - **Commit:** `af809c3` (yalnızca yerel; projenin remote'u YOK, push edilemedi).
 - **İlgili:** Yerel Qwen oturumundaki "image input is not supported" hatası, modelin kendi aldığı Chrome ekran görüntüsünden; llama.cpp'de mmproj yüklü değil.
+
+## Uzak depo
+- Özel repo açıldı ve push edildi: https://github.com/AbdusselamKosecik/uzman-adres (`main`). Önceki "remote yok" notu geçersiz.
