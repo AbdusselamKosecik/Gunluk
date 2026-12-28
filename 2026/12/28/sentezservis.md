@@ -54,5 +54,10 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Neden:** Canlıya 26.12 öğleden sonra geçildi; 1-14 Aralık siparişlerinin fişini eski entegrasyon yazmıştı, defterde işaretli değildi. Gerçekten Sentez'de olmayan 14 sipariş.
 - **Ne yapıldı:** 3-4 Aralık Shopify fişleri `ECMOrderNo`'da sipariş numarası taşıyor; eşleştirme ona da bakıyor. Commit `51dc3cb`.
 
+### 9. Kurulum ve canlı doğrulama (`f11df11`, 04:50)
+- JOB-137349 (1-14 Aralık, Sentez'e yazan adımlar kapalı): 16.321 sipariş "Sentez'de zaten vardı" işaretlendi; 1 Aralık'tan beri aktarılmayan 20 kaldı.
+- JOB-137350 (Boyner): 20 fiş güncellendi. Planlamada 12 `Dep-` kullanıcısı, PTT ekranında yalnız 03/Shopify (57).
+- Sunucuda silinmeyi bekleyen klasörler: `yeni-18743a7`, `yeni-f11df11`.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
