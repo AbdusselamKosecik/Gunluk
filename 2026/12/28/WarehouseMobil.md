@@ -22,3 +22,11 @@
 
 ### 4. Yazıcı 06 → 192.168.1.36
 - Kullanıcı yazıcıyı USB ile 36 yapacak; kamera değişikliğinden vazgeçildi. Uygulama listesinde 216 yerine 36 yazıldı, 0.7.1 paketi yeniden derlendi. **Commit:** `94dcac7`
+
+### 5. Müşteri adı, sipariş numarası, boş raf 00 (0.7.2)
+- **İstek:** toplama satırında müşteri adı ve sipariş numarası; boş depo yeri 00 gelmeli.
+- **Neden boştu:** raf kaydı hiç olmayan üründe planlama `UD_RAF1`'i NULL bırakıyor (o an tek satır: 00338589). Terminalde raf adımı geçilemiyordu.
+- **Ne yapıldı:** `PICK_SQL` boş rafı 00 getirir, cari adı ve `MarketPlaceOrderNo` eklendi (`PickAdapter`, `item_pick_line.xml`). `sp_WM_SiparisFaturala` boş rafta deponun 00 yerini kullanır (önce yalnız 000 arıyordu, o yer yok); canlıya kuruldu. Eski hali: `dagitim/sql-yedek/sp_WM_SiparisFaturala-20261228-oncesi.sql`.
+- **Doğrulama:** yeni sorgu canlıda `wm_terminal` ile 202 satır: boş raf 0, carisiz 0, numarasız 0. Emülatörde görünüm.
+- **Paket:** `dagitim/WarehouseMobil-0.7.2.apk` (versionCode 20), FreeMDM'e yükleniyor; cihazlara kullanıcı gönderecek.
+- **Commit:** `2f747db`
