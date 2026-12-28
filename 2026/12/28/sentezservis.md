@@ -59,5 +59,11 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - JOB-137350 (Boyner): 20 fiş güncellendi. Planlamada 12 `Dep-` kullanıcısı, PTT ekranında yalnız 03/Shopify (57).
 - Sunucuda silinmeyi bekleyen klasörler: `yeni-18743a7`, `yeni-f11df11`.
 
+### 10. Boyner'e "hazırlanıyor" bilgisi
+- **Karar (kullanıcı):** Fişi yazılan sipariş Boyner'de `Picking` yapılır; eski `BoynerModule` gibi. Madde 7'deki açık konu kapandı.
+- **Ne yapıldı:** `BoynerHazirlaniyorJob` (`boyner-hazirlaniyor`, `10,40 * * * *`), `BoynerSaglayici.HazirlaniyorYolu` (gövdesiz `PUT suppliers/{satici}/shipment-packages/{paket}/status/Picking`). Yalnız `Created` ve fişi yazılmış paket; ilk paketin durumu geri okunur, değişmezse ya da ret gelirse tur durur.
+- **Sonuç:** Önce tek sipariş (JOB-137358), sonra 18 (JOB-137360). Yeniden çekimde 19'u da `Picking` (03: 2, 04: 17).
+- **Commit:** `d43899e`, canlıda 05:10. Test: .NET 1063. Silinecek artık klasörlere `yeni-d43899e` eklendi.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
