@@ -13,3 +13,9 @@
   CREATE UNIQUE INDEX UX_Erp_Invoice_Company_DocumentNo ON dbo.Erp_Invoice (CompanyId, DocumentNo)
   WHERE ReceiptType IN (120,121) AND DocumentNo IS NOT NULL AND DocumentNo <> '';
   ```
+
+### 2. Unique index kuruldu
+- `UX_Erp_Invoice_Company_DocumentNo` (CompanyId, DocumentNo) WHERE ReceiptType IN (120,121) AND DocumentNo dolu. Tüm SET seçenekleri ON (NUMERIC_ROUNDABORT OFF) ile.
+- **Test:** RecId 858058'i tekrar MOD2026000095802 yapmayı denedim, transaction içinde, sonra ROLLBACK → engellendi (hata 2601). Değer -1 olarak kaldı.
+- Geri alma: `DROP INDEX UX_Erp_Invoice_Company_DocumentNo ON dbo.Erp_Invoice`
+- Not: Sentez güncellemesi tanımadığı indexleri silerse yeniden kurulmalı.
