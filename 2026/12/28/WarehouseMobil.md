@@ -33,3 +33,10 @@
 
 ### 6. Yazıcı 06 ağda
 - Kullanıcı USB ile ayarladı: ZEBRA06, ZQ620 Plus, SSID Adao, WPA PSK, sabit 192.168.1.36/24, ağ geçidi 192.168.1.1. 9100 açık, durum hatasız; deneme etiketi gönderildi. Kameraya dokunulmadı.
+
+### 7. Toplama sipariş bazlı (0.7.3)
+- **İstek:** bir siparişin tüm kalemleri bitmeden ikinciye geçilmesin.
+- **Ne yapıldı:** `groupedByOrder()` (`PickEngine.kt`), `SentezRepo.pickList` sonunda. Siparişler ilk ürün koduna, kalemler kendi içinde ürün koduna göre.
+- **Doğrulama:** `PickOrderTest`; canlıda 205 bekleyen siparişte 11 çok kalemlinin 11'i eskiden bölünüyordu, yeni sırada 0.
+- **Paket:** `dagitim/WarehouseMobil-0.7.3.apk` (versionCode 21), FreeMDM'e yükleniyor.
+- **Commit:** `a8e4cab`
