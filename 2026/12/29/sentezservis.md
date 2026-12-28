@@ -27,3 +27,9 @@
 - **Sonuç / doğrulama:** 1090 test geçti; canlıya kuruldu. Tek fatura (03 / 00334699) alan alan karşılaştırıldı: tutar aynı, cari fişi oluştu. İlk tur JOB-137835: 20 fatura, 0 hata, fatura başına ~4 sn. Kalan ~1.320 fatura zamanlanmış turlarla işlenecek.
 - **Commit:** `36d1dd9`
 
+### 4. E-arşiv gönderimi düzeltildi, onay sorgusu eklendi (kurulum bekliyor)
+- **Neden:** 28.12 faturalarının 1.253'ü "Gönderiliyor" (18) durumunda kaldı, CRS'te yok; iş yine de "1285/1285 gönderildi" yazdı. LiveServer İngilizce bölge ayarıyla `IssueTime`'ı `9:41:49 AM` yazıyordu.
+- **Ne yapıldı:** Modül: `Run` boyunca kültür tr-TR `HH:mm:ss`; durum 1/18 olan faturanın dosyası yeniden oluşturulur (UUID aynı kalır); `SendEInvoiceFromServer` ile pencere açılmaz; hata sebebi `CreateError`'da döner. Servis: 18'de kalanlar CRS tanımıyorsa yeniden gönderilir, gönderimden sonra dakikada bir en çok 5 tur durum sorgulanır, sayılar veritabanından okunur.
+- **Sonuç / doğrulama:** Servis 1096 test geçti, modül derlendi. Canlıda denenmedi; modülü ve servisi kullanıcı kuracak. "Yeni gönderim gerçekten CRS'e ulaşıyor mu" ilk tek faturayla görülmeli.
+- **Commit:** modül `bd33e67`, servis `e73d9a0`
+
