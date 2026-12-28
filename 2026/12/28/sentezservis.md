@@ -16,5 +16,25 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Doğrulama:** Terminal sorgusunun filtresiyle 7'si de listede çıktı.
 - **Bağlantı:** 100.78.229.48 üzerinden sa girişi reddedildi (18456); VPN ile 192.168.1.3 çalıştı.
 
+### 2. Otomatik çek + aktar, otomatik PTT, mikro süzgeci, Hepsiburada kimliği
+- **Neden:** Eski entegrasyon 26.12 08:44'te durdu; aktarım elle olduğu için 27.12 siparişleri Sentez'e girmemişti. Kullanıcı isteği.
+- **`pazaryeri-otomatik`** (`*/30`): son 14 günü çeker, ardından `pazaryeri-aktarim` adımlarını çalıştırır. Elle aktarımla çakışınca ikincisi bekler (`SemaphoreSlim`).
+- **`ptt-kargo-otomatik`** (`15,45`): açık, adresi tam **Shopify** siparişleri. Canlıda PTT numarası yalnız Shopify'da kullanılmıştı. Eksik alan, kısa telefon, PTT reddi, iptal/iade/kargolanmış, ödeme bekleyen, 3 saatten eski pazaryeri bilgisi atlanır; üst üste 3 hatada durur.
+- **Hepsiburada:** firma da olsa cariye `11111111111`, vergi dairesi boş (`CariUretici.KimlikYazilmaz`); belge e-arşiv. Eski carilere dokunulmadı.
+- **Planlama:** `mikro=evet|hayir` süzgeci, "Mikro" etiketi. Kontrol: Trendyol'da mikro olup Sentez'e geçmiş 301 siparişin hepsi `IsMicro=1`, KDV istisnalı.
+- **İlk tur (JOB-137321):** 138 fiş; PTT (JOB-137325) 81 numara, 35 atlandı; mükerrer fiş/numara 0.
+- **Commit:** `a784038`
+
+### 3. Trendyol çekimi en yeni siparişleri düşürüyordu
+- **Neden:** Sayfa tavanı 100×100 = 10.000; 04'te 14 günde 13.617 kayıt vardı, liste eskiden yeniye sıralı. 27.12'den hiç sipariş gelmedi.
+- **Ne yapıldı:** Çekim günlük pencerelere bölünür (`TrendyolSaglayici.SiparisAraligi`), tavan pencere başına. Commit `66c4ee3`.
+- **Karar (kullanıcı):** Otomatik turda Trendyol'un yenileri son 24 saat (dünden beri), 14 günün yalnız iptal ve iadeleri. Emniyet: gece 03:00 turu ve 12 saatten uzun aradan sonraki ilk tur 14 günü tam çeker (`PazaryeriOtomatikJob.TamCekim`). Commit `c2ec02b`.
+
+### 4. Ana ekran: sipariş akışı (`/akis`, `docs/siparis-akisi.md`)
+- **İstek:** Şelale rapor: çekilen, planlanan, okutulan, kalan; pazaryeri ve personele göre. Girişten sonra açılan sayfa oldu.
+- **Karar:** Terminal ara okutmayı Sentez'e yazmadığı için okutulan = irsaliyesi kesilmiş / kapanmış sipariş; okutan = irsaliyenin `InsertedBy`'ı; planlanan = `DeletedBy`.
+- **Commit:** `5c01806`, `a0c1f4f`. Test: .NET 1056, web 133, tsc temiz.
+- **Tuzak:** Çalışan bash betiğinin üstüne yazılmaz (kurulum betiği düzenlenirken eskisi koşuyordu; iptal edilip yeniden kuruldu). Kurulum betiği artık çalışan işin bitmesini bekliyor.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
