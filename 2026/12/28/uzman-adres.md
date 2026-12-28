@@ -154,3 +154,9 @@ cargo test          # 32/32 yeşil
 cargo run           # http://localhost:3000
 git log --oneline bc4e322..HEAD   # 14 commit
 ```
+## Admin sayfaları tarayıcıda kaynak kod olarak görünüyordu
+- **Neden:** `src/auth.rs` (2 yer) ve `src/handlers/admin.rs` (3 yer) şablonu `(StatusCode::OK, html)` ile döndürüyordu; axum `String` için `text/plain` yazar.
+- **Ne yapıldı:** Hepsi `Html(html).into_response()` oldu. Yeni test `tests/content_type_test.rs` 8 admin sayfasında `text/html` arıyor (düzeltmeden önce 8'i de kaldı).
+- **Doğrulama:** `cargo test` → 30 test geçti; `curl` ile çalışan sunucu kontrol edildi.
+- **Commit:** `af809c3` (yalnızca yerel; projenin remote'u YOK, push edilemedi).
+- **İlgili:** Yerel Qwen oturumundaki "image input is not supported" hatası, modelin kendi aldığı Chrome ekran görüntüsünden; llama.cpp'de mmproj yüklü değil.
