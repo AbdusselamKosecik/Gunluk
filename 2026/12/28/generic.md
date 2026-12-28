@@ -16,3 +16,29 @@
 ### Açık kalanlar
 - ISS'ye kayıt açmak; telefon hotspot'u ile karşılaştırma.
 - Merkezde kablolu ve Wi-Fi eşzamanlı ping testi.
+
+## Laptopta yerel kodlama modeli (llama.cpp + Qwen4-35B-A3B)
+
+- **Neden:** Kullanıcı kodlama modelini kendi PC'sinde çalıştırmak istedi. Donanım: i9-14900HX, RTX 4080 Laptop 12 GB, 64 GB RAM.
+- **Kurulum:** `C:\llama\bin` ← llama.cpp b13743 `llama-b13743-bin-win-cuda-13.5-x64.zip` + `cudart-llama-bin-win-cuda-13.5-x64.zip` (ggml-org/llama.cpp releases). Model `C:\llama\models\Qwen4-35B-A3B` ← HF `unsloth/Qwen4-35B-A3B-GGUF`, `UD-IQ4_NL` (2 parça, 30,8 GB). Hepsinin SHA-256'sı doğrulandı.
+- **Ölçüm (8.942 token istem, 500 token üretim; `C:\llama\bench.ps1`):**
+  - `--fit on`, 64K: istem 479 t/s, üretim 41,5 t/s
+  - `--moe-cache-fit`, 64K: 2.131 / 55,7
+  - `--moe-cache-fit`, 128K: 1.807 / 64,5 ← seçilen
+  - aynı + MTP (`draft-mtp`, 2): 1.572 / 61,3 → kazanç yok, kapalı
+  - GPU en fazla 70°C, VRAM ~11 GB. CPU sıcaklığı ölçülmedi.
+- **Doğrulama (`C:\llama\kodla-test.ps1`):** üretilen Python fonksiyonu 4 testten geçti; tool calling ve Türkçe cevap çalıştı.
+- **Başlatma:** `C:\llama\baslat.bat`; API `http://127.0.0.1:8180/v1`, model `qwen4-35b`. İçeriği:
+
+```bat
+@echo off
+title Qwen4 Kodlama Modeli - 127.0.0.1:8180
+rem Pencereyi kapatinca model durur, RAM ve VRAM bosalir.
+start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 180;$i++){try{if((irm http://127.0.0.1:8180/health -TimeoutSec 2).status -eq 'ok'){if(-not $env:LLAMA_NO_BROWSER){start http://127.0.0.1:8180};break}}catch{};sleep 1}"
+C:\llama\bin\llama-server.exe -m C:\llama\models\Qwen4-35B-A3B\Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf ^
+ --alias qwen4-35b --host 127.0.0.1 --port 8180 -np 1 -c 131072 -fa on --jinja --lazy-mode on --moe-cache-fit ^
+ --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+pause
+```
+
+- **Açık kalan:** VS Code / terminal ajanı bağlantısı seçilmedi.
