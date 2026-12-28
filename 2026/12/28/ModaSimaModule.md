@@ -13,4 +13,5 @@ Kullanıcı, yeniden hesaplanan faturaların veritabanında işaretlenmesini ist
 - **Commit:** `61107bb`
 
 ## Açık kalanlar / sonraki adım
-- VPN kapalıydı: SQL dosyası canlıda çalıştırılmadı, modül kurulmadı. Önce SQL, sonra modül.
+- 21:35: `UD_IsCalculated bit NULL` canlı `SentezCore2026` veritabanında açıldı ve doğrulandı.
+- Modülün yeni sürümü henüz kurulmadı; işaret gerçek faturada denenmedi.
