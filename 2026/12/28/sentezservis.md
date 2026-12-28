@@ -79,5 +79,15 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Karar (kullanıcı):** Belge no alanında paket numarası kalır (eski 259 fişte de öyle); sipariş no `MarketPlaceOrderNo` ve `CustomerOrderNo`'da.
 - 11. maddedeki düzeltme canlıda (10:39): 34 siparişin fişi yazıldı.
 
+### 14. Kapatılan siparişler raporu (`/kapatilan-siparisler`, `docs/kapatilan-siparisler.md`)
+- **İstek:** Fatura tarihine göre kim kaç sipariş / kaç adet kapattı; pazaryeri ve şirkete göre; detaylı.
+- **Ne yapıldı:** `KapatilanSiparis/*`, `KapatilanSiparisUclari`, `KapatilanSiparisSayfasi`. Kişi, pazaryeri, şirket, gün kırılımı; çapraz tablolar; sipariş detayı; 9 sayfalı Excel. Kapatan = irsaliyenin `InsertedBy`'ı.
+- **Doğrulama:** 1-27 Aralık 27.869 sipariş, 28.018 fatura, 48.436 adet; bağımsız sayımla aynı. Tuzak: ERP harf büyüklüğünü ayırıyor, `LIKE '%shopify%'` `www.Shopify.com`'u bulmaz.
+
+### 15. Oturum işin ortasında kapanıyordu
+- **Neden:** Süre girişten itibaren sabit 8 saatti, kullanım uzatmıyordu.
+- **Ne yapıldı:** 8 saat son işlemden sayılır, en çok 7 gün (`KimlikServisi.OturumUzatSql`, `AzamiOturumGunu`); çerez de 7 gün.
+- **Commit:** `407eae3`. Test: .NET 1070, web 136.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
