@@ -100,3 +100,22 @@ exit /b 1
 :run
 "%USERPROFILE%\.local\bin\claude.exe" --settings "%USERPROFILE%\.claude\local-qwen.json" %*
 ```
+
+## Yerel Qwen4'e resim desteği
+- **Neden:** Qwen, Chrome'dan ekran görüntüsü alınca `image input is not supported` (500) verip sohbeti tıkıyordu.
+- **Ne yapıldı:** HF `unsloth/Qwen4-35B-A3B-GGUF` → `mmproj-F16.gguf` (0,84 GB, SHA-256 doğrulandı) `C:\llama\models\Qwen4-35B-A3B` altına indirildi. `baslat.bat`'a `--mmproj ... --no-mmproj-offload` eklendi (VRAM dolu olduğu için resim CPU'da). Yedek: `baslat.bat.bak`.
+- **Yardımcılar:** `C:\llama\yeniden-baslat.ps1` (modeli yeniden açar), `C:\llama\resim-test.py`.
+- **Doğrulama:** 1280x800 giriş sayfası görüntüsü 14,1 sn'de doğru okundu; metin üretimi ~65 t/s (1344 token / 20,8 sn).
+- **Güncel `baslat.bat`:**
+
+```bat
+@echo off
+title Qwen4 Kodlama Modeli - 127.0.0.1:8180
+rem Pencereyi kapatinca model durur, RAM ve VRAM bosalir.
+start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 180;$i++){try{if((irm http://127.0.0.1:8180/health -TimeoutSec 2).status -eq 'ok'){if(-not $env:LLAMA_NO_BROWSER){start http://127.0.0.1:8180};break}}catch{};sleep 1}"
+C:\llama\bin\llama-server.exe -m C:\llama\models\Qwen4-35B-A3B\Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf ^
+ --alias qwen4-35b --host 127.0.0.1 --port 8180 -np 1 -c 131072 -fa on --jinja --lazy-mode on --moe-cache-fit ^
+ --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 ^
+ --mmproj C:\llama\models\Qwen4-35B-A3B\mmproj-F16.gguf --no-mmproj-offload
+pause
+```
