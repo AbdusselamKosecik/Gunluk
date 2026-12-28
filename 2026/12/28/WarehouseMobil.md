@@ -1,0 +1,21 @@
+# WarehouseMobil — 2026-12-28
+
+## Bağlam
+0.7.0 cihazlarda; Dep-8, Dep-9, Dep-10 sabahtan beri uygulamayla fatura kesiyor. 06 numaralı yazıcıdan fiş çıkmıyor.
+
+## Yapılanlar
+
+### 1. Yazıcı 06 basmıyor (192.168.1.216)
+- **Bulgu:** 216'da bir Hikvision kamera yanıt veriyor (80/443/554/8000), 9100 kapalı. 190–241 arası dolu, baktıklarımızın çoğu kamera. Yazıcı da aynı adresi kullanıyor (menüsünde 216 yazıyor). 36'ya alma denemesi kaydolmadı.
+- **Karar (kullanıcı):** kameranın adresi değiştirilecek; öneri 192.168.1.242. Kamera girişini kullanıcı yapacak, NVR'de adres de güncellenmeli. **Henüz yapılmadı.**
+- Diğer yazıcılar (30/32/33/34) sabit IP, maske 255.255.255.0, ağ geçidi 192.168.1.1. Bilgisayar bu ağa VPN ile bağlı, ARP görülmez.
+
+### 2. Fişlerim ekranı (0.7.1)
+- **İstek:** kesilen fişlerin listesi, basılmayanları yeniden yazdırma, basmazsa yazıcı değiştirme.
+- **Ne yapıldı:** `SlipListActivity` (son 3 gün, operatörün 121 faturaları; dokun veya kargo barkodu okut), `SlipPrinter`, `PrinterPicker`. Toplama'daki FİŞ BASILAMADI penceresine YAZICI DEĞİŞTİR eklendi. Basıldı bilgisi cihazda (`slips_wait`/`slips_done`); 0.7.1 öncesi ve başka cihazdan kesilenler "—".
+- **Doğrulama:** birim testleri geçti; emülatörde gerçek fiş listesi ve ulaşılamayan yazıcıyla hata yolu denendi. Yeni ekrandan gerçek yazıcıya baskı denenmedi.
+- **Paket:** `dagitim/WarehouseMobil-0.7.1.apk` (versionCode 19), henüz dağıtılmadı.
+- **Commit:** `8ddcddf`
+
+### 3. Fatura kontrolü
+- 26.12 20:36'dan beri uygulamadan 71 fatura (70 Trendyol, 1 Hepsiburada; 10'u çok ürünlü): siparişle tutar/KDV/satır farkı 0, hepsi kapalı, çift numara yok. Masraflı/indirimli örnek hâlâ yok.
