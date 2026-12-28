@@ -73,5 +73,11 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 ### 12. Shopify #68022 neden Sakarya geldi
 - Shopify kaydında il Sakarya, ilçe "Lütfen Seçin"; açık adreste Samsun. İlçe bulunamayınca Shopify'ın ili yazılmış. Aralık'ta bir örnek daha: #67518. **Öneri (onay bekliyor):** ilçe "Lütfen Seçin" ise ile güvenilmesin.
 
+### 13. Hepsiburada mükerrer fişleri kapatıldı
+- **Neden:** Hepsiburada siparişi yeniden paketleyince paket numarası değişti; fişi eski numarayla yazılıp sevk edilmiş siparişe ikinci fiş açtık (00338589 = 00338107, 00338590 = 00338110; ürün, adet, tutar aynı).
+- **Ne yapıldı:** İki fiş kullanıcı isteğiyle canlı Sentez'de kapatıldı (`IsClosed=1` başlık + kalem, `ClosedExplanation='Mükerrer: … ile sevk edildi'`; `SET QUOTED_IDENTIFIER ON` gerekiyor). `SentezdeOlanlarAdimi.YenidenPaketlenen` ikinci fişi engeller.
+- **Karar (kullanıcı):** Belge no alanında paket numarası kalır (eski 259 fişte de öyle); sipariş no `MarketPlaceOrderNo` ve `CustomerOrderNo`'da.
+- 11. maddedeki düzeltme canlıda (10:39): 34 siparişin fişi yazıldı.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
