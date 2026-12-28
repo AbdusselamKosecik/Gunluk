@@ -89,5 +89,11 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Ne yapıldı:** 8 saat son işlemden sayılır, en çok 7 gün (`KimlikServisi.OturumUzatSql`, `AzamiOturumGunu`); çerez de 7 gün.
 - **Commit:** `407eae3`. Test: .NET 1070, web 136.
 
+### 16. Faturası kesilen Shopify siparişi otomatik "gönderildi" yapılır
+- **Neden:** Her gün Sentez'in PTT ekranından elle yapılıyordu (`ShopifyCommonService.UpdateTrackingNo`).
+- **Ne yapıldı:** `ShopifyKargolandiJob` (`shopify-kargolandi`, `20,50 * * * *`): faturası kesilmiş, takip numaralı, iadesiz sipariş; `POST fulfillments.json`, takip no + `https://gonderitakip.ptt.gov.tr/`, `notify_customer=false` (eskiyle aynı). İlk siparişin durumu geri okunur; üst üste 3 hatada durur.
+- **Bulgu:** Parası iade edilmiş #67794 (fiş 00338594) bugün 13:20'de faturalanmış (fatura 00334746); kullanıcıya bildirildi.
+- **Commit:** `d223312`. Test: .NET 1076.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
