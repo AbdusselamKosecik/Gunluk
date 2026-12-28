@@ -109,3 +109,10 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
+
+### 2. Erp_Invoice (CompanyId, DocumentNo) unique index analizi (sadece okuma)
+- Mevcut unique: PK RecId, `Erp_Invoice_IX0` (CompanyId, ReceiptType, ReceiptNo). DocumentNo'da hiç index yok.
+- 725.057 fatura; 4 boş DocumentNo; 186 tekrar eden grup (~420 satır), hiçbiri iptal değil.
+- Alış (1,2,3,22): tekrarlar farklı carilerde → tedarikçi belge no, doğal. Unique olacaksa (CompanyId, CurrentAccountId, DocumentNo).
+- Satış (120,121,126): gerçek hata. Örn. şrk 03 MOD2026000095802..: 12.06 (InsertedBy 48) ve 15.06 (InsertedBy 51) iki farklı cariye aynı e-fatura no.
+- Öneri: önce tekrarlar düzeltilir, sonra filtreli unique index (ReceiptType>=100, DocumentNo dolu). Kullanıcı kararı bekleniyor.
