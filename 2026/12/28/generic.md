@@ -46,3 +46,57 @@ pause
 ### Global CLAUDE.md'ye yerel model eklendi
 - **Neden:** Kullanıcı istedi; her projede Claude yerel modeli bilsin.
 - **Ne yapıldı:** `C:\Users\abdus\.claude\CLAUDE.md` sonuna "3. Yerel kodlama modeli" bölümü eklendi (adres, model adı, başlatma, yalnızca istenince kullanma, tek istek sınırı). Yedek: `CLAUDE.md.bak-20261228`.
+
+## Claude Code'u yerel modelle çalıştırma (`claude-local`)
+
+- **Neden:** Kullanıcı yerel modeli Claude Code'da model olarak seçmek istedi.
+- **Karar:** `ANTHROPIC_BASE_URL` oturum geneli; ana `settings.json`'a yazılırsa Claude modelleri de yerel sunucuya gider. Bu yüzden ayrı profil + komut.
+- **Karşılaşılan hata:** `reasoning_effort "medium" is not supported` → genel `effortLevel: medium` ayarından. Profilde `effortLevel: high` ile çözüldü (model: low/high/xhigh).
+- **Doğrulama:** Claude Code + Qwen, hatalı `stats.py`'yi okuyup düzeltti, test geçti (50 sn). Model kapalıyken `claude-local` ile açılış da denendi.
+- **`~/.claude/local-qwen.json`:**
+
+```json
+{
+  "model": "qwen4-35b",
+  "effortLevel": "high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:8180",
+    "ANTHROPIC_AUTH_TOKEN": "local",
+    "ANTHROPIC_MODEL": "qwen4-35b",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen4-35b",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen4-35b",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen4-35b",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION": "qwen4-35b",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "Qwen4 35B (yerel)",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "llama.cpp, 127.0.0.1:8180, 128K",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "131072",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "100000",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "API_TIMEOUT_MS": "3600000"
+  }
+}
+```
+
+- **`~/.local/bin/claude-local.cmd`:**
+
+```bat
+@echo off
+rem Claude Code'u yerel Qwen4 modeliyle acar. Model kapaliysa once onu baslatir.
+curl -s -f -m 2 http://127.0.0.1:8180/health >nul 2>&1 && goto run
+echo Yerel model baslatiliyor, 40-60 saniye surer...
+set LLAMA_NO_BROWSER=1
+powershell -NoProfile -Command "Start-Process C:\llama\baslat.bat -WindowStyle Minimized"
+set /a N=0
+:wait
+ping -n 3 127.0.0.1 >nul
+curl -s -f -m 2 http://127.0.0.1:8180/health >nul 2>&1 && goto run
+set /a N+=1
+if %N% lss 60 goto wait
+echo Model acilmadi. Hata icin C:\llama\baslat.bat dosyasini elle calistir.
+exit /b 1
+:run
+"%USERPROFILE%\.local\bin\claude.exe" --settings "%USERPROFILE%\.claude\local-qwen.json" %*
+```
