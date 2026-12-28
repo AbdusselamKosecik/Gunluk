@@ -95,5 +95,10 @@ Depo personeli için el terminali (WarehouseMobil) kullanıcıları açılacakt�
 - **Bulgu:** Parası iade edilmiş #67794 (fiş 00338594) bugün 13:20'de faturalanmış (fatura 00334746); kullanıcıya bildirildi.
 - **Commit:** `d223312`. Test: .NET 1076.
 
+### 17. PTT iptali ve iade edilen Shopify siparişleri
+- **PTT:** İptal edilen siparişin PTT kaydı `barkodVeriSil` ile silinir (alanlar eski `PttCargoService.OrderCancel` ile aynı: barcode, dosyaAdi, musteriId, sifre). `ptt-kargo-otomatik` işinin sonunda çalışır; fişi kapanmış siparişe dokunmaz. İlk adaylar 5 sipariş.
+- **İade (kullanıcı onayı):** Shopify `refunded/` ve `voided/` iptal gibi işlenir, fişi iptal edilir, planlamadan düşer (`SiparisAktarimDeposu.GonderilmedenIadeSql`).
+- **Commit:** `6f5a6f7`. Test: .NET 1077.
+
 ## Açık kalanlar
 - Kullanıcılar ilk girişte 1234'ü değiştirmeli.
