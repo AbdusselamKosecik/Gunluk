@@ -30,3 +30,6 @@
 - **Doğrulama:** yeni sorgu canlıda `wm_terminal` ile 202 satır: boş raf 0, carisiz 0, numarasız 0. Emülatörde görünüm.
 - **Paket:** `dagitim/WarehouseMobil-0.7.2.apk` (versionCode 20), FreeMDM'e yükleniyor; cihazlara kullanıcı gönderecek.
 - **Commit:** `2f747db`
+
+### 6. Yazıcı 06 ağda
+- Kullanıcı USB ile ayarladı: ZEBRA06, ZQ620 Plus, SSID Adao, WPA PSK, sabit 192.168.1.36/24, ağ geçidi 192.168.1.1. 9100 açık, durum hatasız; deneme etiketi gönderildi. Kameraya dokunulmadı.
