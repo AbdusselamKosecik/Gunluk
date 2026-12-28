@@ -19,3 +19,6 @@
 
 ### 3. Fatura kontrolü
 - 26.12 20:36'dan beri uygulamadan 71 fatura (70 Trendyol, 1 Hepsiburada; 10'u çok ürünlü): siparişle tutar/KDV/satır farkı 0, hepsi kapalı, çift numara yok. Masraflı/indirimli örnek hâlâ yok.
+
+### 4. Yazıcı 06 → 192.168.1.36
+- Kullanıcı yazıcıyı USB ile 36 yapacak; kamera değişikliğinden vazgeçildi. Uygulama listesinde 216 yerine 36 yazıldı, 0.7.1 paketi yeniden derlendi. **Commit:** `94dcac7`
