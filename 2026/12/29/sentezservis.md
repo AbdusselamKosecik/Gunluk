@@ -104,3 +104,10 @@
 - **Ders:** prosedür metni `sqlcmd` çıktısından okununca "ı", "ş" bozuluyor; varbinary olarak okunmalı.
 - **Commit:** `1d84271` — `docs/sql/sp_WM_SiparisFaturala.sql`
 
+### 15. Aynı Trendyol siparişine iki fatura (11993122811)
+- **Bulgu:** VME2026000332134 (fiş 00592476, sipariş fişi 00589757) ve VME2026000332135 (00592477, 00589762), ikisi 459,21 TL ve onaylı. Trendyol 12:30'da siparişi paket no 0 ile, 13:00'te 4486567762 ile verdi; paket no anahtar olduğu için iki sipariş sayıldı. 26.12'den beri tek örnek.
+- **Ne yapıldı:** `TrendyolSaglayici.PaketiVar`: paket no 0/boş olan sipariş alınmaz.
+- **Açık:** fazla olan VME2026000332134'ün iptali kullanıcı/muhasebe kararı; dokunulmadı.
+- **E-arşiv durumu (23:20):** 28-29.12 faturalarının tamamı onaylı; yalnız elle girilmiş, hesaplanmamış 3 fatura (04, 00592297-299) bekliyor. Prosedürden kesilen 9 yeni mikro faturada muafiyet doğru geldi.
+- **Commit:** `3cdf046`
+
