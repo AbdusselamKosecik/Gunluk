@@ -96,3 +96,11 @@
 - **Doğrulama:** .NET 1.110 test geçti.
 - **Commit:** `ff05305`
 
+### 14. "Mikro FaturaM" işi kapatıldı, yaptığı iş fatura prosedürüne taşındı (canlı, kullanıcı istedi)
+- **Ne yapıldı:** `sp_WM_SiparisFaturala`: sipariş `IsTaxExempted = 1` ve KDV 0 ise fatura, irsaliye ve ürün satırlarında `IsTaxExempted = 1`, faturada `ISTISNA` / `301`. SQL Agent işi "Mikro FaturaM" `enabled = 0` (silinmedi).
+- **Doğrulama:** geri alınan işlemde bir mikro, bir normal kargolu sipariş faturalandı; normal faturada değişiklik yok.
+- **Geri alma:** eski metin `scratchpad/html/sp_WM_SiparisFaturala-yedek-20261229.sql` ya da depodaki dosyadan @Muaf satırlarını çıkarmak; iş için `sp_update_job @enabled = 1`.
+- **Dikkat:** prosedürün sahibi mobil ekip; kendi kopyalarından yeniden yüklerlerse değişiklik kaybolur. O durumda `ff05305` gönderimden önce yine tamamlar.
+- **Ders:** prosedür metni `sqlcmd` çıktısından okununca "ı", "ş" bozuluyor; varbinary olarak okunmalı.
+- **Commit:** `1d84271` — `docs/sql/sp_WM_SiparisFaturala.sql`
+
