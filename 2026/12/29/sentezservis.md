@@ -87,3 +87,12 @@
 - **Doğrulama:** .NET 1.109 test geçti. 26.12'den beri açılan `INT-` carilerde başka kötü ad yok.
 - **Commit:** `1287d1b`
 
+### 13. Mikro ihracat faturalarında KDV muafiyeti eksikti
+- **Bulgu:** yeni fatura prosedürü `sp_WM_SiparisFaturala` fatura başlığında `IsTaxExempted`'ı 0 bırakıyor (sipariş ve kalemlerde 1). Saatlik SQL Agent işi "Mikro FaturaM" 301/ISTISNA'yı yalnız `IsTaxExempted = 1` olana yazdığı için kod da boş kaldı; Sentez "KDV olmadığı için istisna kodu seçilmelidir" deyip belgeyi oluşturmadı.
+- **Yapılan (canlı):** gönderilmemiş 18 faturaya `IsTaxExempted = 1`, neden 301, tip ISTISNA. Yedek `scratchpad/html/yedek-mikro.json`.
+- **Kod:** `EArsivNumarasi.MikroSql` gönderimden önce aynı alanları doldurur. Prosedüre dokunulmadı (mobil ekibin).
+- **Açık:** 28-29.12'de gitmiş 31 mikro faturada neden 301 var, `IsTaxExempted` 0; dokunulmadı.
+- **03 sonucu:** 153 fatura gitti.
+- **Doğrulama:** .NET 1.110 test geçti.
+- **Commit:** `ff05305`
+
