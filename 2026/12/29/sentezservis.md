@@ -33,3 +33,9 @@
 - **Sonuç / doğrulama:** Servis 1096 test geçti, modül derlendi. Canlıda denenmedi; modülü ve servisi kullanıcı kuracak. "Yeni gönderim gerçekten CRS'e ulaşıyor mu" ilk tek faturayla görülmeli.
 - **Commit:** modül `bd33e67`, servis `e73d9a0`
 
+### 5. LiveServer oturum sızıntısı (modül, kurulum bekliyor)
+- **Neden:** Toplu hesaplama 523 faturadan sonra durdu; LiveServer hiçbir hesaplamaya cevap vermedi. Veritabanında LiveServer'a ait tam 600 açık bağlantı vardı: `LoginToOtherCompany` istek başına yeni, kapanmayan oturum açıyor.
+- **Ne yapıldı:** `Services/SirketOturumu.cs` — şirket başına tek oturum, istekler sırayla, hata olunca oturum yenilenir. `ReceiptCalculator` ve `EArsiv/Run` buna geçti. `EFautraController` hâlâ istek başına oturum açıyor.
+- **Sonuç / doğrulama:** Derlendi, 26 test geçti; canlıda denenmedi. Kalan 816 fatura LiveServer yeni modülle açılınca hesaplanacak.
+- **Commit:** modül `cd0bcf5`
+
