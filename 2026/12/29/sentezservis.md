@@ -39,3 +39,9 @@
 - **Sonuç / doğrulama:** Derlendi, 26 test geçti; canlıda denenmedi. Kalan 816 fatura LiveServer yeni modülle açılınca hesaplanacak.
 - **Commit:** modül `cd0bcf5`
 
+### 6. Modül kuruldu, sistem Cumartesi 12:00 sonrasıyla sınırlandı
+- **Neden:** Kullanıcı kararı: hesaplama, e-arşiv gönderimi ve durum sorgusu yalnız 26.12.2026 12:00 ve sonrasındaki faturalara baksın.
+- **Ne yapıldı:** `EArsiv:Baslangic` ayarı (varsayılan 26.12.2026 12:00, canlı appsettings'e yazmak gerekmez), `EArsivKapsami.cs`; üç iş de bunu kullanır. Modül DLL'i (`cd0bcf5`) `C:\Api`'ye kopyalandı, eskisi `ModaSimaModule.dll.yedek-20261228-2321`.
+- **Sonuç / doğrulama:** 1097 test geçti. LiveServer yeni modülle: 5 hesaplamada bağlantı 15'te sabit, fatura ~2,4 sn. Tek e-arşiv denemesi 04 / 00590988 (RecId 1362963): CRS'te yoktu, gönderildi, "Onaylandı" (7). Kapsamda gönderilmeyi bekleyen 1.280 fatura var; toplu gönderim için kullanıcı onayı bekleniyor.
+- **Commit:** `72adc00`
+
