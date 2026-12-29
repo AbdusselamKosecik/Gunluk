@@ -45,3 +45,9 @@
 - **Sonuç / doğrulama:** 1097 test geçti. LiveServer yeni modülle: 5 hesaplamada bağlantı 15'te sabit, fatura ~2,4 sn. Tek e-arşiv denemesi 04 / 00590988 (RecId 1362963): CRS'te yoktu, gönderildi, "Onaylandı" (7). Kapsamda gönderilmeyi bekleyen 1.280 fatura var; toplu gönderim için kullanıcı onayı bekleniyor.
 - **Commit:** `72adc00`
 
+### 7. Hesapla → gönder → durum sorgula zinciri canlıda çalıştı
+- **Ne yapıldı:** `earsiv-oto-gonder` işi (`docs/earsiv-oto-gonder.md`); hesaplama bitince başlar, belge gittiyse `earsiv-kontrol`'ü başlatır. LiveServer'a aynı anda tek istek gider (`LiveServerSirasi`).
+- **Sonuç / doğrulama:** 26.12 12:00 sonrası 1.339 faturanın hepsi hesaplandı, siparişle tutar farkı 0, hepsinde cari fişi var. 1.280 e-arşivden 1.252'si gitti.
+- **Gitmeyen 28 fatura:** hepsi 03 / Shopify / kargo masraflı. `KR01` masraf kartında KDV oranı 1,18 (üç şirkette de; eski %18'in çarpanı). Böyle oran KDV tanımında olmadığından Sentez dosyayı oluşturmuyor. Doğru oran muhasebe kararı; kart, 28 fatura ve açık siparişler kullanıcı onayıyla düzeltilecek.
+- **Commit:** servis `8ebc3cd` (kurulu), modül `7c4f50e` (Sentez'in ret sebebini döner; kurulmadı)
+
