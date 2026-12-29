@@ -81,3 +81,9 @@
 - **Kod:** `EArsivNumarasi` gönderimden önce boş `EInvoiceNo`'yu doldurur; 04 bu alanı kullanmadığı için dokunulmaz.
 - **Commit:** `fe160fe` (kuruldu 13:08), `3c10835`
 
+### 12. Cari adı "Ev" olamaz
+- **Neden:** Shopify kaynağı `f71ec6d` ile kapandı; kullanıcı bir daha hiç gelmemesini istedi.
+- **Ne yapıldı:** `CariUretici.AdSayilir`: "Ev", "iş", "Bireysel", "." gibi yazılar atlanır, sıradaki ada (müşteri, teslimat) geçilir; hiçbiri ad değilse cari açılmaz, sebebi görünür.
+- **Doğrulama:** .NET 1.109 test geçti. 26.12'den beri açılan `INT-` carilerde başka kötü ad yok.
+- **Commit:** `1287d1b`
+
