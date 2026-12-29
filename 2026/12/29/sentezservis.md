@@ -64,3 +64,10 @@
 - **Yapılan (canlı, kullanıcı istedi):** yalnız 00334814 (RecId 1364353) için `EInvoiceNo = 143269`, yani kendi `DocumentNo` sırası. Geri alma: `EInvoiceNo = NULL`.
 - **Öneri:** gönderimden önce bekleyen her faturada `EInvoiceNo` = `DocumentNo`'nun son 9 hanesi; onay bekliyor.
 
+### 10. Kargo satırı kartsız ve KDV'siz
+- **Neden:** kullanıcı 00334814'ü elle düzeltti (kargo satırında kart ve KDV yok, 74,90) ve "ben nasıl girmişsem öyle olacak" dedi.
+- **Ne yapıldı:** `KargoMasrafi` kart ve KDV taşımaz; satır "Kargo" açıklamasıyla, ödenen bedelle yazılır. Sipariş özeti değişti, faturalanmamış kargolu fişler sonraki aktarımda bir kez güncellenir.
+- **Doğrulama:** .NET 1.101 test geçti. **Kurulmadı:** VPN koptu.
+- **Kalan:** kurulum; bekleyen kargolu 03 faturalarının satırını aynı biçime çevirmek; `EInvoiceNo` çakışması.
+- **Commit:** `fe160fe`
+
