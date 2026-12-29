@@ -12,3 +12,8 @@
 - **Dosyalar:** `CargoSlip.kt`, `SlipRenderer.kt`, `SlipRepo.kt`. Emülatörden sahte yazıcıya basılıp görüntüsü kontrol edildi.
 - **Paket:** `dagitim/WarehouseMobil-0.7.6.apk` (versionCode 24), FreeMDM'e yükleniyor.
 - **Commit:** `e71ea19`
+
+### 3. Fişte toplam adet (0.7.7)
+- İstek: satırların sonuna toplam adet. `CargoSlip.totalQty`, `SlipRenderer` TOPLAM satırı; sığmayan kalemler de toplama dahil.
+- Doğrulama: `SlipTotalTest`; örnek fiş (17) ve 22 kalemli gerçek fatura (22) sahte yazıcıda görüldü.
+- Paket: `dagitim/WarehouseMobil-0.7.7.apk` (versionCode 25), FreeMDM e yükleniyor. **Commit:** `1d67a05`
