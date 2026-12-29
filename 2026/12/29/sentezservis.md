@@ -59,3 +59,8 @@
 - **Doğrulama:** .NET 1.101 test geçti.
 - **Commit:** `674d266`, `f71ec6d`
 
+### 9. 03 e-arşiv tıkanmasının asıl sebebi: numara çakışması
+- **Bulgu (kullanıcı hatayı gördü):** Sentez e-arşiv oluştururken `EInvoiceNo` boşsa "yılın en büyük EInvoiceNo'su + 1" verip `DocumentNo`'ya yazar (143181 + 1 = 143182). Numaralar fatura kesilirken `sp_WM_SiparisFaturala` ile önceden verildiği için 143182 zaten 00334699'da; `UX_Erp_Invoice_Company_DocumentNo` kaydı reddeder. Bölüm yukarıdaki "KDV 1,18 yüzünden" açıklamasını düzeltir: 1,18 yanlış bir orandır ama ötekileri durduran bu çakışmadır.
+- **Yapılan (canlı, kullanıcı istedi):** yalnız 00334814 (RecId 1364353) için `EInvoiceNo = 143269`, yani kendi `DocumentNo` sırası. Geri alma: `EInvoiceNo = NULL`.
+- **Öneri:** gönderimden önce bekleyen her faturada `EInvoiceNo` = `DocumentNo`'nun son 9 hanesi; onay bekliyor.
+
