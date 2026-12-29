@@ -51,3 +51,11 @@
 - **Gitmeyen 28 fatura:** hepsi 03 / Shopify / kargo masraflı. `KR01` masraf kartında KDV oranı 1,18 (üç şirkette de; eski %18'in çarpanı). Böyle oran KDV tanımında olmadığından Sentez dosyayı oluşturmuyor. Doğru oran muhasebe kararı; kart, 28 fatura ve açık siparişler kullanıcı onayıyla düzeltilecek.
 - **Commit:** servis `8ebc3cd` (kurulu), modül `7c4f50e` (Sentez'in ret sebebini döner; kurulmadı)
 
+### 8. 03'ün e-arşivi 143182'de tıkalı; "Ev" adlı cariler; gönderim sırası
+- **Bulgu:** 00334816 (#68056) tek başına denendi, Sentez "Öncelikle e-Arşiv dosyasını oluşturmalısınız. Fatura No: MOD2026000143182" dedi. 03'te 143181'e kadar hepsi gitti, 143182 ve sonrasından hiçbiri gitmedi. 143182 kargolu bir Shopify faturası; kargo satırında KDV 1,18 (`KR01` kartı). Oran kararı kullanıcıda.
+- **"Ev" carisi:** Shopify adresindeki `company` kutusu unvan sanılıyordu. `ShopifySaglayici` artık okumuyor. Canlıda cari 3162967 "EV" → "Ebru Bayrak" (`INT-2026122800026`). Cari 3161856 "Ev" (#68034, Serpil Çetin, fatura 00334815) henüz düzeltilmedi.
+- **Gönderim işi:** baştaki 50 bozuk fatura her turu durduruyordu; gidemeyen artık sona alınır, tanımsız KDV oranlı fatura gönderilmeyip uyarıda sayılır.
+- **Silinen fişler:** 67940, 68032, 68099 fişleri Sentez ekranından elle silinmiş (`Log_Transaction`, OperationType 3, kullanıcı Etc-16); Shopify'da hâlâ ödenmiş görünüyorlardı.
+- **Doğrulama:** .NET 1.101 test geçti.
+- **Commit:** `674d266`, `f71ec6d`
+
