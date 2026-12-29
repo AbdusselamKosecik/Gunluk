@@ -71,3 +71,13 @@
 - **Kalan:** kurulum; bekleyen kargolu 03 faturalarının satırını aynı biçime çevirmek; `EInvoiceNo` çakışması.
 - **Commit:** `fe160fe`
 
+### 11. 03'ün bekleyen faturaları ve siparişleri düzeltildi (canlı, kullanıcı onayıyla)
+- **Yapılan:** 26.12 12:00 sonrası 122 sipariş ve 109 kargolu faturada kargo satırı kartsız, KDV'siz, "Kargo" açıklamalı; net + KDV tek tutar (74,90). Genel toplam değişmedi. Bekleyen 03 faturalarına `EInvoiceNo` = `DocumentNo` sırası; kargolularda `UD_IsCalculated = 0` (yeniden hesaplanır, cari fişi düzelir). İşlem tek transaction, toplam 0,02'den fazla oynarsa geri alınır.
+- **Yedek:** `scratchpad/html/yedek-kargo-20261229.json` (153 fatura, 122 sipariş; tüm kolonlar), betik `duzelt.py`.
+- **Deneme:** 00334699, 00334700, 00334706 gönderildi ve onaylandı.
+- **Kontrol:** 2.041 faturanın hepsi sipariş toplamıyla, aktarılan 2.228 siparişin hepsi pazaryeri tutarıyla aynı.
+- **"Ev":** 00334815 / MOD2026000143270 otomatik işle 12:10'da "Ev" adıyla gitmiş ve onaylanmış; cari kartı sonradan "Serpil Çetin" yapıldı.
+- **Index:** `IX_Erp_Invoice_Company_EInvoiceNo` (120/121, tekil değil; sıra her yıl/seri baştan başlar) — `docs/sql/fatura_einvoiceno_index.sql`.
+- **Kod:** `EArsivNumarasi` gönderimden önce boş `EInvoiceNo`'yu doldurur; 04 bu alanı kullanmadığı için dokunulmaz.
+- **Commit:** `fe160fe` (kuruldu 13:08), `3c10835`
+
