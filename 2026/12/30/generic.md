@@ -254,3 +254,12 @@ union all select '2026 hesapli indirim|'+cast(count(*) as varchar) from SentezCo
 union all select '2026 hesapli vergi baglantisi|'+cast(count(*) as varchar) from SentezCore2026.dbo.Erp_TaxIA i join SentezCore2026.dbo.Erp_Tax t on t.RecId=i.TaxId where t.CompanyId in(2,5,7) and i.GLAccountId is not null
 union all select 'guvenilmeyen FK|'+cast(count(*) as varchar) from sys.foreign_keys where is_not_trusted=1
 ```
+
+### Ev interneti: OPNsense DNS yönlendirme ve yükleme sınırı
+- **Neden:** Ev interneti yavaş geliyordu. Hat kayıpsız ve 3 ms; ilk DNS sorguları yavaştı, yükleme sırasında gecikme 162 ms'ye çıkıyordu.
+- **Ne yapıldı** (http://192.168.250.1, OPNsense 26.7.11p2):
+  - Services → Unbound DNS → Query Forwarding: 1.1.1.1:53 ve 8.8.8.8:53, domain boş. Apply (shaper'ın Apply'ından ayrı).
+  - Firewall → Shaper: pipe `Yukleme` 45 Mbit/s FlowQueue-CoDel; queue `Yukleme-Kuyruk` ağırlık 100; rule `Yukleme siniri` INTERNET_PPPOE, ip, any→any, yön Out.
+- **Sonuç / doğrulama:** Yüklerken ping ort. 162 → 6-7 ms, yükleme ~50 → ~43 Mbps. `nslookup -type=TXT o-o.myaddr.l.google.com 192.168.250.1` artık Cloudflare adresi gösteriyor. Önbellekte olmayan ad ~200-260 → ~46 ms (ilk sorgu hariç; ilk sorgudaki ~1 sn büyük olasılıkla PowerShell'in açılış süresi).
+- **Açık kalan:** İndirme değişiklikten önce tek ölçümde 552, sonra 264-409 Mbps. Sebep belli değil; shaper kapatılıp karşılaştırılmadı. Yönlendirici 2 çekirdekli sanal makine, Intrusion Detection ve Maltrail açık.
+- **Geri alma:** Eklenen kayıtları sil, iki sayfada da Apply.
