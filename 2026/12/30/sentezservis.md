@@ -29,5 +29,11 @@
 - **Doğrulama:** .NET 1.111, web 138 test geçti.
 - **Commit:** `65771ce`
 
+### 5. Trendyol fatura gönderiminde ayrıntılı canlı kayıt
+- **Neden:** iş 6 günlük taramada yalnız "çalışıyor" gösteriyordu.
+- **Ne yapıldı:** günler ayrı adım (eskiden yeniye); şirket başına her 50 siparişte ilerleme, gün sonu özeti, elle bakılacak/hatalı fişler sebebiyle, gönderimde her 10 faturada sonuç. Aynı pakete iki fatura denetimi ±15 gün penceresiyle sürdüğü için gün gün taramak sonucu değiştirmez.
+- **Doğrulama:** .NET 1.112 test geçti. JOB-138694 bitince kurulacak.
+- **Commit:** `6b27442`
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
