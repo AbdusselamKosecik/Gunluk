@@ -12,5 +12,10 @@
 - **Atlanan:** `eski-a916c58` (`appsettings.json.onceki` içeriyor), `yedek-2026-12-14-77ea6af` (`.gitkeep`).
 - **Sonuç:** C: boş alan 80,3 → 101,9 GB; servis çalışıyor (`3cdf046`).
 
+### 2. Çift faturalanan 11993122811 kapatıldı
+- **Kontrol:** VME2026000332134 CRS'te 08:26'da iptal, Sentez'de fatura 00592476 ve irsaliye 00592475 iptal, cari hareketi kalktı. İptal, sipariş fişi 00589757'yi yeniden açtı (atanmış: kullanıcı 113); toplansa yine fatura kesilecekti.
+- **Ne yapıldı (kullanıcı istedi):** yalnız 00589757 (RecId 1273569): `IsCancelled = 1`, `IsClosed = 1`, `DeletedBy = NULL` (atama), kalem ve varyantları iptal. Yedek `scratchpad/html/yedek-siparis-00589757.json`.
+- **Yerinde duran:** sipariş 00589762, fatura VME2026000332135.
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
