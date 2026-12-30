@@ -14,3 +14,9 @@
   - 03: rewind, 3.0, tone 25, power_up no motion, head_close feed
   - 05: rewind, 3.0, tone 25, power_up length, head_close feed
 - Doğrulama: tekrar okununca üçünde de 06 ile aynı.
+
+### 3. 03 ve 04 de eşitlendi (kullanıcı: hepsi aynı kâğıt + şablon)
+- 03: zpl.left_position 23→0 (şablon tüm etiketi tek resim ^FO0,0 basıyor; barkod zaten resim içinde, kaymaya gerek kalmadı).
+- 04: left_position 23→0, printmode tear off, speed 3.0, tone -20→100, power_up feed→no motion, head_close calibrate→feed, label_length_max 39→15.
+- Doğrulama: 5 yazıcının bu ayarları birebir aynı.
+- Not: şablon her baskıda `^MD8^PR3` gönderiyor → efektif koyuluk 20+8=28 (maks 30). Fazla koyu çıkarsa yazıcı tone düşürülür ya da ^MD8 kaldırılır.
