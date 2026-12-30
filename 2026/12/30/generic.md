@@ -151,3 +151,45 @@ if @f<>0 or exists(select 1 from dbo.Erp_WarehouseLocation group by WarehouseId 
 commit; select 'TAMAM' sonuc; select w depo,count(*) cikarilan,min(k) ornek1,max(k) ornek2 from @sil group by w;
 end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_line() satir,error_message() mesaj; end catch
 ```
+
+### SentezLive2027: özel alanlar
+- **Neden:** Kullanıcı özel alanların tanımlarıyla taşınıp ilgili tablolarda açılmasını istedi.
+- **Yapılan:** 16 tabloda 127 kolon (UD_* ve Meta_DataField'da tanımlı Shopify*/Parent* alanları; aynı UDT tipleri, NULL), 125 yeni tanım (toplam 162), seçim listeleri (toplam 196). Kolon tipleri ve liste değerleri kaynakla karşılaştırıldı.
+- **Kararlar:** Tanımlar yeni RecId aldı, liste değerleri yeni FieldId'ye bağlandı. Şirkete özel 8 tanımda CompanyIds 2→1. Sentez'in kurduğu 37 tanıma dokunulmadı. `Meta_City.UD_Nufus` değerleri dolduruldu.
+- **Dikkat:** Shopify kolonlarının sonundaki sayı (1,3,4,5,7) 2026'daki iş yeri RecId'si; 2027'de yalnız 1 (Merkez) var.
+- **Betik:**
+
+```sql
+use SentezLive2027
+set nocount on; set xact_abort on; set lock_timeout 20000;
+begin try
+begin tran;
+if (select count(*) from dbo.Meta_DataField with(tablockx,holdlock))<>37 or (select count(*) from dbo.Meta_DataFieldValue with(tablockx,holdlock))<>10 throw 50001,'tanim tablolari beklenen durumda degil',1;
+-- 1) kolonlar
+select t.name collate Latin1_General_CI_AS tablo,c.name collate Latin1_General_CI_AS kolon,ty.name collate Latin1_General_CI_AS tip,ty.is_user_defined ud,c.column_id sira,b.name collate Latin1_General_CI_AS taban,c.max_length ml,c.precision pr,c.scale sc into #k
+from SentezCore2026.sys.columns c join SentezCore2026.sys.tables t on t.object_id=c.object_id join SentezCore2026.sys.types ty on ty.user_type_id=c.user_type_id join SentezCore2026.sys.types b on b.user_type_id=c.system_type_id
+where t.name not like 'zz%' and exists(select 1 from sys.tables y where y.name collate Latin1_General_CI_AS=t.name collate Latin1_General_CI_AS)
+ and (c.name collate Latin1_General_CI_AS like 'UD[_]%' or exists(select 1 from SentezCore2026.dbo.Meta_DataField f where f.TableName collate Latin1_General_CI_AS=t.name collate Latin1_General_CI_AS and f.FieldName collate Latin1_General_CI_AS=c.name collate Latin1_General_CI_AS))
+ and not exists(select 1 from sys.columns x join sys.tables y on y.object_id=x.object_id where y.name collate Latin1_General_CI_AS=t.name collate Latin1_General_CI_AS and x.name collate Latin1_General_CI_AS=c.name collate Latin1_General_CI_AS);
+if exists(select 1 from #k where ud=0 and tip not in('bit','int','bigint','smallint','tinyint','datetime')) throw 50002,'beklenmeyen kolon tipi',1;
+declare @sql nvarchar(max),@t sysname;
+declare k cursor local static for select tablo,'alter table dbo.'+quotename(tablo)+' add '+string_agg(cast(quotename(kolon)+' '+case when ud=1 then 'dbo.'+quotename(tip) else tip end+' null' as nvarchar(max)),', ') within group(order by sira) from #k group by tablo;
+open k; fetch next from k into @t,@sql; while @@fetch_status=0 begin exec(@sql); fetch next from k into @t,@sql; end close k; deallocate k;
+if exists(select 1 from #k k where not exists(select 1 from sys.columns c join sys.types b on b.user_type_id=c.system_type_id where c.object_id=object_id('dbo.'+k.tablo) and c.name collate Latin1_General_BIN=k.kolon collate Latin1_General_BIN and b.name collate Latin1_General_CI_AS=k.taban and c.max_length=k.ml and c.precision=k.pr and c.scale=k.sc)) throw 50003,'kolon tipi tutmuyor',1;
+-- 2) tanimlar
+declare @c nvarchar(max),@s nvarchar(max);
+select @c=string_agg(cast(quotename(a.name) as nvarchar(max)),','),@s=string_agg(cast(case when a.name='CompanyIds' then 'case when f.CompanyIds=''2'' then ''1'' else f.CompanyIds end' else 'f.'+quotename(a.name) end as nvarchar(max)),',') from sys.columns a where a.object_id=object_id('dbo.Meta_DataField') and a.name<>'RecId' and exists(select 1 from SentezCore2026.sys.columns b where b.object_id=object_id('SentezCore2026.dbo.Meta_DataField') and b.name collate Latin1_General_BIN=a.name collate Latin1_General_BIN);
+if exists(select 1 from SentezCore2026.dbo.Meta_DataField where isnull(cast(CompanyIds as nvarchar(max)),'') not in('','2') or isnull(cast(WorkplaceIds as nvarchar(max)),'')<>'' or isnull(cast(UserIds as nvarchar(max)),'')<>'') throw 50004,'cevrilemeyen sirket/isyeri/kullanici listesi',1;
+declare @id bit=(select is_identity from sys.columns where object_id=object_id('dbo.Meta_DataField') and name='RecId');
+set @sql='insert dbo.Meta_DataField('+case when @id=1 then '' else 'RecId,' end+@c+') select '+case when @id=1 then '' else '(select max(RecId) from dbo.Meta_DataField)+row_number() over(order by f.RecId),' end+@s+' from SentezCore2026.dbo.Meta_DataField f where isnull(f.IsDeleted,0)=0 and not exists(select 1 from dbo.Meta_DataField x where x.TableName collate Latin1_General_CI_AS=f.TableName collate Latin1_General_CI_AS and x.FieldName collate Latin1_General_CI_AS=f.FieldName collate Latin1_General_CI_AS) order by f.RecId'; exec(@sql);
+select f.RecId e,x.RecId y into #m from SentezCore2026.dbo.Meta_DataField f join dbo.Meta_DataField x on x.TableName collate Latin1_General_CI_AS=f.TableName collate Latin1_General_CI_AS and x.FieldName collate Latin1_General_CI_AS=f.FieldName collate Latin1_General_CI_AS;
+if (select count(*) from #m)<>162 or (select count(*) from dbo.Meta_DataField)<>162 throw 50005,'tanim sayisi',1;
+-- 3) secim listeleri (Sentez'in kurdugu 36 ve 37 haric)
+select @c=string_agg(cast(quotename(a.name) as nvarchar(max)),','),@s=string_agg(cast('v.'+quotename(a.name) as nvarchar(max)),',') from sys.columns a where a.object_id=object_id('dbo.Meta_DataFieldValue') and a.is_identity=0 and a.name not in('RecId','FieldId') and exists(select 1 from SentezCore2026.sys.columns b where b.object_id=object_id('SentezCore2026.dbo.Meta_DataFieldValue') and b.name collate Latin1_General_BIN=a.name collate Latin1_General_BIN);
+set @sql='insert dbo.Meta_DataFieldValue(FieldId,'+@c+') select m.y,'+@s+' from SentezCore2026.dbo.Meta_DataFieldValue v join #m m on m.e=v.FieldId where not exists(select 1 from dbo.Meta_DataFieldValue z where z.FieldId=m.y and z.FieldId in(36,37)) order by v.RecId'; exec(@sql);
+if (select count(*) from dbo.Meta_DataFieldValue)<>196 or exists(select m.y,v.ItemOrder,cast(v.CodeValue as nvarchar(max)) collate Latin1_General_BIN a,cast(v.Explanation as nvarchar(max)) collate Latin1_General_BIN b from SentezCore2026.dbo.Meta_DataFieldValue v join #m m on m.e=v.FieldId where m.y not in(36,37) except select FieldId,ItemOrder,cast(CodeValue as nvarchar(max)) collate Latin1_General_BIN,cast(Explanation as nvarchar(max)) collate Latin1_General_BIN from dbo.Meta_DataFieldValue) throw 50006,'liste degerleri',1;
+if exists(select 1 from dbo.Meta_DataField f where not exists(select 1 from sys.columns c where c.object_id=object_id('dbo.'+f.TableName) and c.name collate Latin1_General_CI_AS=f.FieldName collate Latin1_General_CI_AS)) throw 50007,'kolonsuz tanim',1;
+exec('update y set UD_Nufus=e.UD_Nufus from dbo.Meta_City y join SentezCore2026.dbo.Meta_City e on e.RecId=y.RecId where e.UD_Nufus is not null');
+commit; select 'TAMAM' sonuc,(select count(*) from #k) yeni_kolon,(select count(distinct tablo) from #k) tablo_sayisi; select tablo,count(*) kolon from #k group by tablo order by 1;
+end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
+```
