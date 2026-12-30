@@ -35,5 +35,15 @@
 - **Doğrulama:** .NET 1.112 test geçti. JOB-138694 bitince kurulacak.
 - **Commit:** `6b27442`
 
+### 6. Trendyol fatura gönderimi: zamanlama, işaret, mikro ihracat; kargo 80
+- **Sonuç:** JOB-138694 (6 gün geriye): 2.233 fatura yüklendi, 11 hata (hepsi mikro ihracat), 15 elle bakılacak.
+- **Zamanlama:** `*/15 * * * *`, gun 3, azami 0, deneme false (kullanıcı onayı). Elle çalıştırmada en çok 20 gün geriye (`cc32d44`).
+- **İşaret:** canlıya `Erp_Invoice.UD_IsTrendyolSent bit NULL` (`docs/sql/fatura_trendyol_gonderildi_alani.sql`). Yüklenen ya da Trendyol'da faturası görülen işaretlenir; işaretli bir daha sorulmaz. Yeniden sormak için NULL yapılır.
+- **Mikro ihracat:** `seller-invoice-file` mikroda `invoiceNumber` ve `invoiceDateTime` (Unix ms) ister (developers.trendyol.com). İstisna faturada gönderilir; istisna olmayan ama Trendyol'un istediği faturada 400 sonrası bir kez eklenerek denenir.
+- **Kargo:** canlı `appsettings.json` `TrendyolMaliyet:Kargo` 66,70 → 80,00 (yedek `appsettings.json.yedek-20261230`); iade kargosu %10 olduğundan 6,67 → 8,00.
+- **Tuzak:** iş kayıtlarındaki fiş no irsaliye numarasıdır, fatura fiş numarası değil.
+- **Doğrulama:** .NET 1.113 test geçti.
+- **Commit:** `dc0dc10`
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
