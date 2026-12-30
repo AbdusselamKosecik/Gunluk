@@ -23,5 +23,11 @@
 - **Bekleyen:** 6 iptal ve 13 iade siparişinin faturası duruyor; 04'te 00592297-299 fatura numarasız (elle, e-fatura).
 - **Not:** `Erp_Invoice.CurrentAccountReceiptId`, `Erp_CurrentAccountReceiptItem.RecId`'yi gösterir (`CurrentAccountReceiptId` kolonunu değil).
 
+### 4. `trendyol-fatura-gonder/calistir` 400 dönüyordu
+- **Neden:** "Kaç gün geriye" en çok 6 (`TrendyolFaturaGonderici.AzamiGun = 7`); 7 ve üstü `_genel0` hatası veriyor, çalıştırma penceresi bu anahtarı göstermiyordu.
+- **Ne yapıldı:** alan `Min`/`Max` aldı; pencere `_genel*` sebeplerini hata kutusunda gösterir.
+- **Doğrulama:** .NET 1.111, web 138 test geçti.
+- **Commit:** `65771ce`
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
