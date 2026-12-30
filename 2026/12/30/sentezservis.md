@@ -45,5 +45,11 @@
 - **Doğrulama:** .NET 1.113 test geçti.
 - **Commit:** `dc0dc10`
 
+### 7. Trendyol fatura işinin ilk otomatik turları
+- `dc0dc10` 11:42'de kuruldu. 11:28 turu 89, 11:43 turu 31 fatura yükledi; mikro ihracattaki 11 fatura da gitti. İşaretleme sonrası tarama ~7 dakikadan ~2 saniyeye indi.
+- **Hata:** 11:58 turu düştü: sorulan tek fatura CRS'te yokken CRS "Durum bilgisi alınacak fatura bulunamadı" hatası veriyor. `DurumVeKayitSorAsync` artık bunu boş sonuç sayar (`TaninanlarAsync` zaten öyleydi).
+- **Elle bakılacak 7:** 6 iptal Trendyol siparişi, 1 iptal edilmiş çift fatura.
+- **Doğrulama:** .NET 1.114 test. **Commit:** `87830b5`
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
