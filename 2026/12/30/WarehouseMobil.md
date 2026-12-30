@@ -20,3 +20,9 @@
 - 04: left_position 23→0, printmode tear off, speed 3.0, tone -20→100, power_up feed→no motion, head_close calibrate→feed, label_length_max 39→15.
 - Doğrulama: 5 yazıcının bu ayarları birebir aynı.
 - Not: şablon her baskıda `^MD8^PR3` gönderiyor → efektif koyuluk 20+8=28 (maks 30). Fazla koyu çıkarsa yazıcı tone düşürülür ya da ^MD8 kaldırılır.
+
+### 4. Açılışta kâğıt hizası
+- Sorun: .30 yeniden başlayınca etiket boşluğu koparma çubuğunda değil ortada kaldı (power_up_action=no motion).
+- Ne yapıldı: 5 yazıcıda `ezpl.power_up_action=feed` (açılışta bir sonraki boşluğa ilerler) + `^JUS`; .30'a `~JC` kalibrasyon.
+- Etiket boyu ölçümü: 01 1309, 03 1317, 04 1320, 05 1335, 06 1316 nokta.
+- Hâlâ kayıksa: `ezpl.tear_off` (şu an 0) ile koparma noktası ayarlanır.
