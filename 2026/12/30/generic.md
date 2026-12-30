@@ -193,3 +193,64 @@ exec('update y set UD_Nufus=e.UD_Nufus from dbo.Meta_City y join SentezCore2026.
 commit; select 'TAMAM' sonuc,(select count(*) from #k) yeni_kolon,(select count(distinct tablo) from #k) tablo_sayisi; select tablo,count(*) kolon from #k group by tablo order by 1;
 end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
 ```
+
+### SentezLive2027: birim setleri, vergi, ödeme planı, indirim, ortak listeler
+- **Neden:** Kullanıcı 2026'daki dolu tablo listesinden yalnızca bunları seçti (kartlar bunlara bağlı).
+- **Ne yapıldı:** SentezCore2026 (192.168.1.3) → SentezLive2027, tek transaction:
+  - Aynı RecId ile: Meta_UnitSet 13, Meta_UnitSetItem 59, Meta_Bank 48, Meta_Sector 124, Meta_Town 53.130, Meta_Ctsp 32.289. Hazır 27 birimin UniversalCode değeri 2026'dan güncellendi.
+  - Yeni RecId ile, 01/03/04: Erp_Tax 6/6/5, Erp_PaymentPlan 14/3/2, Erp_Discount 19/1/2.
+- **Karar:** Hesap planı henüz yok. Erp_Discount.GLAccountId boş bırakıldı (2026'da 1 kayıtta dolu: şirket 7, kod 20), Erp_TaxIA (164 satır, 40'ı hesaplı) aktarılmadı. İkisi hesap planından sonra tamamlanacak.
+- **Sonuç / doğrulama:** Sayılar ve tüm kolonlar iki yönlü EXCEPT ile eşit (GLAccountId ve birim setlerinde InsertedAt hariç). İlk deneme InsertedAt farkı yüzünden geri alındı, ikincisi TAMAM. Sentez ekranında bakılmadı.
+- **Betik:**
+```sql
+use SentezLive2027
+set nocount on; set xact_abort on;
+begin try
+begin tran;
+declare @t sysname,@c nvarchar(max),@v nvarchar(max),@sql nvarchar(max),@n int,@k nvarchar(200),@bos int;
+create table #s(e int,y int); insert #s select e.RecId,y.RecId from SentezCore2026.dbo.Erp_Company e join dbo.Erp_Company y on y.CompanyCode collate Latin1_General_BIN=e.CompanyCode collate Latin1_General_BIN where e.RecId in(2,5,7);
+if (select count(*) from #s)<>3 throw 50001,'sirket esleme',1;
+-- hedefler bos olmali (birim setleri haric)
+declare h cursor local static for select n from (values('Meta_Bank'),('Meta_Sector'),('Meta_Town'),('Meta_Ctsp'),('Erp_Tax'),('Erp_PaymentPlan'),('Erp_Discount'))x(n);
+open h; fetch h into @t; while @@fetch_status=0 begin
+ set @sql='select @n=count(*) from dbo.'+@t+' with(tablockx,holdlock)'; exec sp_executesql @sql,N'@n int output',@n output; if @n<>0 throw 50001,'hedef bos degil',1; fetch h into @t; end; close h;
+-- birim setleri: hazir 1-5 / 1-27 ayni kayitlar olmali
+if (select count(*) from dbo.Meta_UnitSet with(tablockx,holdlock))<>5 or (select count(*) from dbo.Meta_UnitSetItem with(tablockx,holdlock))<>27
+ or (select count(*) from dbo.Meta_UnitSet a join SentezCore2026.dbo.Meta_UnitSet b on b.RecId=a.RecId and b.SetCode collate Latin1_General_BIN=a.SetCode collate Latin1_General_BIN)<>5
+ or (select count(*) from dbo.Meta_UnitSetItem a join SentezCore2026.dbo.Meta_UnitSetItem b on b.RecId=a.RecId and b.UnitSetId=a.UnitSetId and b.UnitCode collate Latin1_General_BIN=a.UnitCode collate Latin1_General_BIN)<>27 throw 50001,'birim setleri beklenen durumda degil',1;
+update a set UniversalCode=b.UniversalCode,UpdatedAt=b.UpdatedAt,UpdatedBy=b.UpdatedBy from dbo.Meta_UnitSetItem a join SentezCore2026.dbo.Meta_UnitSetItem b on b.RecId=a.RecId;
+-- ortak tablolar: ayni RecId
+declare g cursor local static for select n from (values(1,'Meta_UnitSet'),(2,'Meta_UnitSetItem'),(3,'Meta_Bank'),(4,'Meta_Sector'),(5,'Meta_Town'),(6,'Meta_Ctsp'))x(i,n) order by i;
+open g; fetch g into @t; while @@fetch_status=0 begin
+ select @c=string_agg(cast(quotename(name) as nvarchar(max)),',') within group(order by column_id) from sys.columns where object_id=object_id('dbo.'+@t) and is_computed=0;
+ set @sql='set identity_insert dbo.'+@t+' on; insert dbo.'+@t+'('+@c+') select '+@c+' from SentezCore2026.dbo.'+@t+' b where not exists(select 1 from dbo.'+@t+' a where a.RecId=b.RecId) order by RecId; set identity_insert dbo.'+@t+' off;'; exec(@sql);
+ fetch g into @t; end; close g;
+-- sirket tablolari: yeni RecId, yeni sirket no; muhasebe hesabi bos
+declare f cursor local static for select n from (values('Erp_Tax'),('Erp_PaymentPlan'),('Erp_Discount'))x(n);
+open f; fetch f into @t; while @@fetch_status=0 begin
+ select @c=string_agg(cast(quotename(name) as nvarchar(max)),',') from sys.columns where object_id=object_id('dbo.'+@t) and is_computed=0 and is_identity=0 and name not in('CompanyId','GLAccountId');
+ set @sql='insert dbo.'+@t+'(CompanyId,'+@c+') select s.y,'+@c+' from SentezCore2026.dbo.'+@t+' b join #s s on s.e=b.CompanyId order by s.y,b.RecId'; exec(@sql);
+ fetch f into @t; end; close f;
+-- dogrulama: tum kolonlar, iki yonlu
+declare d cursor local static for select n,o from (values('Meta_UnitSet',1),('Meta_UnitSetItem',1),('Meta_Bank',1),('Meta_Sector',1),('Meta_Town',1),('Meta_Ctsp',1),('Erp_Tax',0),('Erp_PaymentPlan',0),('Erp_Discount',0))x(n,o);
+open d; fetch d into @t,@bos; while @@fetch_status=0 begin
+ select @c=string_agg(cast(quotename(name)+case when collation_name is not null then ' collate Latin1_General_BIN' else '' end as nvarchar(max)),',') from sys.columns where object_id=object_id('dbo.'+@t) and is_computed=0 and (@bos=1 or name not in('RecId','CompanyId','GLAccountId')) and not (@t like 'Meta_UnitSet%' and name='InsertedAt');
+ set @k=case when @bos=1 then '' else 's.y,' end;
+ declare @src nvarchar(max)='select '+@k+@c+' from SentezCore2026.dbo.'+@t+' b'+case when @bos=1 then '' else ' join #s s on s.e=b.CompanyId' end,
+         @dst nvarchar(max)='select '+case when @bos=1 then '' else 'CompanyId,' end+@c+' from dbo.'+@t;
+ -- sayi
+ set @sql='select @n=(select count(*) from SentezCore2026.dbo.'+@t+' b'+case when @bos=1 then '' else ' join #s s on s.e=b.CompanyId' end+')-(select count(*) from dbo.'+@t+')'; exec sp_executesql @sql,N'@n int output',@n output; if @n<>0 begin set @k='sayi '+@t; throw 50003,@k,1; end;
+ set @sql='if exists('+@src+' except '+@dst+') or exists('+@dst+' except '+@src+') set @n=1 else set @n=0'; 
+ exec sp_executesql @sql,N'@n int output',@n output; if @n<>0 begin set @k='icerik '+@t; throw 50004,@k,1; end;
+ fetch d into @t,@bos; end; close d;
+commit; select 'TAMAM' sonuc;
+end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
+GO
+use SentezLive2027
+GO
+select 'birim seti|'+cast((select count(*) from Meta_UnitSet) as varchar)+'|birim|'+cast((select count(*) from Meta_UnitSetItem) as varchar)+'|banka|'+cast((select count(*) from Meta_Bank) as varchar)+'|sektor|'+cast((select count(*) from Meta_Sector) as varchar)+'|mahalle|'+cast((select count(*) from Meta_Town) as varchar)+'|gtip|'+cast((select count(*) from Meta_Ctsp) as varchar) s
+union all select CompanyCode+'|vergi '+cast((select count(*) from Erp_Tax where CompanyId=c.RecId) as varchar)+'|plan '+cast((select count(*) from Erp_PaymentPlan where CompanyId=c.RecId) as varchar)+'|indirim '+cast((select count(*) from Erp_Discount where CompanyId=c.RecId) as varchar) from Erp_Company c
+union all select '2026 hesapli indirim|'+cast(count(*) as varchar) from SentezCore2026.dbo.Erp_Discount where CompanyId in(2,5,7) and GLAccountId is not null
+union all select '2026 hesapli vergi baglantisi|'+cast(count(*) as varchar) from SentezCore2026.dbo.Erp_TaxIA i join SentezCore2026.dbo.Erp_Tax t on t.RecId=i.TaxId where t.CompanyId in(2,5,7) and i.GLAccountId is not null
+union all select 'guvenilmeyen FK|'+cast(count(*) as varchar) from sys.foreign_keys where is_not_trusted=1
+```
