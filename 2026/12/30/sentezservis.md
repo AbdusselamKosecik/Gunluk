@@ -17,5 +17,11 @@
 - **Ne yapıldı (kullanıcı istedi):** yalnız 00589757 (RecId 1273569): `IsCancelled = 1`, `IsClosed = 1`, `DeletedBy = NULL` (atama), kalem ve varyantları iptal. Yedek `scratchpad/html/yedek-siparis-00589757.json`.
 - **Yerinde duran:** sipariş 00589762, fatura VME2026000332135.
 
+### 3. 26.12 12:00'den bugüne genel kontrol (yalnız okuma)
+- **Temiz:** 2.433 fatura; siparişle tutar, adet, cari farkı 0; hesaplanmış 2.364 faturanın cari hareketi tam ve tek; çift fatura/sipariş yok; aktarım sonrası iş hatası yok.
+- **Bulgu:** 03'te MOD2026000143184-188, 190-209, 213 (26 numara) boş. 28.12'de kesilen 26 faturaya e-arşiv gönderilirken Sentez "son + 1" ile yeni numara vermiş (ör. 143129-143154); `EInvoiceNo` boşluğunun sonucu, `3cdf046` ile bir daha olmaz. Muhasebeye bildirilecek.
+- **Bekleyen:** 6 iptal ve 13 iade siparişinin faturası duruyor; 04'te 00592297-299 fatura numarasız (elle, e-fatura).
+- **Not:** `Erp_Invoice.CurrentAccountReceiptId`, `Erp_CurrentAccountReceiptItem.RecId`'yi gösterir (`CurrentAccountReceiptId` kolonunu değil).
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
