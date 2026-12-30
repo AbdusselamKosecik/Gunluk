@@ -51,5 +51,13 @@
 - **Elle bakılacak 7:** 6 iptal Trendyol siparişi, 1 iptal edilmiş çift fatura.
 - **Doğrulama:** .NET 1.114 test. **Commit:** `87830b5`
 
+### 8. Trendyol CEO raporu: kaynak analizi ve grafikli Excel
+- **Neden:** Trendyol'dan gelen CEO raporunun verisi nereden alınır, grafikli hali yapılabilir mi.
+- **Bulgu:** kaynak dosyanın verisi Trendyol'un iç Looker'ından elle yapıştırılmış. Ciro/sipariş/adet Sentez'den üretilebiliyor.
+- **Tarif:** `Erp_OrderReceipt` (`SpecialCode='Trendyol'`, silinmemiş, iptal değil) + `Erp_OrderReceiptItem` (`ItemType=1`): ciro = `SUM(ItemTotal)` (KDV hariç), adet = `SUM(Quantity)`. Satıcı 327733 = 04 (2026: `SentezCore2026` CompanyId 7; 2025: `SentezCore` CompanyId 3), 4664 = 03 (`SentezCore2026` CompanyId 5, iki yıl).
+- **Doğrulama:** Oca-Kas 2026 farkı ciro +%1,7, sipariş +%0,2, adet -%2,7; 2025 ciro +%1,1 (tüm ülkeler).
+- **Sentez'den çıkmayanlar:** reklam, kupon, Plus payı, görüntülenme, Trendyol geneli fiyat dağılımı.
+- **Çıktı:** masaüstünde `Pierre Cardin CEO Raporu - Grafikli.xlsx` (openpyxl, 7 sayfa, 19 grafik). Repoda kod değişikliği yok.
+
 ## Açık kalanlar / sonraki adım
 - Haziran SQL yedekleri (D: 198 GB, C: 96 GB) ve geri dönüşüm kutusu için kullanıcı kararı.
