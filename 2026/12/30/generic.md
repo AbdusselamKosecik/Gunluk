@@ -110,3 +110,44 @@ if exists(select m.y,v.TypeName collate Latin1_General_BIN n,v.TypeUsage,v.DataT
 commit; select 'TAMAM' sonuc;
 end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
 ```
+
+### SentezLive2027: depo adı "Merkez", depo yerleri 01 ile aynı
+- **Neden:** Kullanıcı kararı. Önceki adımdaki 03/04'e özel depo yerlerinin yerine geçer.
+- **Yapılan:** Üç "0" deposunun adı `Merkez`. 03 ve 04'te 01'de olmayan yerler silindi, eksikler eklendi; her depoda 1.787, toplam 5.361 yer. Bütün sütunlar 01 ile karşılaştırıldı, fark 0. 2026'ya dokunulmadı.
+- **Çıktı ve betik:**
+
+```
+sonuc
+TAMAM
+
+depo | cikarilan | ornek1 | ornek2
+2 | 92 | 1D017 | 3C050
+3 | 40 | 1C011 | 5C043
+
+CompanyCode | RecId | WarehouseCode | WarehouseName | yer
+01 | 1 | 0 | Merkez | 1787
+03 | 2 | 0 | Merkez | 1787
+04 | 3 | 0 | Merkez | 1787
+
+```
+
+```sql
+use SentezLive2027
+set nocount on; set xact_abort on;
+begin try
+begin tran;
+if (select count(*) from dbo.Erp_Warehouse with(tablockx,holdlock))<>3 or exists(select 1 from (values(1,1),(2,2),(3,3)) v(w,c) where not exists(select 1 from dbo.Erp_Warehouse x where x.RecId=v.w and x.CompanyId=v.c and x.WarehouseCode='0')) throw 50001,'depolar beklenen durumda degil',1;
+if (select count(*) from dbo.Erp_WarehouseLocation with(tablockx,holdlock))<>4893 throw 50001,'depo yerleri bu arada degismis',1;
+if exists(select 1 from dbo.Erp_WarehouseLocationTotal) throw 50001,'depo yerlerinde stok toplami var',1;
+update dbo.Erp_Warehouse set WarehouseName='Merkez',UpdatedAt=getdate(),UpdatedBy=1;
+declare @sil table(w int,k nvarchar(100)); declare @ekle table(w int);
+delete l output deleted.WarehouseId,deleted.LocationCode into @sil from dbo.Erp_WarehouseLocation l where l.WarehouseId in(2,3) and not exists(select 1 from dbo.Erp_WarehouseLocation a where a.WarehouseId=1 and a.LocationCode collate Latin1_General_BIN=l.LocationCode collate Latin1_General_BIN);
+declare @c nvarchar(max),@u nvarchar(max),@sql nvarchar(max);
+select @c=string_agg(cast(quotename(name) as nvarchar(max)),','),@u=string_agg(cast('l.'+quotename(name)+'=a.'+quotename(name) as nvarchar(max)),',') from sys.columns where object_id=object_id('dbo.Erp_WarehouseLocation') and is_identity=0 and is_computed=0 and name<>'WarehouseId';
+set @sql='update l set '+@u+' from dbo.Erp_WarehouseLocation l join dbo.Erp_WarehouseLocation a on a.WarehouseId=1 and a.LocationCode collate Latin1_General_BIN=l.LocationCode collate Latin1_General_BIN where l.WarehouseId in(2,3)'; exec(@sql);
+set @sql='insert dbo.Erp_WarehouseLocation(WarehouseId,'+@c+') select d.w,a.'+replace(@c,',',',a.')+' from dbo.Erp_WarehouseLocation a cross join (values(2),(3)) d(w) where a.WarehouseId=1 and not exists(select 1 from dbo.Erp_WarehouseLocation l where l.WarehouseId=d.w and l.LocationCode collate Latin1_General_BIN=a.LocationCode collate Latin1_General_BIN) order by d.w,a.RecId'; exec(@sql);
+declare @f int; set @sql='select @f=count(*) from (values(2),(3)) d(w) cross apply (select '+@c+' from dbo.Erp_WarehouseLocation where WarehouseId=1 except select '+@c+' from dbo.Erp_WarehouseLocation where WarehouseId=d.w) x'; exec sp_executesql @sql,N'@f int output',@f output;
+if @f<>0 or exists(select 1 from dbo.Erp_WarehouseLocation group by WarehouseId having count(*)<>1787) or (select count(*) from dbo.Erp_WarehouseLocation)<>5361 throw 50002,'yerler 01 ile ayni degil',1;
+commit; select 'TAMAM' sonuc; select w depo,count(*) cikarilan,min(k) ornek1,max(k) ornek2 from @sil group by w;
+end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_line() satir,error_message() mesaj; end catch
+```
