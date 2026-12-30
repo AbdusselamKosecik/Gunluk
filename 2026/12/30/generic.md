@@ -75,3 +75,38 @@ commit;
 select 'TAMAM' sonuc,@n yazilan_parametre,(select deger_farki from #f) deger_farki;
 end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
 ```
+
+### SentezLive2027: "0" depoları, depo yerleri, varyant tipleri
+- **Neden:** Kullanıcı üç şirket için "0" depolarını, depo yerlerini ve varyant tiplerini istedi; ödeme kartı, proses ve rota aktarılmayacak (01'deki hazır kayıtlara dokunulmadı).
+- **Yapılan:** 3 depo; 4.893 depo yeri (01: 1787, 03: 1692, 04: 1414); varyant tipleri 13 (01: 5, 03: 4, 04: 4). Kod, açıklama, barkod karşılaştırması farksız. Kaynağa yazılmadı.
+- **Kararlar:** 04 Tokat deposunun bitiş tarihi 31.12.2026 → 31.12.2027. 01'de Sentez'in açtığı üç tip kartlarıyla korundu; 3. tipin adı 2026'daki "03-Beden (Satır Varyant)" yapıldı.
+- **Betik:**
+
+```sql
+use SentezLive2027
+set nocount on; set xact_abort on;
+begin try
+begin tran;
+if exists(select 1 from dbo.Erp_Warehouse with(tablockx,holdlock)) or exists(select 1 from dbo.Erp_WarehouseLocation with(tablockx,holdlock)) throw 50001,'depo tablolari bos degil',1;
+if (select count(*) from dbo.Erp_VariantType with(tablockx,holdlock))<>3 or not exists(select 1 from dbo.Erp_VariantType where RecId=3 and CompanyId=1) throw 50001,'varyant tipleri beklenen durumda degil',1;
+create table #s(e int,y int); insert #s select e.RecId,y.RecId from SentezCore2026.dbo.Erp_Company e join dbo.Erp_Company y on y.CompanyCode collate Latin1_General_BIN=e.CompanyCode collate Latin1_General_BIN where e.RecId in(2,5,7);
+if (select count(*) from #s)<>3 throw 50001,'sirket esleme',1;
+declare @c nvarchar(max),@sql nvarchar(max);
+-- depolar: 04 deposunun gecerlilik donemi 2027'ye cekilir
+select @c=string_agg(cast(quotename(a.name) as nvarchar(max)),',') from sys.columns a where a.object_id=object_id('dbo.Erp_Warehouse') and a.is_computed=0 and a.is_identity=0 and a.name not in('CompanyId','EndDate') and exists(select 1 from SentezCore2026.sys.columns b where b.object_id=object_id('SentezCore2026.dbo.Erp_Warehouse') and b.name collate Latin1_General_BIN=a.name collate Latin1_General_BIN);
+set @sql='insert dbo.Erp_Warehouse(CompanyId,EndDate,'+@c+') select (select y from #s where e=w.CompanyId),case when w.EndDate is null then null else ''20271231'' end,'+@c+' from SentezCore2026.dbo.Erp_Warehouse w where w.CompanyId in(2,5,7) and w.WarehouseCode=''0'' order by w.CompanyId'; exec(@sql);
+create table #d(e int,y int); insert #d select w.RecId,t.RecId from SentezCore2026.dbo.Erp_Warehouse w join #s s on s.e=w.CompanyId join dbo.Erp_Warehouse t on t.CompanyId=s.y and t.WarehouseCode='0' where w.WarehouseCode='0';
+if (select count(*) from #d)<>3 throw 50002,'depo esleme',1;
+-- depo yerleri
+select @c=string_agg(cast(quotename(a.name) as nvarchar(max)),',') from sys.columns a where a.object_id=object_id('dbo.Erp_WarehouseLocation') and a.is_computed=0 and a.is_identity=0 and a.name<>'WarehouseId' and exists(select 1 from SentezCore2026.sys.columns b where b.object_id=object_id('SentezCore2026.dbo.Erp_WarehouseLocation') and b.name collate Latin1_General_BIN=a.name collate Latin1_General_BIN);
+set @sql='insert dbo.Erp_WarehouseLocation(WarehouseId,'+@c+') select (select y from #d where e=l.WarehouseId),'+@c+' from SentezCore2026.dbo.Erp_WarehouseLocation l where l.WarehouseId in(select e from #d) order by l.WarehouseId,l.RecId'; exec(@sql);
+if exists(select 1 from #d d where (select count(*) from dbo.Erp_WarehouseLocation where WarehouseId=d.y)<>(select count(*) from SentezCore2026.dbo.Erp_WarehouseLocation where WarehouseId=d.e)) throw 50003,'yer sayisi',1;
+if exists(select d.y,l.LocationCode collate Latin1_General_BIN a,l.Explanation collate Latin1_General_BIN b,l.Barcode collate Latin1_General_BIN c,l.InUse from SentezCore2026.dbo.Erp_WarehouseLocation l join #d d on d.e=l.WarehouseId except select WarehouseId,LocationCode collate Latin1_General_BIN,Explanation collate Latin1_General_BIN,Barcode collate Latin1_General_BIN,InUse from dbo.Erp_WarehouseLocation) throw 50004,'yer icerigi',1;
+-- varyant tipleri: 01'deki uc hazir kayit (kartlari var) korunur, 3. kayit 2026 adini alir
+update t set TypeName=s.TypeName,UpdatedAt=getdate(),UpdatedBy=1 from dbo.Erp_VariantType t join SentezCore2026.dbo.Erp_VariantType s on s.RecId=2 where t.RecId=3;
+insert dbo.Erp_VariantType(CompanyId,TypeName,TypeUsage,DataType,SpecialCode,AccessCode,InUse,InsertedAt,InsertedBy,IsDeleted)
+select m.y,v.TypeName,v.TypeUsage,v.DataType,v.SpecialCode,v.AccessCode,v.InUse,getdate(),1,0 from SentezCore2026.dbo.Erp_VariantType v join #s m on m.e=v.CompanyId where isnull(v.IsDeleted,0)=0 and not exists(select 1 from dbo.Erp_VariantType t where t.CompanyId=m.y and t.TypeName collate Latin1_General_BIN=v.TypeName collate Latin1_General_BIN) order by m.y,v.RecId;
+if exists(select m.y,v.TypeName collate Latin1_General_BIN n,v.TypeUsage,v.DataType,v.InUse from SentezCore2026.dbo.Erp_VariantType v join #s m on m.e=v.CompanyId where isnull(v.IsDeleted,0)=0 except select CompanyId,TypeName collate Latin1_General_BIN,TypeUsage,DataType,InUse from dbo.Erp_VariantType) or (select count(*) from dbo.Erp_VariantType)<>13 throw 50005,'varyant tipi',1;
+commit; select 'TAMAM' sonuc;
+end try begin catch if @@trancount>0 rollback; select 'GERI ALINDI' sonuc,error_number() no,error_line() satir,error_message() mesaj; end catch
+```
