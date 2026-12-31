@@ -31,3 +31,5 @@
 - **Ne yapıldı:** `sql/2026-12-31-koli-stok-raporu/koli_depo_giris_cikis.sql` (depo özeti + koli listesi). Giriş = üretim + transfer girişi, çıkış = transfer çıkışı + sevk. Sayım (16) hareket sayılmaz. Üretim deposu: ilk transferin çıktığı depo, yoksa kart, yoksa sevk deposu.
 - **Sonuç:** 5.345 koli, 98.624 adet; ~3 sn. 04: 32.167, 04-05: 24.609, 04-06: 22.137, 04-07: 2, 04-08: 19.683, boş: 26. Eksi bakiyeli tek koli: 2026091801096944470002. Excel: `X:\Gitlab\fredericTr\koli-depo-stok-2026-12-31.xlsx` (git'te yok).
 - **Commit:** `432cd23`
+- **2027 sayım kolonu (`3267634`):** `Sayim2027Girdi` (Evet / Aralik 2026 fisi / Hayir), `SayimFisNo`, `SayilanDepo` eklendi; Excel'e "2027 sayım durumu" sayfası kondu.
+- **Bulgu:** 11 koli (151 adet) hareketlere göre 04'te ama başka depoda sayılmış: 9'u 04-08, 2'si 04-05.
