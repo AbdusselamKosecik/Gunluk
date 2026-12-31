@@ -50,3 +50,30 @@ Kullanıcı backend'in tamamen Rust'a geçişinin süresini sordu, ardından ba�
 ## Açık kalanlar (ikinci oturum)
 - 1042/1043 dahili görüntü bayrağı (kullanıcı) → BR-QA-136 gerçek yol ölçümü → BR-AST-172 uygulaması.
 - Uygulama imajı (10.0.16) + sysagent/shellbridge yayını. BR-SYS-158: yedekten geri yükleme tatbikatı 8 haftadır başarısız.
+
+---
+
+## Akşam turu — yayın, Kamailio ekranları, görüşme linki
+
+### 1. Yayın (`demo-05a009822b7d`)
+- **Neden:** kullanıcı "yayınla" dedi (.NET yaması 10.0.16, BR-SEC-42).
+- **Takılan yerler:** (a) `npm audit` — vite/ws/semver/parse5 → `npm audit fix` + `jsdom` 31; (b) sunucudaki Docker Hub girişi geçersiz → `yerel-yayin.sh` artık çekilemeyen imajı `docker save | ssh docker load` ile taşır, katman özetini iki tarafta karşılaştırır (BR-SYS-160; `docker login` yenilenmeli).
+- **Komut:** `bash deploy/yerel-yayin.sh --yayinla --testsiz` (.NET SDK: `%LOCALAPPDATA%\Microsoft\dotnet` PATH'e).
+- **sysagent/shellbridge:** ilk kurulum 10.0.10 gömdü (SDK varsayılanı), ikiliden okununca görüldü; csproj'a `RuntimeFrameworkVersion` 10.0.16 yazıldı, yeniden kuruldu. Yedek: `/usr/local/lib/pbxtr/*.onceki-20261231T193909Z`.
+
+### 2. Bulunan iki canlı hata
+- **BR-SEC-43 kaba kuvvet koruması delikti:** `$sht(authfail=>ip)+1` dize birleştiriyordu (1, 11, 111…); 2. hatada engel, sayaç taşınca hiç engel yok (4345 ve 5013 deneme). Düzeltme: `$shtinc` + `initval=0`. Kapalı ağda 6.0.8 kapsayıcısında ölçüldü.
+- **`Permissions-Policy camera=()`** görüntülü aramayı her sayfada engelliyordu → `camera=(self)` (3 nginx dosyası).
+- Kamailio trunk çağrılarını hiç izlemiyordu → `dlg_manage` + `dlg_var` yon/tenant/trunk.
+- **Kamailio imajı:** 6.0.8 paketi üreticinin deposundan kalktı; imaj önbellekteki katmandan `pbxtr-kamailio:6.0.8-786eaf888866` olarak üretildi (BR-SYS-159). `.env` yedeği `/root/pbxtr-yedek/env-kamailio-*`.
+
+### 3. BR-FE-152 — #80'e izleme/yönetim
+- Yeni sekmeler Trafik / Çağrılar / Yönlendirme, Güvenlik'te başarısız denemeler. Uçlar: `GET /traffic`, `/calls`, `/routing`, `POST /maintenance/reload`; kod `TelephonyClusterMonitoring.cs|.tsx`, sözleşme `doc/mimari/api-telephony-cluster.md` §1.7-1.9, §3.8. RPC kapalı listesine yalnız okuma: `dlg.list`, `rtpengine.show`.
+- **Test:** mimari 1027, ön yüz 2611, API'den ilgili 1420 geçti; canlıda deneme çağrısı açıkken ekran görüntüsüyle doğrulandı. **Entegrasyon takımı koşulmadı.**
+
+### 4. Görüşme linki — öneri
+- `doc/mimari/gorusme-linki-tasarimi.md` (BR-AST-173): kendi misafir sayfamız `/g/<jeton>`. Kod yok, onay bekliyor. Bilinen boşluk: TURN yok.
+
+## Açık kalanlar
+- `demo.sahip` ile 1042/1043 dahililerinde görüntü açılacak → BR-QA-136 gerçek arama → BR-AST-172 kayıt.
+- Commitler: `786eaf88`, `05a00982` ve kapanış commit'i.
