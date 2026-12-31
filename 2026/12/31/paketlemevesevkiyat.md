@@ -25,3 +25,9 @@
 - **Neden:** Kullanıcı okutulmayan stoğu iş emri bazında istedi.
 - **Ne yapıldı:** `koli_stok_raporu.sql` çıktısında `ToplamStok > 0` ve `Okutulan2027 + OkutulanAralik2026 = 0` satırları iş emrine göre toplandı (geçici Python/openpyxl betiği). 00003300 okutulmuş sayıldı.
 - **Sonuç:** 3.237 iş emri, 1.962 koli, 37.250 adet. Dosya: `X:\Gitlab\fredericTr\okutulmayan-orderler-2026-12-31.xlsx` (sayfalar: Order listesi, Koli detayı). Yalnız yerelde, git'te yok; sorgudan yeniden üretilebilir.
+
+## Ek: Koli bazında giriş-çıkış stoğu
+- **Neden:** Kullanıcı orderı kaldırıp yalnız koli üzerinden, depo adedini giriş ve çıkıştan hesaplamak istedi.
+- **Ne yapıldı:** `sql/2026-12-31-koli-stok-raporu/koli_depo_giris_cikis.sql` (depo özeti + koli listesi). Giriş = üretim + transfer girişi, çıkış = transfer çıkışı + sevk. Sayım (16) hareket sayılmaz. Üretim deposu: ilk transferin çıktığı depo, yoksa kart, yoksa sevk deposu.
+- **Sonuç:** 5.345 koli, 98.624 adet; ~3 sn. 04: 32.167, 04-05: 24.609, 04-06: 22.137, 04-07: 2, 04-08: 19.683, boş: 26. Eksi bakiyeli tek koli: 2026091801096944470002. Excel: `X:\Gitlab\fredericTr\koli-depo-stok-2026-12-31.xlsx` (git'te yok).
+- **Commit:** `432cd23`
