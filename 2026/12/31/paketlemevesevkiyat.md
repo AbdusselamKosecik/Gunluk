@@ -33,3 +33,4 @@
 - **Commit:** `432cd23`
 - **2027 sayım kolonu (`3267634`):** `Sayim2027Girdi` (Evet / Aralik 2026 fisi / Hayir), `SayimFisNo`, `SayilanDepo` eklendi; Excel'e "2027 sayım durumu" sayfası kondu.
 - **Bulgu:** 11 koli (151 adet) hareketlere göre 04'te ama başka depoda sayılmış: 9'u 04-08, 2'si 04-05.
+- **00003300:** Fiş tarihi Sentez'de 2027-01-01'e çevrilmiş (sabah 26.12.2026 idi; biz değiştirmedik). Artık 2027 sayımına dahil: 3.383 koli / 61.374 adet girdi, 1.962 koli / 37.250 adet girmedi.
