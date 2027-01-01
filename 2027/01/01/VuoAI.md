@@ -42,6 +42,14 @@
 - **Sonuç / doğrulama:** 13 test ve gerçek imajda 20 tarayıcı akışı geçti (`web/e2e/akis.mjs`).
 - **Commit:** `001a9c6`, ardından davet düzeltmesi (`mail_failed` kodu, girişe şirket koduyla yönlendirme)
 
+### 5. Sprint 2: sohbet (gerçek model denemesi hariç)
+- **Ne yapıldı:** Her LLM çağrısı tek çıkış kapısından geçer (`backend/internal/gate`): TCKN, IBAN, kart, telefon, e-posta `[TCKN_1]` gibi takma ada çevrilir, cevapta geri açılır; bağlantı içinde hiç açılmaz. Bağlayıcılar `backend/internal/llm` (Anthropic Go SDK, OpenAI uyumlu, sahte). Akan cevap, yedek model, kota, iz, saklama süresi, prompt sürümleri. Web: sohbet, Asistan, Modeller, İzler, Kullanım, Ayarlar.
+- **Neden böyle:** Modele giden yolu tek yere toplamak maskelemenin unutulmasını derleme hatasına çevirir. Geçmiş yalnız metin olarak gider; yeni Claude modelleri değiştirilmiş düşünme bloklarını reddediyor.
+- **Komutlar:** `sh deploy/test.sh`, `bash deploy/dev.sh`, tarayıcı akışları `web/e2e/akis.mjs`.
+- **Sonuç / doğrulama:** Testler ve 27 tarayıcı akışı geçti. Güvenlik incelemesi: 1 yüksek, 2 orta, 3 düşük düzeltildi.
+- **Ders:** Ara sıra kalan tarayıcı akışı gerçek hataydı (silinen konuşma yeniden yükleniyordu); kararsız test sayılıp geçilmemeli.
+- **Commit:** `89ed41f`, `dec1385`, `1ed1f42`, `8b7d0b3` ve silme düzeltmesi
+
 ## Kararlar
 - Ad VuoAI: diğer repoların düzenine uygun, Claude'un seçimi.
 - Hazır ürün yerine kendi çekirdeğimiz: şirket başına AD, belge yetkisi ve yetkiye bağlı cache için. Bedeli sohbet arayüzünün bakımı.
@@ -51,5 +59,6 @@
 ## Açık kalanlar / sonraki adım
 - Kod temizliği incelemesi bitti (`74d7210`): ölü kod silindi, yapı önerileri `yonetim/backlog.md` içinde Sprint 2 girişine yazıldı.
 - Denenmedi: gerçek Windows AD, gerçek SMTP, ayrı temiz makine, Chrome dışı tarayıcı.
-- Sprint 2 (sohbet) için "başla" ve LLM API anahtarı; Sprint 3 sonuna kadar 3 aday şirket.
+- Sprint 2'yi kapatmak için yerel Qwen ile gerçek deneme (sunucuyu açmak kullanıcı onayı bekliyor) ve kod temizliği incelemesi.
+- Sprint 3 sonuna kadar 3 aday şirket.
 - Yayın yapılmadı (`ai.vuo.app` Sprint 6).
