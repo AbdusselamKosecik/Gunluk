@@ -83,7 +83,25 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Sonuç / doğrulama:** Cloudflare üzerinden sağlık, ana sayfa, /sistem ve dosyalar 200; http -> https 301. Ofis DNS'i (OPNsense) eski "yok" cevabını bir süre saklıyordu.
 - **Commit:** `8068334` (README)
 
+### 8. Canlı makine verisi: MQTT ve API
+- **Neden:** Kullanıcı verinin MQTT veya API ile sürekli gelmesini ve ekranın buna göre sürekli güncellenmesini istedi.
+- **Ne yapıldı:**
+  - Program içinde MQTT aracısı (mochi-mqtt v2.7.9), `wss://see.vuotech.com/mqtt`, yeni port yok. Kullanıcı adı firma kodu, parola API anahtarı; yeni yetki `machines`. API karşılığı `POST /api/v1/machine-states`.
+  - Kütüphane açıkları kapatıldı: istemci adı firma kodu ile ayrıldı (oturum devralma), will konusu bağlanırken denetleniyor.
+  - Ekran: yarım saniyede bir yalnız değişen makineler; 3D sahne yeniden kurulmuyor, etiketler yerinde güncelleniyor. Tam okuma en çok 1,5 saniyede bir.
+  - Yönetim > API ve MQTT: konu listesi, Python örneği, bağlı cihazlar ve son hataları. Örnek firmanın makineleri canlı veri üretiyor.
+- **Dokunulan dosyalar:** `backend/internal/app/{live,mqtt,events,http,auth,seed}.go`, `migrations/0003_canli_makine.sql`, `web/src/{model,Factory,Admin,App}`, `web/src/scene/engine.ts`
+- **Komutlar:**
+  ```bash
+  sh deploy/test.sh -v
+  docker run ... golang:1.26 go test -race -run 'MQTT|Live|MachineStates|ConcurrentStart' ./internal/app
+  sh deploy/gonder.sh
+  ```
+- **Sonuç / doğrulama:** 20 test ve race denetimi geçti. Canlı güncelleme yaklaşık 1 KB, tam okuma 258 KB. paho-mqtt ile Cloudflare üzerinden saniyede ~80 mesaj: 632/632 onaylandı, gidiş-dönüş ortanca 86 ms.
+- **Commit:** `cc6b58c`
+
 ## Kararlar
+- MQTT için 8883 portu açılmadı; WebSocket desteklemeyen cihaz gerekirse ayrıca karar verilecek (sunucuda yeni port ve see.vuotech.com sertifikası ister). Makine verisinin geçmişi tutulmuyor.
 - Sistem yöneticisinde hesap kilidi yok (dışarıda bırakma saldırısına karşı); adres başına sıkı sınır ve en az 14 karakter parola var. Firma silme bilerek eklenmedi.
 - Kurul kullanıcı isteğiyle atlandı.
 - Sunucu 217.131.14.57, Traefik arkasında, kendi PostgreSQL konteyneri; imaj `docker save | ssh` ile gider.
