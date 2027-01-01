@@ -17,11 +17,17 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Sonuç / doğrulama:** Push edildi. Kod yok.
 - **Commit:** `ddd90a3` — tasarım taslağı; `9b381d8` — kurallar netleşti
 
+### 2. Kullanıcı kararları dokümana işlendi
+- **Neden:** Kontrolden kalan dört soru kullanıcının kararıydı.
+- **Ne yapıldı:** Görev, departmanlar arasında gezen rotalı iş emri oldu; darboğaz görev sayısı veya stok miktarına bakıyor; çalışan rolü ve sade telefon ekranı eklendi (firma kodu + kullanıcı adı + PIN); TV modu ertelendi.
+- **Dokunulan dosyalar:** `docs/superpowers/specs/2027-01-01-vuosee-design.md`
+- **Sonuç / doğrulama:** Push edildi, kullanıcı onayı bekleniyor.
+- **Commit:** `16016c9`
+
 ## Kararlar
-- Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; TV modu var; tarayıcıda gerçek 3D (Three.js).
+- Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; çalışan da girer; TV modu sonraya kaldı; tarayıcıda gerçek 3D (Three.js).
 - Öneri (onay bekliyor): Go + PostgreSQL (RLS) + React SPA, SSE, ERP'den bağımsız API, üç aşama.
 
 ## Açık kalanlar / sonraki adım
-- Kullanıcıya dört soru: görev departmanlar arasında gezer mi, darboğaz ölçüsü, işçi girişi, TV cihazı.
 - Doküman onayı, sonra `/kurul VuoSee`, `/sprint-planla`, "başla".
 - see.vuotech.com DNS kaydı yok; sunucu belli değil.
