@@ -100,3 +100,10 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - **Sonuç / doğrulama:** Taşma denetimi geçti, sayfaya gözle bakıldı.
 - **Commit:** `4c4726f` (yalnız yerelde, remote yok)
 - **Karar:** Kullanıcı VuoAI broşürünü mevcut haliyle satışta kullanacak; eksikler Sprint 4'te kapatılacak.
+
+### 9. E-posta sürümleri
+- **Neden:** Ana katalog 13,3 MB'tı, kullanıcı görünür kayıp olmadan e-postayla göndermek istedi.
+- **Ne yapıldı:** `posta.py`: fotoğraflar 170 dpi, JPEG 82; iki büyük 3D ekran 240 dpi, JPEG 90; yazı, çizim ve diğer ekranlar kayıpsız. Çıktı `cikti/eposta/`. Baskı için asıllar `cikti/` içinde değişmedi.
+- **Komut:** `python posta.py`
+- **Sonuç / doğrulama:** Katalog 13,3 → 5,4 MB, TimeArt 1,8, pbxtr 1,0, VuoAI 0,7. Sayfa sayısı, yazı ve bağlantılar aynı; en çok değişen sayfalar 300 dpi'de yan yana karşılaştırıldı, fark görünmedi (en düşük PSNR 35).
+- **Commit:** `503e77e` (yalnız yerelde, remote yok)
