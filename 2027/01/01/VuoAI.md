@@ -18,8 +18,38 @@
 - **Sonuç / doğrulama:** main push edildi.
 - **Commit:** `3da3e28` — VuoAI: proje kapsami
 
+### 2. Plan ve kurul kararı
+- **Neden:** Kullanıcı kararların sorulmadan verilmesini, yönetim paneli ve AD/LDAP ya da e-posta girişi istedi; sonra "başla" dedi.
+- **Ne yapıldı:** 6 sprintlik plan kurula sunuldu: 5 EVET (şartlı), 1 HAYIR (müşteri: önce 3 şirket görüşmesi). Sprint 1-3 onaylı, 4-6 Sprint 3 sonundaki karara bağlı. LibreChat, Open WebUI, Dify, Onyx lisans ve kaynak düzeyinde karşılaştırıldı.
+- **Dokunulan dosyalar:** `docs/plan.md`, `docs/sprint-01-sozlesme.md`, `yonetim/`
+- **Commit:** `a48f1b6`
+
+### 3. Sprint 1 backend
+- **Ne yapıldı:** Go + PostgreSQL. Şirket izolasyonu RLS ile (`vuoai_app` NOBYPASSRLS, bağlam işlem içinde), (tenant_id, id) çiftli yabancı anahtarlar. E-posta girişi (argon2id, davet, sıfırlama, TOTP), AD/LDAP girişi (LDAPS/StartTLS, iç içe ve birincil grup → rol, 5 dk'da bir yeniden doğrulama), roller, sistem alanı, denetim kaydı, AES-256-GCM sır saklama, SSRF korumalı çıkış istemcisi.
+- **Dokunulan dosyalar:** `backend/`, `deploy/`, `Dockerfile`
+- **Komutlar:**
+  ```bash
+  bash deploy/dev.sh     # ortam: postgres, OpenLDAP, Samba AD, Mailpit, uygulama
+  sh deploy/test.sh      # testler, yaklaşık 35 sn
+  ```
+- **Güvenlik incelemesi:** 1 yüksek (yavaş AD sunucusu diğer şirketlerin oturumlarını düşürüyordu), 2 orta ve düşükler düzeltildi. LDAP paket sınırı 2 GB'dan 256 KB'a indirildi.
+- **Ders:** `go test` gerçek servis testlerini önbellekten gösteriyordu; `-count=1` şart.
+- **Commit:** `e6d30a1`, `1833393`
+
+### 4. Sprint 1 web
+- **Ne yapıldı:** React 19 + TypeScript + Vite. Giriş, davet, sıfırlama, 2 adım; yönetim paneli (genel bakış, kullanıcılar, roller, dizin, denetim); sistem alanı (şirketler, izinli adresler, denetim). Açık/koyu tema, yazı tipleri pakette.
+- **Dokunulan dosyalar:** `web/`
+- **Sonuç / doğrulama:** 13 test ve gerçek imajda 20 tarayıcı akışı geçti (`web/e2e/akis.mjs`).
+- **Commit:** `001a9c6`, ardından davet düzeltmesi (`mail_failed` kodu, girişe şirket koduyla yönlendirme)
+
 ## Kararlar
-- Ad VuoAI: VuoSee/VuoSell/VuoTech düzenine uygun, Claude'un seçimi; kullanıcı henüz onaylamadı.
+- Ad VuoAI: diğer repoların düzenine uygun, Claude'un seçimi.
+- Hazır ürün yerine kendi çekirdeğimiz: şirket başına AD, belge yetkisi ve yetkiye bağlı cache için. Bedeli sohbet arayüzünün bakımı.
+- Maskeleme her LLM çağrısından önceki tek çıkış kapısında olacak (RAG ve MCP içeriği dahil), Sprint 2'ye alındı.
+- Sistem yöneticisi, etkin yöneticisi olan şirkete panelden yönetici davet edemez; kurtarma yalnız sunucuda `vuoai yonetici-davet`.
 
 ## Açık kalanlar / sonraki adım
-- Tasarım görüşmesi, kurul onayı, sprint planı.
+- Kod temizliği incelemesi sürüyor.
+- Denenmedi: gerçek Windows AD, gerçek SMTP, ayrı temiz makine, Chrome dışı tarayıcı.
+- Sprint 2 (sohbet) için "başla" ve LLM API anahtarı; Sprint 3 sonuna kadar 3 aday şirket.
+- Yayın yapılmadı (`ai.vuo.app` Sprint 6).
