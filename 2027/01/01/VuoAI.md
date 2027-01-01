@@ -42,13 +42,20 @@
 - **Sonuç / doğrulama:** 13 test ve gerçek imajda 20 tarayıcı akışı geçti (`web/e2e/akis.mjs`).
 - **Commit:** `001a9c6`, ardından davet düzeltmesi (`mail_failed` kodu, girişe şirket koduyla yönlendirme)
 
-### 5. Sprint 2: sohbet (gerçek model denemesi hariç)
+### 5. Sprint 2: sohbet
 - **Ne yapıldı:** Her LLM çağrısı tek çıkış kapısından geçer (`backend/internal/gate`): TCKN, IBAN, kart, telefon, e-posta `[TCKN_1]` gibi takma ada çevrilir, cevapta geri açılır; bağlantı içinde hiç açılmaz. Bağlayıcılar `backend/internal/llm` (Anthropic Go SDK, OpenAI uyumlu, sahte). Akan cevap, yedek model, kota, iz, saklama süresi, prompt sürümleri. Web: sohbet, Asistan, Modeller, İzler, Kullanım, Ayarlar.
 - **Neden böyle:** Modele giden yolu tek yere toplamak maskelemenin unutulmasını derleme hatasına çevirir. Geçmiş yalnız metin olarak gider; yeni Claude modelleri değiştirilmiş düşünme bloklarını reddediyor.
 - **Komutlar:** `sh deploy/test.sh`, `bash deploy/dev.sh`, tarayıcı akışları `web/e2e/akis.mjs`.
 - **Sonuç / doğrulama:** Testler ve 27 tarayıcı akışı geçti. Güvenlik incelemesi: 1 yüksek, 2 orta, 3 düşük düzeltildi.
 - **Ders:** Ara sıra kalan tarayıcı akışı gerçek hataydı (silinen konuşma yeniden yükleniyordu); kararsız test sayılıp geçilmemeli.
 - **Commit:** `89ed41f`, `dec1385`, `1ed1f42`, `8b7d0b3` ve silme düzeltmesi
+
+### 6. Gerçek modelle deneme (yerel Qwen)
+- **Neden:** Sahte model, modelin gizlilik etiketlerine nasıl tepki verdiğini gösteremez.
+- **Ne yapıldı:** Sistem alanında izinli adres `host.docker.internal:8180` (acme şirketi), panelde sağlayıcı `openai` türü, adres `http://host.docker.internal:8180/v1`, model `qwen4-35b`, ücret 0. Anahtar `C:\llama\api-key.txt` içinden girildi, git'e yazılmadı.
+- **Sonuç / doğrulama:** Çalıştı, ilk parça 0,7-3,9 sn. Model etiketleri "boş alan" sanıyordu; `gate.go` içindeki `tokenNote` sistem istemine eklendi, sonra 3/3 deneme doğru.
+- **Ders:** Sızıntı testi 4 haneli "4539" arıyordu, rastgele kimliklerle çakışıp ara sıra kalıyordu; tam kart numarası aranıyor.
+- **Commit:** `2a4618d`
 
 ## Kararlar
 - Ad VuoAI: diğer repoların düzenine uygun, Claude'un seçimi.
@@ -59,6 +66,7 @@
 ## Açık kalanlar / sonraki adım
 - Kod temizliği incelemesi bitti (`74d7210`): ölü kod silindi, yapı önerileri `yonetim/backlog.md` içinde Sprint 2 girişine yazıldı.
 - Denenmedi: gerçek Windows AD, gerçek SMTP, ayrı temiz makine, Chrome dışı tarayıcı.
-- Sprint 2'yi kapatmak için yerel Qwen ile gerçek deneme (sunucuyu açmak kullanıcı onayı bekliyor) ve kod temizliği incelemesi.
+- Sprint 2 bitti. Sprint 3 (belgelerden cevap) için "başla" bekleniyor; giriş düzenlemeleri `yonetim/backlog.md` içinde.
+- Gerçek Claude API'si denenmedi.
 - Sprint 3 sonuna kadar 3 aday şirket.
 - Yayın yapılmadı (`ai.vuo.app` Sprint 6).
