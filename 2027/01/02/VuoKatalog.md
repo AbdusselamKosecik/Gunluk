@@ -26,5 +26,18 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 
 ## Açık kalanlar / sonraki adım
 - GitHub deposu açılacak (remote yok, push edilemedi).
-- Telefon, WhatsApp, e-posta, adres: `icerik.mjs` içindeki `iletisim`.
+- Adres: `icerik.mjs` içindeki `iletisim.adres` (telefon, WhatsApp ve e-posta girildi).
 - Metin onayı. Matbaaya gidecekse taşma payı ve CMYK.
+
+---
+
+## İkinci tur: referanslar ve iletişim
+
+### 2. 20 sayfaya çıkarıldı
+- **Neden:** Kullanıcı referans listesini, telefonu (+90 551 231 83 67, WhatsApp aynı) ve info@vuotech.com adresini verdi.
+- **Ne yapıldı:** 15 diğer çözümler (planlama, verimlilik, parça işçilik, kalite, satın alma, depo, pazaryeri, B2B, finans), 16-17 referanslar, 19 doldurulabilir not sayfası. Dokuma, yıkama, dikim, sevkiyat ve TimeArt sayfalarına "Birlikte çalıştığımız" satırı. Arka kapağa ve 19. sayfaya WhatsApp karekodu (`qrcode-generator`). Sayfa sayısı dörde bölünsün diye 20.
+- **Referanslar:** MFG Giyim, Mito Tekstil, Modasima (Pierre Cardin), Modfex (Mısır), Lacarino, Viola Ofis, Bluefun, Nurhas Tekstil, Arifoğlu. **Çalıştıklarımız:** Arık Bey (Adidas entegrasyonu), Saide, Doğruol, Derby, MAN (bant planlaması).
+- **Dokunulan dosyalar:** `icerik.mjs`, `uret.mjs`, `stil.css`, `README.md`, `cikti/vuotech-katalog.pdf`
+- **Sonuç / doğrulama:** Taşma denetimi geçti; karekod PDF'ten okutuldu, `wa.me/905512318367` çıktı.
+- **Commit:** `c9ee7b8` (yalnız yerelde, remote yok)
+- **Karar:** Firma logoları konmadı, adlar yazıyla; logo ve ad kullanımı için firmalardan izin alınmalı. Modfex'teki "yapay zekâ" işi VuoAI müşterisi diye yazılmadı.
