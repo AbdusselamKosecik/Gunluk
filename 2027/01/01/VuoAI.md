@@ -53,7 +53,7 @@
 ### 6. Gerçek modelle deneme (yerel Qwen)
 - **Neden:** Sahte model, modelin gizlilik etiketlerine nasıl tepki verdiğini gösteremez.
 - **Ne yapıldı:** Sistem alanında izinli adres `host.docker.internal:8180` (acme şirketi), panelde sağlayıcı `openai` türü, adres `http://host.docker.internal:8180/v1`, model `qwen4-35b`, ücret 0. Anahtar `C:\llama\api-key.txt` içinden girildi, git'e yazılmadı.
-- **Sonuç / doğrulama:** Çalıştı, ilk parça 0,7-3,9 sn. Model etiketleri "boş alan" sanıyordu; `gate.go` içindeki `tokenNote` sistem istemine eklendi, sonra 3/3 deneme doğru.
+- **Sonuç / doğrulama:** Çalıştı, ilk parça 0,7-3,9 sn. Model etiketleri "boş alan" sanıyordu; `gate.go` içindeki `tokenNote` sistem istemine eklendi. İlk metin modeli "Ad Soyad" yerine TCKN yazmaya itti; etiket türleri açıklanınca 8/8 deneme doğru.
 - **Ders:** Sızıntı testi 4 haneli "4539" arıyordu, rastgele kimliklerle çakışıp ara sıra kalıyordu; tam kart numarası aranıyor.
 - **Commit:** `2a4618d`
 
