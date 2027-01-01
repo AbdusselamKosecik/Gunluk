@@ -49,7 +49,7 @@
 - Sistem yöneticisi, etkin yöneticisi olan şirkete panelden yönetici davet edemez; kurtarma yalnız sunucuda `vuoai yonetici-davet`.
 
 ## Açık kalanlar / sonraki adım
-- Kod temizliği incelemesi sürüyor.
+- Kod temizliği incelemesi bitti (`74d7210`): ölü kod silindi, yapı önerileri `yonetim/backlog.md` içinde Sprint 2 girişine yazıldı.
 - Denenmedi: gerçek Windows AD, gerçek SMTP, ayrı temiz makine, Chrome dışı tarayıcı.
 - Sprint 2 (sohbet) için "başla" ve LLM API anahtarı; Sprint 3 sonuna kadar 3 aday şirket.
 - Yayın yapılmadı (`ai.vuo.app` Sprint 6).
