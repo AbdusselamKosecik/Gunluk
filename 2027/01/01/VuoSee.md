@@ -57,6 +57,7 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
   ```
 - **Sonuç / doğrulama:** 15 test gerçek PostgreSQL'de üç kez geçti. Güvenlik denetimi 10 ana bulgu verdi, hepsi düzeltildi (PIN kilidi aşılıyordu, oturum silme iki havuzu kilitleyebiliyordu, silinen bölüme iş taşınıyordu). Toplu gönderim + geçiş kilitlenmesi testte yakalandı; stok yazmaları firma başına sıraya alındı. https://see.vuo.app açık, sertifika geçerli, komşu siteler 200. Yedek boş veritabanına geri yüklenerek denendi.
 - **Commit:** `619de33` (son)
+- **Ek düzeltme:** çalışan kartında köşe (`0b0c252`), yeniden yayınlandı.
 - **Giriş bilgileri:** yalnız sunucuda `~/vuosee/ilk-giris.txt` (600).
 
 ## Kararlar
