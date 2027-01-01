@@ -24,10 +24,22 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Sonuç / doğrulama:** Push edildi, kullanıcı onayı bekleniyor.
 - **Commit:** `16016c9`
 
+### 3. Tıklanabilir örnek tasarım
+- **Neden:** Kullanıcı dokümanı onayladı, kurula gitmeden önce çocukça olmayan bir örnek görmek istedi.
+- **Ne yapıldı:** Three.js 0.180 ile tek sayfa: canlı 3D fabrika (7 bölüm), bölüm paneli, iş emrinin rotasını sahnede çizme, kanban, kuşbakışı düzenleyici (duvar, kapı, 10 nesne, taşı/döndür/sil/geri al, taslak ve yayın ayrı). Modeller kod ile üretildi.
+- **Yön:** bina boyasız maket, renk yalnız malda ve işte; çivit #2b3a8c, amber #e39a00, kırmızı #d23a24; Archivo.
+- **Dokunulan dosyalar:** `tasarim/README.md`, `tasarim/ornek/` (`index.html`, `style.css`, `data.js`, `scene.js`, `app.js`)
+- **Komutlar:**
+  ```bash
+  python -m http.server 4188 --directory tasarim/ornek
+  ```
+- **Sonuç / doğrulama:** Chrome'da 1440 ve 390 pikselde denendi, konsol temiz. Intel UHD'de kare süresi 11 ms, ince köşe gölgesiyle (GTAO) 34 ms; yavaş cihazda gölge kendiliğinden kapanır. Dikkat: arka plandaki test penceresi kareyi 2/sn'ye kısıyor, FPS yerine `readPixels` ile süre ölçüldü.
+- **Commit:** `f1b5584`
+
 ## Kararlar
 - Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; çalışan da girer; TV modu sonraya kaldı; tarayıcıda gerçek 3D (Three.js).
 - Öneri (onay bekliyor): Go + PostgreSQL (RLS) + React SPA, SSE, ERP'den bağımsız API, üç aşama.
 
 ## Açık kalanlar / sonraki adım
-- Doküman onayı, sonra `/kurul VuoSee`, `/sprint-planla`, "başla".
+- Doküman onaylandı. Örnek tasarımın onayı, sonra `/kurul VuoSee`, `/sprint-planla`, "başla".
 - see.vuotech.com DNS kaydı yok; sunucu belli değil.
