@@ -28,3 +28,22 @@ vuotech.com için Astro + Tailwind, Türkçe, statik kurumsal site istendi. Tek 
 ## Açık kalanlar / sonraki adım
 - Yön onayı; form alıcısı ve barındırma; satıştaki ürünler; keşif süreci; iletişim/KVKK bilgileri; logo.
 - Onaydan sonra Astro + Tailwind ile 8 sayfa.
+
+---
+
+## İkinci tur — sekiz sahne
+
+### 3. Yeni sahneler, yavaş ve küçük videolar
+- **Neden:** Kullanıcı pamuk, TimeArt ve pbxtr sahneleri, daha yavaş video ve arka plan olduğunu belli eden katman istedi. "İplik" denen görüntü aslında örme makinesiydi.
+- **Ne yapıldı:** Sahneler: Pamuk, İplik (yeni bobin makinesi), Örme, Dokuma, Boyahane, Konfeksiyon, TimeArt (İK'cı kadın), pbxtr (kulaklıklı kadın). TimeArt ve pbxtr kendi sitelerine link verir. Videolar 1,6-2,2 kat yavaş, dikişsiz döngülü; üstte koyu lacivert katman.
+- **Dokunulan dosyalar:** `tasarim/sinematik/index.html`, `video-hazirla.sh`, `README.md` (Pexels kaynakları), `media/`
+- **Komutlar:**
+  ```bash
+  bash tasarim/sinematik/video-hazirla.sh <ham klasör> [ad...]
+  ```
+- **Bulunan hatalar:** ffmpeg'de `-map 0:v:0` ile `-filter_complex` birlikte ham 4K akışı da yazıyordu (pamuk 13 MB); `-map` kaldırıldı. Kaynak 25 fps iken `framerate` süzgeci takıldı, `minterpolate` (blend) kullanıldı. Sekme arkadayken `animationend` gelmeyince geçiş şeritleri kalıyordu, zamanlayıcı yedeği eklendi.
+- **Sonuç / doğrulama:** AV1 toplam 4,1 MB (yedek H.264 ayrıca). Playwright ile 390 ve 1440 pikselde 8 sahne, hızlı tıklama, otomatik geçiş ve form doğrulaması geçti.
+- **Commit:** `c287283`
+
+### Açık kalanlar
+- Sahne cümlelerinin onayı; önceki maddedeki sorular (form alıcısı, barındırma, ürünler, keşif süreci, iletişim/KVKK).
