@@ -77,6 +77,12 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Commit:** `3a7b05d`
 - **Giriş bilgileri:** yalnız sunucuda `~/vuosee/sistem-giris.txt` (600).
 
+### 7. see.vuotech.com açıldı
+- **Neden:** Adres açılmıyordu: önce DNS kaydı yoktu, sonra Cloudflare Flexible SSL yüzünden sonsuz 301 oluştu.
+- **Ne yapıldı (kullanıcı, Cloudflare):** A kaydı `see` -> 217.131.14.57 (proxy açık); Configuration Rule: Hostname equals see.vuotech.com, SSL = Full.
+- **Sonuç / doğrulama:** Cloudflare üzerinden sağlık, ana sayfa, /sistem ve dosyalar 200; http -> https 301. Ofis DNS'i (OPNsense) eski "yok" cevabını bir süre saklıyordu.
+- **Commit:** `8068334` (README)
+
 ## Kararlar
 - Sistem yöneticisinde hesap kilidi yok (dışarıda bırakma saldırısına karşı); adres başına sıkı sınır ve en az 14 karakter parola var. Firma silme bilerek eklenmedi.
 - Kurul kullanıcı isteğiyle atlandı.
@@ -85,7 +91,6 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - Öneri (onay bekliyor): Go + PostgreSQL (RLS) + React SPA, SSE, ERP'den bağımsız API, üç aşama.
 
 ## Açık kalanlar / sonraki adım
-- `see.vuotech.com` için Cloudflare'de A kaydı (see -> 217.131.14.57, proxy açık); kullanıcı açacak.
 - Yedek aynı sunucuda; başka yere kopyalanmalı.
 - Yapılmayanlar: özel kanban kolonları, e-posta ile davet/parola sıfırlama, ERP bağlayıcısı, TV modu, OpenAPI dosyası. Ayrıntı tasarım dokümanı 12a.
 - `*.vuo.app` sertifikası 27 Ocak 2027'de bitiyor.
