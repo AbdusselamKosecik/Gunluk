@@ -93,3 +93,10 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - **Not:** Taşınan beş işin kodu VuoAI'da var ama Sprint 4 kapanmadı. `VuoAI/docs/olcum-guvenlik.md`: isim %92,9, adres %90,7, saldırı tespiti %87,7 (hedef %90, kaldı). Dağıtmadan önce sprintin kapanması beklenmeli.
 - **Dokunulan dosyalar:** `brosur-icerik.mjs`, `brosur.css`, `icerik.mjs`, `cikti/vuoai.pdf`, `cikti/vuotech-katalog.pdf`
 - **Commit:** `3fb575d` (yalnız yerelde, remote yok)
+
+### 8. İçindekiler görselleri
+- **Neden:** 3. sayfada sekiz satır düz renkti, kullanıcı resim istedi.
+- **Ne yapıldı:** VuoSee (ekrandan boyahane kırpması), kapasite, parça işçilik, TimeArt, pbxtr, VuoAI, diğer çözümler ve referanslara görsel. Satırlar `uret.mjs` içinde tek listeden üretiliyor; yeni Pexels numaraları README'de.
+- **Sonuç / doğrulama:** Taşma denetimi geçti, sayfaya gözle bakıldı.
+- **Commit:** `4c4726f` (yalnız yerelde, remote yok)
+- **Karar:** Kullanıcı VuoAI broşürünü mevcut haliyle satışta kullanacak; eksikler Sprint 4'te kapatılacak.
