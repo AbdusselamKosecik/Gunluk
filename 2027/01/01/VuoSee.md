@@ -60,7 +60,25 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Ek düzeltme:** çalışan kartında köşe (`0b0c252`), yeniden yayınlandı.
 - **Giriş bilgileri:** yalnız sunucuda `~/vuosee/ilk-giris.txt` (600).
 
+### 6. Sistem yönetimi, firma ve depo bilgileri
+- **Neden:** Kullanıcı "admin ekranları lazım, bir de depo, firma bilgileri" dedi. Firma açmak yalnız sunucu komutuyla mümkündü.
+- **Ne yapıldı:**
+  - `/sistem`: bütün firmaların listesi; firma açma, künye, durdurma/açma, yönetici parolası sıfırlama. Hesap ve oturum tabloları ayrı (`system_admins`, `system_sessions`), `vuosee_app` rolüne kapalı.
+  - Yönetim > Firma (unvan, vergi, iletişim, adres) ve Yönetim > Depolar (stok, doluluk, giren/çıkan, sorumlu, telefon, saat, alan, adres, not). Künye fabrika ekranında depo panelinde de görünür.
+  - Depo ayrı kayıt değil, `depot` işaretli bölüm; adında "depo" geçen kendiliğinden işaretlenir.
+- **Dokunulan dosyalar:** `backend/internal/app/{system,firm,auth,http,seed,layout}.go`, `migrations/0002_sistem_firma_depo.sql`, `backend/cmd/vuosee/main.go`, `web/src/{System,Firma,Admin,Factory,App,main}.tsx`
+- **Komutlar:**
+  ```bash
+  sh deploy/test.sh -v
+  sh deploy/gonder.sh
+  ssh vuo@217.131.14.57 'docker exec vuosee-app-1 vuosee sistem-yoneticisi sistem > ~/vuosee/sistem-giris.txt'
+  ```
+- **Sonuç / doğrulama:** 17 test geçti. Göç önce canlı verinin yerel kopyasında denendi. https://see.vuo.app/sistem canlıda denendi, komşu siteler 200.
+- **Commit:** `3a7b05d`
+- **Giriş bilgileri:** yalnız sunucuda `~/vuosee/sistem-giris.txt` (600).
+
 ## Kararlar
+- Sistem yöneticisinde hesap kilidi yok (dışarıda bırakma saldırısına karşı); adres başına sıkı sınır ve en az 14 karakter parola var. Firma silme bilerek eklenmedi.
 - Kurul kullanıcı isteğiyle atlandı.
 - Sunucu 217.131.14.57, Traefik arkasında, kendi PostgreSQL konteyneri; imaj `docker save | ssh` ile gider.
 - Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; çalışan da girer; TV modu sonraya kaldı; tarayıcıda gerçek 3D (Three.js).
