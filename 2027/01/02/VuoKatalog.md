@@ -41,3 +41,10 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - **Sonuç / doğrulama:** Taşma denetimi geçti; karekod PDF'ten okutuldu, `wa.me/905512318367` çıktı.
 - **Commit:** `c9ee7b8` (yalnız yerelde, remote yok)
 - **Karar:** Firma logoları konmadı, adlar yazıyla; logo ve ad kullanımı için firmalardan izin alınmalı. Modfex'teki "yapay zekâ" işi VuoAI müşterisi diye yazılmadı.
+
+### 3. Müşteriye sorular
+- **Neden:** Kullanıcı "yanlış sevkiyat var mı, üretim ile depo doğruluyor mu, gerçek fire ile kâğıttaki yakın mı, en eski ürün kaç günlük, devir hızı ne" gibi sorular istedi.
+- **Ne yapıldı:** Bu beş soru 3. sayfada. 19. sayfa üretim, depo, sevkiyat, fire ve maliyet başlıklarında 14 doldurulabilir soruya çıktı.
+- **Dokunulan dosyalar:** `icerik.mjs` (`sorular`, `notSorulari`), `uret.mjs`, `stil.css`, `cikti/vuotech-katalog.pdf`
+- **Sonuç / doğrulama:** Taşma denetimi geçti, sayfalara gözle bakıldı.
+- **Commit:** `71e80c0` (yalnız yerelde, remote yok)
