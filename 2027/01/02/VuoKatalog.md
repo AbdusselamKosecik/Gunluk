@@ -48,3 +48,35 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - **Dokunulan dosyalar:** `icerik.mjs` (`sorular`, `notSorulari`), `uret.mjs`, `stil.css`, `cikti/vuotech-katalog.pdf`
 - **Sonuç / doğrulama:** Taşma denetimi geçti, sayfalara gözle bakıldı.
 - **Commit:** `71e80c0` (yalnız yerelde, remote yok)
+
+---
+
+## Üçüncü tur: broşürler, VuoSee, kapasite planlama
+
+### 4. TimeArt, pbxtr ve VuoAI broşürleri
+- **Neden:** Kullanıcı her ürün için katalogla aynı görünümde ayrı PDF istedi.
+- **Ne yapıldı:** 8'er sayfalık üç broşür. Ortak PDF üretimi, karekod ve denetim `ortak.mjs`'e taşındı; ana katalog da onu kullanıyor. TimeArt ve VuoAI ekranları geçici yerel kopyadan, sahte veriyle çekildi; pbxtr panelleri pbxtr.com'dan. Canlı sistemlere kayıt açılmadı.
+- **Dokunulan dosyalar:** `brosur-icerik.mjs`, `brosur.mjs`, `brosur.css`, `ortak.mjs`, `gorsel/urun/`, `cikti/{timeart,pbxtr,vuoai}.pdf`
+- **Commit:** `4424191` (yalnız yerelde, remote yok)
+
+### 5. Ana katalog 24 sayfa
+- **Neden:** Kullanıcı see.vuotech.com'u "fabrikanızı tek yerden izleyin" fikriyle istedi, referanslara yeni işler ekledi.
+- **Ne yapıldı:** 12-13 VuoSee, 14 kapasite planlama, 15 barkodlu parça işçilik. Kapakta dördüncü ürün. Yeni referans işleri: MFG parça işçilik ve kapasite planlama; Mito yıkama, sevkiyat ve kapasite planlama; Modasima yapay zekâ; Modfex kapasite planlama.
+- **VuoSee ekranı:** `vuosee:latest` imajı geçici PostgreSQL ile yerelde açıldı (`APP_DB_PASSWORD` en az 16 karakter, `COOKIE_SECURE=off`), `vuosee ornek` ile örnek firma kuruldu, çekimden sonra kapsayıcılar silindi.
+- **Komutlar:**
+  ```bash
+  npm run pdf
+  npm run brosur
+  ```
+- **Sonuç / doğrulama:** Dört PDF'te taşma denetimi geçti, karekodlar PDF'ten okutuldu, yeni sayfalara ve broşürlere gözle bakıldı.
+- **Commit:** `4424191` (yalnız yerelde, remote yok)
+
+### Kararlar
+- Kapasite sayfasının özellikleri yıkama planlama işinin günlük kayıtlarından yazıldı; grafik verisi uydurma ve sayfada "örnektir" yazıyor.
+- VuoAI broşüründe çalışan, geliştirilen ve planlanan ayrı sütunlarda. Fiyat konmadı.
+- TimeArt'ta 9 ülke "teyit gerekli" diye ayrıldı.
+
+### Açık kalanlar
+- GitHub deposu hâlâ yok: katalog yalnız bu diskte.
+- Teyit: MAN "fabrika bant planlaması" ve Adidas entegrasyonunun Arık Bey işi olduğu.
+- Firma adları için izin; yeni sayfaların metin onayı.
