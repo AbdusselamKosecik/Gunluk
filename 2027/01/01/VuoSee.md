@@ -36,6 +36,13 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Sonuç / doğrulama:** Chrome'da 1440 ve 390 pikselde denendi, konsol temiz. Intel UHD'de kare süresi 11 ms, ince köşe gölgesiyle (GTAO) 34 ms; yavaş cihazda gölge kendiliğinden kapanır. Dikkat: arka plandaki test penceresi kareyi 2/sn'ye kısıyor, FPS yerine `readPixels` ile süre ölçüldü.
 - **Commit:** `f1b5584`
 
+### 4. Makine, bant, kişi ve çok kat
+- **Neden:** Kullanıcı örneği beğendi; makine makine ve bant bant görev girmek, hangi makinede kimin ne yaptığını görmek ve birden fazla kat tasarlamak istedi. Düzenleyicide nesnenin sağ tuşla oynamasını istemedi.
+- **Ne yapıldı:** Hiyerarşi tesis, kat, bölüm, bant, makine oldu. Görev formu bölüme, banda veya makineye iş verir; makine ve bant aynı anda tek iş çalışır, gerisi sıraya girer. Bölüm, bant ve makine panelleri kişi ve işlemi gösterir. Görev panosuna makineye göre düzen eklendi. Düzenleyiciye kat ekle/sil, bölüm çiz, makine kodu/bant/çalışan geldi. Yalnız sol tuş taşır, sağ tuş görünümü kaydırır. Modeller `models.js`'e ayrıldı.
+- **Dokunulan dosyalar:** `tasarim/ornek/*`, `tasarim/README.md`, `docs/superpowers/specs/2027-01-01-vuosee-design.md`
+- **Sonuç / doğrulama:** Chrome'da 1440 ve 390 pikselde denendi, konsol temiz: sağ tuş oynatmıyor, sol tuş taşıyor, geri al çalışıyor, dolu makine yeni işi reddediyor, yeni kattaki makineye görev verilebiliyor. İki kat birlikte Intel UHD'de kare 22 ms, ince gölgeyle 59 ms (kendiliğinden kapanır).
+- **Commit:** `6f7e841`
+
 ## Kararlar
 - Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; çalışan da girer; TV modu sonraya kaldı; tarayıcıda gerçek 3D (Three.js).
 - Öneri (onay bekliyor): Go + PostgreSQL (RLS) + React SPA, SSE, ERP'den bağımsız API, üç aşama.
