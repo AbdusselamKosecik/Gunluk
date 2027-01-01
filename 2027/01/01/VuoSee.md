@@ -43,10 +43,30 @@ Yeni proje. Firmaların kendi fabrikasını 3D kurup üretim, stok ve görevleri
 - **Sonuç / doğrulama:** Chrome'da 1440 ve 390 pikselde denendi, konsol temiz: sağ tuş oynatmıyor, sol tuş taşıyor, geri al çalışıyor, dolu makine yeni işi reddediyor, yeni kattaki makineye görev verilebiliyor. İki kat birlikte Intel UHD'de kare 22 ms, ince gölgeyle 59 ms (kendiliğinden kapanır).
 - **Commit:** `6f7e841`
 
+### 5. Gerçek sistem ve yayın
+- **Neden:** Kullanıcı "kurula sormana gerek yok, başla, sabaha yayınlayalım" dedi; kumaş, aksesuar, mamul deposu ve bilgi işlem istedi.
+- **Ne yapıldı:**
+  - `backend/`: Go + PostgreSQL 17. Firma ayrımı RLS ile (`vuosee_app` rolü). Yerleşim taslak/yayın, iş emri rotası, makine ve bant kuyruğu, hareket/geçiş/sayım, tekrar güvenliği, API anahtarı, SSE, roller, çalışan PIN girişi. `vuosee firma-ac`, `vuosee ornek`.
+  - `web/`: React + TypeScript + Vite; canlı fabrika, görev panosu, düzenleyici (şablonlu), yönetim, çalışan telefon ekranı. 3D motor örnekten `src/scene` altına taşındı; yeni modeller: kumaş topu rafı, aksesuar kutuluğu, koli rafı, ürün askısı, hazırlama masası, ofis masası, sunucu dolabı.
+  - `Dockerfile`, `deploy/` (compose, gonder, kur, yedekle, test).
+- **Komutlar:**
+  ```bash
+  sh deploy/test.sh
+  sh deploy/gonder.sh
+  ssh vuo@217.131.14.57 'docker exec vuosee-app-1 vuosee ornek > ~/vuosee/ilk-giris.txt'
+  ```
+- **Sonuç / doğrulama:** 15 test gerçek PostgreSQL'de üç kez geçti. Güvenlik denetimi 10 ana bulgu verdi, hepsi düzeltildi (PIN kilidi aşılıyordu, oturum silme iki havuzu kilitleyebiliyordu, silinen bölüme iş taşınıyordu). Toplu gönderim + geçiş kilitlenmesi testte yakalandı; stok yazmaları firma başına sıraya alındı. https://see.vuo.app açık, sertifika geçerli, komşu siteler 200. Yedek boş veritabanına geri yüklenerek denendi.
+- **Commit:** `619de33` (son)
+- **Giriş bilgileri:** yalnız sunucuda `~/vuosee/ilk-giris.txt` (600).
+
 ## Kararlar
+- Kurul kullanıcı isteğiyle atlandı.
+- Sunucu 217.131.14.57, Traefik arkasında, kendi PostgreSQL konteyneri; imaj `docker save | ssh` ile gider.
 - Kullanıcı: ayrı depo; ana kullanıcı müdür/şef; çalışan da girer; TV modu sonraya kaldı; tarayıcıda gerçek 3D (Three.js).
 - Öneri (onay bekliyor): Go + PostgreSQL (RLS) + React SPA, SSE, ERP'den bağımsız API, üç aşama.
 
 ## Açık kalanlar / sonraki adım
-- Doküman onaylandı. Örnek tasarımın onayı, sonra `/kurul VuoSee`, `/sprint-planla`, "başla".
-- see.vuotech.com DNS kaydı yok; sunucu belli değil.
+- `see.vuotech.com` için Cloudflare'de A kaydı (see -> 217.131.14.57, proxy açık); kullanıcı açacak.
+- Yedek aynı sunucuda; başka yere kopyalanmalı.
+- Yapılmayanlar: özel kanban kolonları, e-posta ile davet/parola sıfırlama, ERP bağlayıcısı, TV modu, OpenAPI dosyası. Ayrıntı tasarım dokümanı 12a.
+- `*.vuo.app` sertifikası 27 Ocak 2027'de bitiyor.
