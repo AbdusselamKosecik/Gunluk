@@ -80,3 +80,9 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - GitHub deposu hâlâ yok: katalog yalnız bu diskte.
 - Teyit: MAN "fabrika bant planlaması" ve Adidas entegrasyonunun Arık Bey işi olduğu.
 - Firma adları için izin; yeni sayfaların metin onayı.
+
+### 6. Tasarım denetimi bulguları
+- **Neden:** Otomatik tasarım denetimi kontrast, iç boşluk ve küçük yazı uyarısı verdi.
+- **Ne yapıldı:** Dört PDF'te her yazının kontrastı ve puntosu ölçüldü. Tek gerçek kusur 12. sayfadaki see.vuotech.com bağlantısıydı (4,39; sınır 4,5), rengi koyulaştırıldı. İç boşluk, küçük yazı ve Space Grotesk uyarıları yanlış alarm; istisnalar `.impeccable/config.json` içinde.
+- **Sonuç:** Kontrast sınırının altında yazı kalmadı, en küçük yazı 8,6 punto.
+- **Commit:** `f1e7a96` (yalnız yerelde, remote yok)
