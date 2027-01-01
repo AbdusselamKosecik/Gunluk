@@ -67,3 +67,25 @@ vuotech.com için Astro + Tailwind, Türkçe, statik kurumsal site istendi. Tek 
 - **Dokunulan dosyalar:** `tasarim/sinematik/index.html`
 - **Sonuç / doğrulama:** 390-1440 arası 4 genişlikte Playwright ile denendi.
 - **Commit:** `7c885fc`
+
+---
+
+## Dördüncü tur — site kuruldu
+
+### 6. Astro + Tailwind site, Vercel'e hazır
+- **Neden:** Kullanıcı ana sayfanın altını, iç sayfaları ve Vercel yayınını istedi.
+- **Ne yapıldı:** 9 sayfa (ana, danismanlik, ozel-yazilim, tekstil, ik, santral, hakkimizda, iletisim, kvkk) + 404. Ana sayfada "Bilmiyorum" diye işaretlenen sorular keşif formunun notuna geçer. "Ürünler" yerine İK ve Santral sayfaları. Form `api/kesif.js` Vercel işlevi, Resend ile e-posta; talep saklanmaz. Prototip kaldırıldı (git geçmişinde `7c885fc`), medya `public/media`.
+- **Dokunulan dosyalar:** `src/`, `api/kesif.js`, `test/`, `arac/`, `public/`, `vercel.json`, `README.md`
+- **Komutlar:**
+  ```bash
+  npm install && npm run build && npm test && npm run check && npm run eksik
+  ```
+- **Sonuç / doğrulama:** 6/6 işlev testi, tür denetimi temiz. Playwright: 9 sayfa 390 ve 1440 pikselde, form (hata, sunucu hatası, başarı) uçtan uca, e-posta servisi taklit edilerek. Lighthouse (yerel, ana sayfa): 98/100/100/100.
+- **Commit:** `2d23feb`
+
+## Kararlar
+- Boş telefon/WhatsApp yayında gizlenir. KVKK, firma bilgileri tamamlanana kadar taslak ve noindex.
+- npm audit: 5 uyarı, hepsi astro > svgo derleme zinciri; düzeltme Astro 5'e dönüş istediği için yapılmadı.
+
+### Açık kalanlar
+- Vercel'e yayın yapılmadı. Resend hesabı ve ortam değişkenleri, firma bilgileri (unvan, adres, e-posta, MERSİS, saklama süresi, telefon), logo, metin onayı.
