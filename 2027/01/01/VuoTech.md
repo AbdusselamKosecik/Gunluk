@@ -61,3 +61,9 @@ vuotech.com için Astro + Tailwind, Türkçe, statik kurumsal site istendi. Tek 
 
 ### Açık kalanlar
 - Telefon/WhatsApp numarası bekleniyor; gelene kadar "Telefon eklenecek" yazar, bağlantılar kapalı. Başlık metinleri sonra değişecek.
+
+### 5. Menü
+- **Ne yapıldı:** Menü: Danışmanlık, Özel yazılım, Tekstil, İK, Santral ("Ürünler" çıktı). İK, TimeArt sahnesini; Santral, pbxtr sahnesini açar. Diğer üçü sayfalar kurulunca bağlanacak. Menü 1340 pikselin altında düğmeye iner.
+- **Dokunulan dosyalar:** `tasarim/sinematik/index.html`
+- **Sonuç / doğrulama:** 390-1440 arası 4 genişlikte Playwright ile denendi.
+- **Commit:** `7c885fc`
