@@ -47,3 +47,17 @@ vuotech.com için Astro + Tailwind, Türkçe, statik kurumsal site istendi. Tek 
 
 ### Açık kalanlar
 - Sahne cümlelerinin onayı; önceki maddedeki sorular (form alıcısı, barındırma, ürünler, keşif süreci, iletişim/KVKK).
+
+---
+
+## Üçüncü tur — başlık düzeni
+
+### 4. Referans düzeninde başlık
+- **Neden:** Kullanıcı, referans Dribbble işindeki düzeni istedi: menü solda, logo ortada, sağda WhatsApp, telefon ve "Keşif talep et". Pamuk sahnesi kaldırıldı.
+- **Ne yapıldı:** Beyaz çerçeve ve ortada SVG çentik içinde logo; hap menü; yeşil WhatsApp; ok simgeli keşif butonu (simge sahne rengini alır). 1260 pikselin altında menü açılır listeye iner; telefonda keşif butonu altta tam genişlik.
+- **Dokunulan dosyalar:** `tasarim/sinematik/index.html` (numara tek yerde: `TELEFON` sabiti), `video-hazirla.sh`, `README.md`, `media/`
+- **Sonuç / doğrulama:** Playwright ile 360-1440 arası 7 genişlikte taşma yok; 7 sahne, menü ve form doğrulaması geçti.
+- **Commit:** `cacdf4e`
+
+### Açık kalanlar
+- Telefon/WhatsApp numarası bekleniyor; gelene kadar "Telefon eklenecek" yazar, bağlantılar kapalı. Başlık metinleri sonra değişecek.
