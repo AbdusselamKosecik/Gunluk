@@ -86,3 +86,10 @@ Vuotech için PDF ürün ve hizmet kataloğu istendi: pamuk, iplik, dokuma, örm
 - **Ne yapıldı:** Dört PDF'te her yazının kontrastı ve puntosu ölçüldü. Tek gerçek kusur 12. sayfadaki see.vuotech.com bağlantısıydı (4,39; sınır 4,5), rengi koyulaştırıldı. İç boşluk, küçük yazı ve Space Grotesk uyarıları yanlış alarm; istisnalar `.impeccable/config.json` içinde.
 - **Sonuç:** Kontrast sınırının altında yazı kalmadı, en küçük yazı 8,6 punto.
 - **Commit:** `f1e7a96` (yalnız yerelde, remote yok)
+
+### 7. VuoAI durum sayfası
+- **Neden:** Kullanıcı "Geliştiriliyor" maddelerinin "Çalışıyor"a alınmasını, hazır cevaplar ile ucuz modele yönlendirmenin "Planlanan"da kalmasını, program bağlantılarının özel geliştirme olarak yazılmasını istedi.
+- **Ne yapıldı:** Broşür 7. sayfa: Çalışıyor (10 madde), Planlanan (2), Özel geliştirme ("Firmanızın kullandığı uygulamalarla anlık iletişim katmanları"). Ana katalog 18. sayfadaki alt satır da buna uyduruldu.
+- **Not:** Taşınan beş işin kodu VuoAI'da var ama Sprint 4 kapanmadı. `VuoAI/docs/olcum-guvenlik.md`: isim %92,9, adres %90,7, saldırı tespiti %87,7 (hedef %90, kaldı). Dağıtmadan önce sprintin kapanması beklenmeli.
+- **Dokunulan dosyalar:** `brosur-icerik.mjs`, `brosur.css`, `icerik.mjs`, `cikti/vuoai.pdf`, `cikti/vuotech-katalog.pdf`
+- **Commit:** `3fb575d` (yalnız yerelde, remote yok)
