@@ -71,3 +71,7 @@
 - **Ne yapıldı:** `sql/2027-stok/fiyat.py yaz`; betik artık yalnız eksik satırı ekliyor. MLYT, PriceType 2: 292 ürün x 3 şirket = 876 satır.
 - **Sonuç:** Toplam 3.504 fiyat satırı, dosyayla birebir.
 - **Commit:** sentezservis `2958607`
+
+### 8. Karar: açılış stoğu sayımdan girilecek
+- Kullanıcı sayımları sonra yapacak. 2026'nın 31.12 depo stoğu SentezLive2027'ye taşınmayacak; stok sayıma kadar 0 kalır.
+- Bekleyen: açılış bakiyeleri (kapanış mizanı ya da 2026'dan hesap), 64 yarı fiyatlı ürünün onayı, 13 Viuma ürününün fiyatı, 1.786 varyantın barkodu, 2026'ya yazılan 2027 siparişleri.
