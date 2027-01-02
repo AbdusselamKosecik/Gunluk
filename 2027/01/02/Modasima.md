@@ -75,3 +75,11 @@
 ### 8. Karar: açılış stoğu sayımdan girilecek
 - Kullanıcı sayımları sonra yapacak. 2026'nın 31.12 depo stoğu SentezLive2027'ye taşınmayacak; stok sayıma kadar 0 kalır.
 - Bekleyen: açılış bakiyeleri (kapanış mizanı ya da 2026'dan hesap), 64 yarı fiyatlı ürünün onayı, 13 Viuma ürününün fiyatı, 1.786 varyantın barkodu, 2026'ya yazılan 2027 siparişleri.
+
+### 9. 20 kullanıcının taşınması (SentezLive2027)
+- **Neden:** Kullanıcı 2026 kullanıcı numaralarını (Meta_User.RecId) verdi: 9, 11, 20, 25, 26, 55, 81, 88, 101, 106, 108, 109, 112–119.
+- **Ne yapıldı:** `sql/2027-kullanici/aktar.py yaz`. Aynı RecId, kod ve parola. Ek olarak: Rol-Depo (RecId 7), 4 departman (02, 03, 05, 08; şirket 01), 10.035 yetki satırı, 4.682 ekran düzeni satırı.
+- **Kararlar:** Yetkide şirket 2/5/7 → 1/2/3 (yalnız Dep-1'de var). Yetkideki ItemId'ler kayıt değil menü/ekran kodu, aynen kaldı. InsertedBy = 1.
+- **Doğrulama:** `kontrol.py`: 21 kayıt (20 + rol), yetki ve ekran düzeni sayıları ile parolalar 2026 ile aynı. Sentez'e giriş denenmedi.
+- **Bulgu:** 7 kullanıcı aynı parolayı paylaşıyor; 11 ve 55 aynı ada sahip (Dep-1, Dep-6).
+- **Commit:** sentezservis `aa19f60`
