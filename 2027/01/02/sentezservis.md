@@ -59,3 +59,12 @@ UPDATE dbo.zamanlamalar SET aktif=1 WHERE is_anahtari='pazaryeri-otomatik';
 - **Model hazırlama:** scratchpad `ner/venv` (torch 2.16 cpu, transformers 4.57, optimum, onnxruntime 1.32) ile `python deploy/ner-modeli-hazirla.py <klasör>`. Etiketler: B/I-LOC, ORG, PER, O.
 - **Canlı:** model `C:\Program Files\SentezServis\modeller\ner-tr` klasöründe (sha doğrulandı). Exe yedeği `yedek-2027-01-02-3a0be09`. `/api/surum` → 989bd92. Açılışta modelle ilgili uyarı yok.
 - Ölçüm aracı: scratchpad `ner/olcum` (`dotnet run -- .. eski|yeni|ner`), örnek veriler `ner/ornekler.json`, `iller.json`, `mahalleler.json`.
+
+### PTT "Bu dosya daha once islendi" (09:45)
+- **Neden:** 2027'ye aktarılan siparişler PTT defterinde (`ptt_kargo_gonderileri`, anahtar `hedef_veritabani+erp_rec_id`) yeni sayıldı. PTT `dosyaAdi` = sipariş no olduğu için 2026'da barkod almış 48 (toplam 75) sipariş reddedildi.
+- **Veri düzeltmesi:** 75 satırın 2026 barkodu `SentezLive2027.Erp_OrderReceipt` siparişlerine yazıldı (`UD_KargoTakipNumarası/ZPLField/CargoInvoiceNo`, `UD_CargoCompany=5`). 2027 defter satırları `iptal` ("2026 barkodu siparise yazildi") yapıldı. Barkodun defterde benzersiz indeksi (`UX_ptt_barkod`) olduğu için 2027 satırına aynı barkod yazılamıyor.
+- **Kod:** `PttKargoServisi` dosyası. Defterde kaydı olmayan sipariş, başka veritabanında aynı sipariş noyla `basarili` kaydı varsa PTT'ye gönderilmez, o barkod siparişe yazılır.
+- **Kontrol:** 2026 ile 2027 açık siparişleri `ISNULL(CustomerOrderNo,DocumentNo)` ile eşlendi. 397 eşleşme var: 357 aynı takip numarası, taşınacak 0, farklı 1 (2027 RecId 267, 2027'de 7340040539263730, 2026'da 7340040539263648, dokunulmadı).
+- **İl/ilçe:** 2027'de ilçesi boş 12 Shopify siparişi vardı. Bunlardan 7'sinin ilçesi mahalle tablosundan kesin bulundu ve `Erp_Address.DistrictId` güncellendi (adres 286 Doğubayazıt, 277 Keçiören, 297 Konak, 307 Tuzla, 308 Şahinbey, 309 Selçuklu, 276 Şişli/Perpa). 4'ü belirsiz kaldı: 24 Ilıca (Çeşme mi Narlıdere mi belli değil), 10 Akbayır/Şanlıurfa, 26 Fatih/Osmaniye, 35 Tunç/Mardin. 115 (#3940, 01 toptan) bırakıldı.
+- **Deploy:** exe yedeği `yedek-2027-01-02-989bd92`, `/api/surum` 59536f5 döndü. Testler 1127/1127 geçti.
+- **Commit:** `59536f5`
