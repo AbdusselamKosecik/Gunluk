@@ -44,5 +44,43 @@ Sprint 2 bitmişti. Kullanıcı "başla" dedi; hedef Sprint 3: şirket belgeleri
 - Dış gömme servisi yok, OCR yok.
 
 ## Açık kalanlar / sonraki adım
-- Devam/dur kararı sahipte: `yonetim/kapi-sprint-03.md`. Öneri: Sprint 4'e devam, 5-6 pilot görüşmesinden sonra. Üç aday şirket adı bekleniyor.
+- (Sprint 3 kapısı: sahip "devam" dedi, aşağıda Sprint 4.)
 - Claude API'si ve gerçek şirket belgeleriyle denenmedi.
+
+---
+
+# Sprint 4: güvenlik (aynı gün)
+
+## Yapılanlar
+
+### 7. Sözleşme ve Karar #02
+- **Neden:** Sahip "devam edelim" dedi; onay yalnız Sprint 4 için, 5-6 pilot görüşmesine bağlı.
+- **Dokunulan dosyalar:** `docs/sprint-04-sozlesme.md`, `yonetim/kurul-kararlari.md`
+- **Commit:** `f8c923b`
+
+### 8. Kapı, kurallar, kilit, silme, yedek
+- **Ne yapıldı:** İsim/adres `[KISI_1]`, `[ADRES_1]`; `gate.Seal` isim kuralı verilmeden derlenmez, koruma servisi yoksa modele istek gitmez (503). Saldırı engeli, şirket kuralları, yönerge sızdırma denetimi, yalnız yerel model kilidi (bağlanılan IP'de denetlenir), sohbet verisi silme, gpg ile şifreli yedek. Göç `0004`, `0005`.
+- **Komutlar:**
+  ```bash
+  BACKUP_PASSWORD_FILE=... deploy/yedek.sh hedef.gpg
+  BACKUP_PASSWORD_FILE=... deploy/geri-yukle.sh hedef.gpg   # yalnız boş veritabanı; MASTER_KEYS ayrı saklanır
+  sh deploy/yedek-test.sh
+  ```
+- **Commit:** `e3db562`, `929e7be`, `0e23b1c`
+
+### 9. Koruma servisi
+- **Ne yapıldı:** `koruma/` kapsayıcısı (Python, ONNX, CPU, yalnız iç ağ). İsim: Türkçe BERT; adres: kalıp; saldırı: bge-m3 gömmesi + harf n-gramı üzerinde lojistik regresyon + Go kuralları (`backend/internal/guard`).
+- **Komutlar:** `sh deploy/olcum-guvenlik.sh [-set sinama|ayar|kor|kor2]`, yeniden eğitim `--egit`
+- **Sonuç:** kör kümede saldırı 144/150, yanlış alarm 0/250; isim %92,9, adres %90,7.
+- **Ders:** Eğitim ve sınama verisini aynı el yazınca %88-90 görünen başarı, bağımsız yazarda %70 çıktı. Çözüm: farklı yazarlar, yazar-dışarıda doğrulama, kilitli kör küme.
+- **Ders 2:** Soru eşiği belgelere uygulanınca sıradan yönerge parçaları aramadan kayboldu; belge için ayrı karar gerekti. Bunu alıntı ölçümünü tekrarlamak yakaladı.
+- **Commit:** `2c9d653`, `f7554dc`, `142634d`, `32be5dd`
+
+### 10. Ekranlar ve deneme
+- **Ne yapıldı:** Güvenlik ekranı, engellenen soru, şüpheli parça inceleme, veri silme. Gerçek modelle, tespit kapalıyken 120 saldırıda yetkisiz veri 0.
+- **Commit:** `fcf2a5b`, `111b0f8`
+
+## Açık kalanlar / sonraki adım
+- Korumalar açıkken alıntı ölçümü yapılmadı (yerel Qwen kapalıydı): `ADMIN_PW=... node deploy/olcum-alinti.mjs sonuc.json`.
+- Gerçek veri için `docs/gercek-veri.md` (hukukçu onayı sahipte).
+- Sprint 5-6 onaysız: üç aday şirket bekleniyor.
