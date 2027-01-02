@@ -29,3 +29,9 @@ SentezCore2026 kapatıldı (kalıcı). Terminaller kilitlendi: kullanıcı liste
 - İlk 2027 faturasını terminalden kesip Sentez'de kontrol et.
 - 2027'de sipariş kalemlerinde raf (UD_RAF1) boş, toplama listesinde raf hep 00 görünür. Stok da sayıma kadar 0.
 - `wm_terminal` login'inin varsayılan veritabanı hâlâ SentezCore2026; uygulama veritabanını açıkça verdiği için çalışıyor.
+
+### 4. 0.7.9 (08:18)
+- **Neden:** Kullanıcı acil yeni sürüm istedi. 0.7.8'e göre kod değişikliği yok, yalnız sürüm numarası (versionCode 27).
+- **Durum:** 0.7.8 altı cihazda da kuruluydu; 08:15'te Dep-8/9/10 SentezLive2027'de fatura kesiyordu (son VME2027000000045, MOD2027000000006). "İlk 2027 fatura numarası" sorusu kapandı, faturaların Sentez'deki kontrolü açık.
+- **Paket:** `dagitim/WarehouseMobil-0.7.9.apk`, imza aynı, birim testleri geçti. FreeMDM'e yüklendi, 6 cihaza gönderildi.
+- **Commit:** `fe9a43e`
