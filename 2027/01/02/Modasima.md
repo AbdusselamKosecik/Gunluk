@@ -83,3 +83,9 @@
 - **Doğrulama:** `kontrol.py`: 21 kayıt (20 + rol), yetki ve ekran düzeni sayıları ile parolalar 2026 ile aynı. Sentez'e giriş denenmedi.
 - **Bulgu:** 7 kullanıcı aynı parolayı paylaşıyor; 11 ve 55 aynı ada sahip (Dep-1, Dep-6).
 - **Commit:** sentezservis `aa19f60`
+
+### 10. Kur tipleri: Meta_ForexPrm (SentezLive2027)
+- **Neden:** Kullanıcı istedi; tablo 2027'de boştu, kurlar ve dövizli fişler buna bağlı.
+- **Ne yapıldı:** `sql/2027-mizan/kur_tipleri.py yaz`. 4 kayıt, aynı RecId: 1 Genel Alış, 2 Genel Satış, 3 Efektif Alış, 4 Efektif Satış. 2026 ile bütün kolonlarda aynı.
+- **Açık:** `Meta_ForexRate` (günlük kurlar, 2026'da 50.913 satır, son 02.01.2027) 2027'de boş; kullanıcıya soruldu.
+- **Commit:** sentezservis `d2de4f5`
