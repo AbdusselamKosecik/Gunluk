@@ -56,3 +56,12 @@
 - **Doğrulama:** `dogrula.py`: üç şirket dosyayla birebir; 01 kartları 281 kolonda 2026 ile aynı; raf/HB/Shopify kodları aynı. Sentez ekranında bakılmadı.
 - **Commit:** sentezservis `77d9872`
 - **Açık:** 1.786 varyantın barkodu yok (Viuma 21 ürün/1.733, Pierre Cardin 4 ürün/53; 2026'da da yok). Fiyatlar (MLYT, KONS) ve stok miktarı aktarılmadı. 6208 BORDO 75B/80B/85B barkodları 12 haneli.
+
+### 6. Alış ve satış fiyatları (SentezLive2027)
+- **Neden:** Kullanıcı dosyadaki fiyatların alış ve satış fiyatlarına eklenmesini istedi.
+- **Ne yapıldı:** `sql/2027-stok/fiyat.py yaz`, kaynak `fiyat_2027.csv`. 2026 düzeni: MLYT = alış (PriceType 1), KONS = alış (1) ve satış (2); ürün bazında, USD, KDV hariç, tarihsiz.
+- **Sonuç:** 292 ürün x 3 fiyat x 3 şirket = 2.628 satır, dosyayla birebir.
+- **Kararlar:** 2906 ve 2907'nin dövizi dosyada boş, USD sayıldı. Fiyatı 0 olan 13 Viuma ürünü yazılmadı: V1008, V1025, V1031, V1215, V1230, V6040, V6045, V6104, V6115, V6116, V6800, V6825, V6826.
+- **Bulgu:** 64 üründe KONS = MLYT x 0,50 (diğerlerinde x 1,25); hepsi SS/DSS sıralamasında. Dosyadaki gibi yazıldı, kullanıcı onayı bekliyor.
+- **Aktarılmayan:** 2026'daki diğer fiyat kodları (AF, PS, TS, HSY, EPSF, ESF-x, PERSONEL); dosyada yok.
+- **Commit:** sentezservis `151c823`
