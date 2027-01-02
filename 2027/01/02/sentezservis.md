@@ -39,3 +39,23 @@ UPDATE dbo.zamanlamalar SET aktif=1 WHERE is_anahtari='pazaryeri-otomatik';
 - "Cari kodu hedefte yok" diye atlanmış satırlar `bekliyor`a çekildi. `zamanlamalar.sonraki_tetik` geçmiş bir zamana ayarlanarak otomatik tur hemen tetiklendi. Bu yöntem giriş gerektirmiyor.
 - **Sonuç:** Çalışma 140770'te 728 fiş SentezLive2027'ye yazıldı. Önceki elle çalıştırmada 115 Shopify siparişi yazılmıştı, toplam 843. 72 sipariş pazaryerinde iptal edildiği için yazılmadı, 4'ünün carisi atlanmış durumda, 4'ünde barkodun 2027'de karşılığı yok (8699170315858, 8699170222675, 8699170325116). 228 satır sonraki turu bekliyor.
 - `pazaryeri-otomatik` parametresi `{"gun":"8"}`; bir süre sonra varsayılan 14'e geri alınmalı.
+
+## Stok kopyası (3 ürün)
+- Kaynak 2026/01, hedef 2027/01, 03, 04. Script scratchpad `stok_kopya.py`: önce `--kuru` ile denendi, sonra tek transaction'da uygulandı.
+- 4795 için her şirkette 2027'deki 6404-2 kartı şablon alınarak yeni kart açıldı (kod ve ad 2026'dan). Her şirkette 28 varyant ve 28 barkod eklendi. 6329-3'e şirket başına 8 varyant ve 9 barkod, 6404-2'ye 40 varyant ve 41 barkod eklendi.
+- Varyant eşleme: 2026 varyant tipinin adı (Renk, Beden) ve değer kodu (ItemCode), 2027'de aynı şirketin tipine bağlı `Erp_VariantCard` içinde arandı. Ürünün 2027'de kullandığı kart öncelikli.
+- Sonuçta 8699170315858, 8699170222675 ve 8699170325116 üç şirkette de var.
+
+## 2027'de açık siparişlerin kontrolü
+- 843 açık siparişin 2026 karşılıklarından hiçbiri kapalı, iptal ya da faturalı değil. 2027'de aynı siparişten iki kayıt yok.
+- Pazaryerinde kargoya verilmiş olan tek sipariş 01 Shopify #3940. Kullanıcı kararı: "01 toptan, dursun".
+- Birim/döviz hatası: kullanıcı sorunun önbellekten kaynaklandığını söyledi, araştırılmadı. Bilgi olarak: 118 kalemde UnitId NULL (ürünün 2027'de `Erp_InventoryUnitItemSize` ana birimi yok). ForexId 2026'da da NULL.
+
+## Adres il/ilçe çözücü + yerel NER (commit `989bd92`, canlı)
+- **Neden:** Son 30 günde 176 caride il ya da ilçe bulunamamıştı. Kullanıcı `savasy/bert-base-turkish-ner-cased` modelinin eklenmesini istedi.
+- **Ölçüm (176 adres):** eski kurallar 82, yeni kurallar 133, model eklenince 138 adreste il+ilçe bulundu.
+- **Model hakkında bulgu:** Model il ile ilçeyi ayırmıyor, çoğunlukla mahalle adlarını "yer" olarak işaretliyor. Metinde yazmayan ilçeyi bulamaz. Asıl kazanç `Meta_Town` mahalle listesinden geldi (31 adres).
+- **Dosyalar:** `Cariler/AdresCozucu.cs` (saf mantık). Adımlar: alan → bileşik il alanı ("Kayseri melikgazi", "Kocaeli/Kartepe") → il alanında ilçe adı → bulanık il (Damerau 1, "Antalay") → metinde ilçe, sayıya bitişik ilçe ("8kozan"), bulanık ilçe → mahalle (ilde tek ilçe) → NER (parçalar sözcüğe bölünür, yalnız listede olan kabul edilir). `Cariler/NerAdresModeli.cs` (OnnxRuntime 1.32 + Microsoft.ML.Tokenizers 3.0 BertTokenizer, cased). `SentezCariYazici.IlIlceCozAsync`: il/ilçe/mahalle sözlüğü veritabanı başına önbelleğe alınıyor. Shopify dışında metin, alandan bulunmuş ili değiştiremez. `Host/Program.cs`: `modeller/ner-tr` klasörü varsa model yükleniyor. `deploy/ner-modeli-hazirla.py` modeli ONNX'e çevirip int8'e sıkıştırıyor (110 MB). Testler: `AdresCozucuTestleri.cs`, toplam 1127/1127.
+- **Model hazırlama:** scratchpad `ner/venv` (torch 2.16 cpu, transformers 4.57, optimum, onnxruntime 1.32) ile `python deploy/ner-modeli-hazirla.py <klasör>`. Etiketler: B/I-LOC, ORG, PER, O.
+- **Canlı:** model `C:\Program Files\SentezServis\modeller\ner-tr` klasöründe (sha doğrulandı). Exe yedeği `yedek-2027-01-02-3a0be09`. `/api/surum` → 989bd92. Açılışta modelle ilgili uyarı yok.
+- Ölçüm aracı: scratchpad `ner/olcum` (`dotnet run -- .. eski|yeni|ner`), örnek veriler `ner/ornekler.json`, `iller.json`, `mahalleler.json`.
