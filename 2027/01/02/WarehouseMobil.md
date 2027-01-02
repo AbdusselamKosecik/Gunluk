@@ -42,3 +42,11 @@ SentezCore2026 kapatıldı (kalıcı). Terminaller kilitlendi: kullanıcı liste
 - **Karar (kullanıcı):** 01'deki bu siparişler e-arşiv kesilecek; yalnız pazaryeri.
 - **Ne yapıldı:** iki caride `IsEInvoice=2, EInvoiceScenario=0, EInvoiceAlias=NULL`.
 - **Geri dönüş:** `UPDATE dbo.Erp_CurrentAccount SET IsEInvoice=1, EInvoiceScenario=1, EInvoiceAlias='urn:mail:118733defaultpk@luca.com.tr' WHERE RecId IN (258,259)`
+
+### 6. E-fatura mükellefi pazaryeri siparişi terminalden kesilir (canlı SentezLive2027) — 5. maddenin yerine geçer
+- **Karar (kullanıcı):** terminal uyarı vermeden devam etsin; fatura e-fatura olarak işaretlensin, sistem göndermesin.
+- **Ne yapıldı:** `sp_WM_SiparisFaturala`: müşteri `IsEInvoice=1` ise fatura `IsEInvoice=1`, `EInvoiceScenario` cariden, numara e-fatura serisinden (Erp_Parameter 29/39: 01 MDM, 03 VMD, 04 VIA). SentezServis işleri yalnız `IsEInvoice=2` alır, bu faturalar gönderilmez; ofis Sentez'den gönderir. Web adresi boş (toptan) siparişte 51005 engeli sürüyor.
+- **5. madde geri alındı:** cari 258 ve 259 yeniden `IsEInvoice=1`.
+- **Hata ve düzeltme:** sabah 2027'ye kurulan 05 betiği eskiydi; canlıdaki 29.12 mikro ihracat muafiyeti (`@Muaf`, 301/ISTISNA) yalnız `sentezservis/docs/sql` kopyasındaydı. İki sürüm birleştirildi, güncel kopya artık `WarehouseMobil/docs/mssql/05`. Sabah kesilen muaf faturaları servis gönderirken tamamladı (EArsivNumarasi.MikroSql).
+- **Doğrulama:** canlıda geçici adlı prosedürle, geri alınan işlemde: 292 → MDM2027000000001 (IsEInvoice 1), 274 → MOD2027000000005 (IsEInvoice 2). Kalıcı kayıt yok.
+- **Commit:** `6f32111`
