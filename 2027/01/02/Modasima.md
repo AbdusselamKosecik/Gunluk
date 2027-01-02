@@ -30,3 +30,11 @@
 - **Komutlar:** `python sql/2027-mizan/aktar.py prova`, `... yaz`, `python sql/2027-mizan/dogrula.py`
 - **Commit:** sentezservis `9b88f35`
 - **Açık:** tekrar eden kodlara yeni kod; 2026 kartı bulunamayan 4 cari (01: 120.10.001.08, 320.10.001.05, 329.10.016, 340.10.001); açık adresi olmayan 20 cari; üst hesabı olmayan 120.20 (hepsi), 195.30, 770.90 (01), 100.10 (03/04); 03 Halkbank USD banka kartı; 103/101.20 çek bağları; Erp_TaxIA ve Erp_Discount hesapları.
+
+### 3. Eksik hesapların açılması (SentezLive2027)
+- **Neden:** Kullanıcı 2. maddede açık kalan, olmayan hesapların açılmasını istedi.
+- **Ne yapıldı:** `sql/2027-mizan/ekler.py yaz`. 20 hesap: 120.20, 159.20.002 (EURO), 196.10 + 196.10.001 (Personel Maaş Avansları), 360.40.002 (Kurumlar Vergisi) üç şirkette; 100.10 (03, 04); 159.30, 195.30, 770.90 (01). 03 Halkbank USD banka hesabı 102.02.003 → 102.20.001.02 (IBAN boş).
+- **Karar:** Dosyadaki ikinci 195.10/195.10.001, altı boş 196 ana hesabının altına 196.10 olarak açıldı (yazım hatası sayıldı). 195.30 ve 770.90 adları bizim; muhasebe isterse değiştirir.
+- **Sonuç:** Hesap 01: 714, 03: 474, 04: 510. Üstü olmayan hesap 0, çift kod 0, banka kartı olmayan 102 detay hesabı 0.
+- **Commit:** sentezservis `3d2d342`
+- **Hâlâ açık:** 4 carinin VKN/adresi, 20 carinin açık adresi, çek hesabı bağları (mizanda karşılık yok), "…" satırları, açılış bakiyeleri.
