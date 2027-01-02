@@ -38,3 +38,10 @@
 - **Sonuç:** Hesap 01: 714, 03: 474, 04: 510. Üstü olmayan hesap 0, çift kod 0, banka kartı olmayan 102 detay hesabı 0.
 - **Commit:** sentezservis `3d2d342`
 - **Hâlâ açık:** 4 carinin VKN/adresi, 20 carinin açık adresi, çek hesabı bağları (mizanda karşılık yok), "…" satırları, açılış bakiyeleri.
+
+### 4. Adsız ve "…" hesapların eklenmesi (SentezLive2027)
+- **Neden:** Kullanıcı yer tutucu satırların da açılmasını istedi.
+- **Ne yapıldı:** `sql/2027-mizan/boslar.py yaz`. Dosyadaki 134 satır (01: 60, 03: 33, 04: 41) + dosyada olmayan üst hesap 120.30.001 (üç şirkette) = 137 hesap. Adı hiç yazılmamış satırlara "…" verildi.
+- **Karar:** 01'deki 7 EXP satırı 159.20.001–007 yerine 159.30.001–007 (ithalat başlığı altı; 159.20.001/002 USD/EURO dolu). Yer tutuculara cari kartı açılmadı.
+- **Sonuç:** Hesap 01: 775, 03: 508, 04: 552 = 1.835. Dosya + eklerle birebir, üstü olmayan 0, çift kod 0.
+- **Commit:** sentezservis `9957ca4`
