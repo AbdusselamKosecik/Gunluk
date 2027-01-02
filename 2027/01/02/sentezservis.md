@@ -31,3 +31,11 @@ UPDATE dbo.zamanlamalar SET aktif=1 WHERE is_anahtari='pazaryeri-otomatik';
 ## Açık kalanlar
 - Kullanıcıdan 2027 cari/muhasebe kodu eşlemesi bekleniyor; sonra appsettings Erp/Entegrasyon/Mahsup/FisAktarim → SentezLive2027, restart, `pazaryeri-otomatik` gun=8 ile açılacak.
 - Bu arada yeni siparişler Sentez'e aktarılmıyor (staging'e çekilmeye de otomatik iş kapalı olduğu için çekilmiyor).
+
+## Devam (05:06–05:40)
+- Kullanıcı eşleşmeyi onayladı. 2027'de iki cari ve muhasebe hesabı açıldı: 01 `120.10.001.31` (Modaşima E-Ticaret, Shopify) ve 03 `120.10.001.06` (Viumod E-Ticaret, Shopify). 2027'deki bir pazaryeri carisi ve hesabı şablon olarak kopyalandı; unvan, VKN ve vergi dairesi (Meta_TaxOffice.CodeN ile eşlenerek) 2026 kaydından alındı.
+- appsettings: 4 bağlantı SentezLive2027'ye çevrildi, pazaryeri kodları değiştirildi. Yedekler `appsettings.once-2027.json` ve `appsettings.once-pazarama.json`. Pazarama'ya `120.10.001.04` eklendi.
+- **Asıl kaynak veritabanıymış:** pazaryeri hesaplarını `SentezServices.dbo.pazaryeri_hesaplari.ek` JSON'u belirliyor ve arayüz de onu düzenliyor. appsettings'teki değerleri bu tablo eziyor. JSON_MODIFY ile güncellendi, yedek `pazaryeri_hesaplari_yedek_20270102`. Eşleşme: Trendyol .01, Hepsiburada .02, Boyner .03, Pazarama .04, Shopify 01 .31 / 03 .06. Amazon için hesap tanımlı değil.
+- "Cari kodu hedefte yok" diye atlanmış satırlar `bekliyor`a çekildi. `zamanlamalar.sonraki_tetik` geçmiş bir zamana ayarlanarak otomatik tur hemen tetiklendi. Bu yöntem giriş gerektirmiyor.
+- **Sonuç:** Çalışma 140770'te 728 fiş SentezLive2027'ye yazıldı. Önceki elle çalıştırmada 115 Shopify siparişi yazılmıştı, toplam 843. 72 sipariş pazaryerinde iptal edildiği için yazılmadı, 4'ünün carisi atlanmış durumda, 4'ünde barkodun 2027'de karşılığı yok (8699170315858, 8699170222675, 8699170325116). 228 satır sonraki turu bekliyor.
+- `pazaryeri-otomatik` parametresi `{"gun":"8"}`; bir süre sonra varsayılan 14'e geri alınmalı.
