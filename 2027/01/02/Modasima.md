@@ -18,3 +18,15 @@
 - Kart aktarım sırası: hesap planı → (Erp_TaxIA, Erp_Discount.GLAccountId) → grup/marka/sezon/varyant kartları → stok + varyant + barkod + fiyat → cari + adres → banka/kasa/hizmet/masraf → devirler.
 - Carilerin hepsi mi, yalnız bakiyeli/hareketli olanlar mı: kullanıcı kararı.
 - SentezCore2026'daki 2027 tarihli siparişlerin taşınması ve servisin hedefinin değiştirilmesi: kullanıcı kararı.
+
+### 2. 2027 Mizanlar.xlsx → SentezLive2027: hesap planı, cariler, adresler, kasa/banka
+- **Neden:** Kullanıcı masaüstündeki dosyanın tanımları, carileri ve adresleriyle ilgili şirketlere aktarılmasını istedi. Dosyada tutar yok; 2027 için yeniden kodlanmış hesap planı (01/03/04 sayfaları).
+- **Ne yapıldı:** `sql/2027-mizan/aktar.py` tek transaction'da yazar, doğrular, tutmazsa geri alır (`prova` / `yaz`). Hedef tablolar boştu. 2026 yalnız okundu.
+- **Sonuç:** Hesap 01: 706, 03: 468, 04: 504. Cari 01: 71, 03: 26, 04: 30 (127). Adres 132. Cari grubu 23, kategori 13. Banka 22, banka hesabı 64, kasa 3. Döviz kartı TL (17) ve CNY (18) eklendi.
+- **Kararlar:** Cari kodu = hesap kodu, alıcı/satıcı hesabı aynı hesap (2026 düzeni). Cari unvanı 2026 kartından, hesap adı dosyadan. Cari açılan gruplar: 120, 136.30, 320, 329, 331, 336, 340. Eşleme `esle.py`'de elle; şirketin kendi kartı yoksa diğer şirketin kartı kullanıldı. Adres yoksa aynı VKN'li karttan alındı.
+- **Aktarılmayan:** adsız / "…" yer tutucular (60/33/41) ve aynı kodun ikinci kullanımı: 159.20.001 EURO, 195.10 + 195.10.001 Personel Maaş Avansları, 360.40.001 Kurumlar Vergisi; 01'de ayrıca ikinci 159.20.
+- **Düzeltilen hatalar:** 03/04 sayfalarında başlık satırı yok, `100 KASA` atlanmıştı → sonradan eklendi (2 hesap), betik düzeltildi. Amazon 03/04 adresi 2026'da boştu → 01 kartından dolduruldu (`amazon.py`).
+- **Doğrulama:** hesap planı dosyayla birebir; 132 adres ve 2026 kartı olan 123 cari 2026 ile aynı (bağ kolonları hariç; Amazon düzeltmesinden önce). Sentez ekranında bakılmadı.
+- **Komutlar:** `python sql/2027-mizan/aktar.py prova`, `... yaz`, `python sql/2027-mizan/dogrula.py`
+- **Commit:** sentezservis `9b88f35`
+- **Açık:** tekrar eden kodlara yeni kod; 2026 kartı bulunamayan 4 cari (01: 120.10.001.08, 320.10.001.05, 329.10.016, 340.10.001); açık adresi olmayan 20 cari; üst hesabı olmayan 120.20 (hepsi), 195.30, 770.90 (01), 100.10 (03/04); 03 Halkbank USD banka kartı; 103/101.20 çek bağları; Erp_TaxIA ve Erp_Discount hesapları.
