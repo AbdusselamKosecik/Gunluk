@@ -54,3 +54,24 @@ Site https://www.vuotech.com/ adresinde Vercel'de yayında (1 Ocak 03:31 sürüm
 ### Açık kalanlar
 - Site hâlâ yayına alınmadı: Vercel depoya bağlı değil, bu bilgisayarda Vercel girişi yok. Canlıdaki form adresi 404.
 - Resend anahtarı, unvan, adres, KVKK. Firma adları için izin. VuoKatalog deposunun uzak adresi yok.
+
+---
+
+### Kataloglar bölümü ve Vercel yayını
+- **Neden:** Kullanıcı siteyi Vercel'e yüklememizi ve katalogları altta "Kataloglar" diye eklememizi istedi.
+- **Ne yapıldı:** Ana sayfaya kapaklı Kataloglar bölümü (ana katalog, TimeArt, pbxtr, VuoAI), her sayfanın altlığına PDF bağlantıları. Form gönderilemezse WhatsApp ve telefon yazıyor. Vercel'de var olan `vuotech` projesine bağlanıp üretime yayınlandı.
+- **Dokunulan dosyalar:** `src/components/{Kataloglar,Altlik}.astro`, `src/veri/site.ts`, `src/betik/form.ts`, `public/brosur/`, `public/katalog/kapak-*.webp`, `README.md`
+- **Komutlar:**
+  ```bash
+  npx vercel@latest login
+  npx vercel@latest link --yes --project vuotech --scope abdusselamkoseciks-projects   # .gitignore'a eklediği satırları geri al
+  npx vercel@latest deploy --prod --yes
+  ```
+- **Sonuç / doğrulama:** https://www.vuotech.com canlı: 12 sayfa ve 4 PDF 200, video ve form hata yolu tarayıcıda denendi, form işlevi artık var (boş istek 422).
+- **Commit:** `19d8e05`, `5a8dd10`
+- **Geri dönüş:** önceki yayın `vuotech-d6jkxdooh`; `npx vercel rollback`.
+
+### Açık kalanlar
+- Form e-postası: Vercel'de RESEND_API_KEY, KESIF_ALICI, KESIF_GONDEREN yok.
+- Otomatik yayın: Hobby planı organizasyona ait özel depoyu bağlamıyor; Pro ya da depo taşıma kararı kullanıcıda.
+- MAN ve Arık Bey/Adidas teyidi: sayfalarda yok ama ana katalog PDF'inde (sayfa 19 ve 21) yazıyor ve artık herkese açık.
