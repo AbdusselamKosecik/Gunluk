@@ -45,3 +45,14 @@
 - **Karar:** 01'deki 7 EXP satırı 159.20.001–007 yerine 159.30.001–007 (ithalat başlığı altı; 159.20.001/002 USD/EURO dolu). Yer tutuculara cari kartı açılmadı.
 - **Sonuç:** Hesap 01: 775, 03: 508, 04: 552 = 1.835. Dosya + eklerle birebir, üstü olmayan 0, çift kod 0.
 - **Commit:** sentezservis `9957ca4`
+
+### 5. 2027 için güncel data.xlsx → SentezLive2027: stok kartı, varyant, barkod (01/03/04)
+- **Neden:** Kullanıcı dosyadaki ürünlerin varyant ve barkodlarıyla bütün şirketlere aktarılmasını, SİYAH-BEYAZ / BEYAZ-SİYAH gibi ters yazımların birleştirilmesini istedi.
+- **Ne yapıldı:** `sql/2027-stok/aktar.py` (prova / yaz), tek transaction. Kaynak dosyanın kopyası `stok_2027.csv` (fiyat ve stok sütunları hariç).
+- **Sonuç (her şirkette):** 305 kart, 7.394 varyant, 5.617 barkod. Dosya 7.403 satır; 9 satır birleşti. Grup 60, kategori, marka 26 aktarıldı. Renk 212 değer, bedenler 4 kartta.
+- **Renk birleştirme:** dosyada ters yazılan tek çift BORDO-SİYAH → SİYAH-BORDO (88 satır). 6800'de 9 beden çakıştı, iki barkod aynı varyanta bağlı. SIYAH/YESIL/MAVI → SİYAH/YEŞİL/MAVİ, tire çevresi boşlukları silindi.
+- **Kararlar:** Kart temeli 2026 01 kartı; Shopify, Hepsiburada ve raf bilgisi şirketin kendi kartından (barkod aynı ürün kodundaysa). KDV şirketin kendi %10 kaydı (2026'da 04'ün 209 kartı şirket 3'ün kaydına bağlıydı). Satış kanalı ve sıralaması dosyadan. Rota ve sezon boş.
+- **Tuzaklar:** 2026 Turkish_CS_AS, 2027 Turkish_CI_AS: K.ATLET > K.Atlet gibi 4 alt kategori üstüne katıldı. Parametreli `select into #t` tablosu sorgu bitince siliniyor, önce `create table` gerekir.
+- **Doğrulama:** `dogrula.py`: üç şirket dosyayla birebir; 01 kartları 281 kolonda 2026 ile aynı; raf/HB/Shopify kodları aynı. Sentez ekranında bakılmadı.
+- **Commit:** sentezservis `77d9872`
+- **Açık:** 1.786 varyantın barkodu yok (Viuma 21 ürün/1.733, Pierre Cardin 4 ürün/53; 2026'da da yok). Fiyatlar (MLYT, KONS) ve stok miktarı aktarılmadı. 6208 BORDO 75B/80B/85B barkodları 12 haneli.
