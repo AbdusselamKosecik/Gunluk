@@ -68,3 +68,9 @@ UPDATE dbo.zamanlamalar SET aktif=1 WHERE is_anahtari='pazaryeri-otomatik';
 - **İl/ilçe:** 2027'de ilçesi boş 12 Shopify siparişi vardı. Bunlardan 7'sinin ilçesi mahalle tablosundan kesin bulundu ve `Erp_Address.DistrictId` güncellendi (adres 286 Doğubayazıt, 277 Keçiören, 297 Konak, 307 Tuzla, 308 Şahinbey, 309 Selçuklu, 276 Şişli/Perpa). 4'ü belirsiz kaldı: 24 Ilıca (Çeşme mi Narlıdere mi belli değil), 10 Akbayır/Şanlıurfa, 26 Fatih/Osmaniye, 35 Tunç/Mardin. 115 (#3940, 01 toptan) bırakıldı.
 - **Deploy:** exe yedeği `yedek-2027-01-02-989bd92`, `/api/surum` 59536f5 döndü. Testler 1127/1127 geçti.
 - **Commit:** `59536f5`
+
+### Planlamada depo yeri "--" (11:05)
+- **Neden:** 2027'de `Erp_WarehouseLocationTotal` tablosunda yalnızca bugünkü fişlerden oluşan 00 satırları var. Raf bakiyesi 2026'dan devredilmedi. Ekranda 00000722/723/727 ve 00000003/004 siparişleri "--" gösteriyordu.
+- **Ne yapıldı:** `PlanlamaSql.DepoYeri` değiştirildi. Raf stoğu bulunamazsa `COALESCE(...,'00')` ile "00" döner. Bu değişiklik ekranı, planlama yazımını ve `UD_RAF1` geri yazımını etkiler.
+- **Kullanıcı kararı:** "kodla yap". Raf bakiyesi devri yapılmadı.
+- **Açık:** 2026 raf bakiyelerini 2027'ye devretmek gerekiyor, yoksa toplayıcılar gerçek rafı göremiyor. 03/00000004 Shopify siparişinin bir kaleminde varyant yok.
