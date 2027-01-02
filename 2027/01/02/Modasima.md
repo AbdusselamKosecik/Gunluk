@@ -65,3 +65,9 @@
 - **Bulgu:** 64 üründe KONS = MLYT x 0,50 (diğerlerinde x 1,25); hepsi SS/DSS sıralamasında. Dosyadaki gibi yazıldı, kullanıcı onayı bekliyor.
 - **Aktarılmayan:** 2026'daki diğer fiyat kodları (AF, PS, TS, HSY, EPSF, ESF-x, PERSONEL); dosyada yok.
 - **Commit:** sentezservis `151c823`
+
+### 7. MLYT satış fiyatına da eklendi (SentezLive2027)
+- **Neden:** Kullanıcı maliyet fiyatının satış tarafında da olmasını istedi (2026'da yalnız alıştı).
+- **Ne yapıldı:** `sql/2027-stok/fiyat.py yaz`; betik artık yalnız eksik satırı ekliyor. MLYT, PriceType 2: 292 ürün x 3 şirket = 876 satır.
+- **Sonuç:** Toplam 3.504 fiyat satırı, dosyayla birebir.
+- **Commit:** sentezservis `2958607`
