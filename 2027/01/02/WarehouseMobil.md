@@ -35,3 +35,10 @@ SentezCore2026 kapatıldı (kalıcı). Terminaller kilitlendi: kullanıcı liste
 - **Durum:** 0.7.8 altı cihazda da kuruluydu; 08:15'te Dep-8/9/10 SentezLive2027'de fatura kesiyordu (son VME2027000000045, MOD2027000000006). "İlk 2027 fatura numarası" sorusu kapandı, faturaların Sentez'deki kontrolü açık.
 - **Paket:** `dagitim/WarehouseMobil-0.7.9.apk`, imza aynı, birim testleri geçti. FreeMDM'e yüklendi, 6 cihaza gönderildi.
 - **Commit:** `fe9a43e`
+
+### 5. 01 pazaryeri siparişlerinde e-fatura engeli (08:50, canlı SentezLive2027)
+- **Belirti:** terminalde `00000004` için "Müşteri e-fatura mükellefi; faturayı ofis kesmeli" (51005). `00000003` de aynı engele takılıyordu.
+- **Neden:** cariler (RecId 258, 259) CRS/GİB sorgusunda `efatura` çıkmış, `IsEInvoice=1` yazılmış.
+- **Karar (kullanıcı):** 01'deki bu siparişler e-arşiv kesilecek; yalnız pazaryeri.
+- **Ne yapıldı:** iki caride `IsEInvoice=2, EInvoiceScenario=0, EInvoiceAlias=NULL`.
+- **Geri dönüş:** `UPDATE dbo.Erp_CurrentAccount SET IsEInvoice=1, EInvoiceScenario=1, EInvoiceAlias='urn:mail:118733defaultpk@luca.com.tr' WHERE RecId IN (258,259)`
