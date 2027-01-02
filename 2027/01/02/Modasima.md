@@ -89,3 +89,11 @@
 - **Ne yapıldı:** `sql/2027-mizan/kur_tipleri.py yaz`. 4 kayıt, aynı RecId: 1 Genel Alış, 2 Genel Satış, 3 Efektif Alış, 4 Efektif Satış. 2026 ile bütün kolonlarda aynı.
 - **Açık:** `Meta_ForexRate` (günlük kurlar, 2026'da 50.913 satır, son 02.01.2027) 2027'de boş; kullanıcıya soruldu.
 - **Commit:** sentezservis `d2de4f5`
+
+### 11. Ahmet ADALAR'ın taşınması (SentezLive2027)
+- **Neden:** Kullanıcı istedi. 2026'da RecId 12, kod Dep-2; rolü ve departmanı yok, kendine ait yetkileri var.
+- **Ne yapıldı:** `sql/2027-kullanici/aktar.py` artık numara alıyor: `python aktar.py prova 12`, sonra `python aktar.py yaz 12`. Rolü 2027'de olmayan kullanıcıda durur. Aynı RecId, kod, parola; 285 yetki, 1.051 ekran düzeni satırı.
+- **Doğrulama:** `kontrol.py`: 2027'deki 20 kullanıcı + Rol-Depo, yetki ve ekran düzeni sayıları ile parolalar 2026 ile aynı. Girişi denenmedi.
+- **Bulgu:** 11 (Dep-1 Hüseyin YILMAZ) bölüm 9'da taşınmıştı, şimdi 2027'de yok; kullanıcı ya da başka biri silmiş. Geri eklenmedi, 55 (Dep-6) aynı adla duruyor.
+- **Bulgu:** SentezCore2026 ilk denemede OFFLINE'dı (06:12'de tam yedek, 07:39'da SSMS işlemi), ikinci denemede ONLINE. Aktarım betikleri 2026 açıkken çalışır. Kalan taşımalar 2026 kapatılmadan bitmeli.
+- **Commit:** sentezservis `0b53b1f`
